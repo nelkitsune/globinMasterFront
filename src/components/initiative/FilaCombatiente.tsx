@@ -79,7 +79,7 @@ export function FilaCombatiente({ c, posicion, total }: { c: Combatiente; posici
       <span
         className={cn(
           "tabular flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-full font-bold leading-none",
-          c.actualmenteTurno ? "bg-brass text-vellum" : "bg-parchment text-ink-soft"
+          c.actualmenteTurno ? "bg-brass-deep text-vellum" : "bg-parchment text-ink-soft"
         )}
         title={c.iniciativaResultado !== undefined ? t("roll", { value: c.iniciativaResultado }) : t("noRoll")}
       >

@@ -13,5 +13,7 @@ export const readLocaleCookie = (): AppLocale => {
 
 /** Guarda el idioma de la interfaz por un año. */
 export const writeLocaleCookie = (locale: AppLocale) => {
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+  // Con HTTPS va con "secure", como el resto de las cookies (ver content/legal/es/cookies.md).
+  const secure = window.location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax${secure}`;
 };

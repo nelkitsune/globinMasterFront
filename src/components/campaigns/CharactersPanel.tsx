@@ -59,7 +59,7 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
   const renderGroup = (title: string, list: typeof active) =>
     list.length === 0 ? null : (
       <section>
-        <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+        <h2 className="mb-2 text-lg font-semibold">{title}</h2>
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
           {list.map((l) => {
             const d = details[l.characterId];

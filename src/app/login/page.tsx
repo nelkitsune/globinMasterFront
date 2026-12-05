@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/store/useAuthStore";
+import { navigateAfterAuth } from "@/lib/afterAuth";
 import { validateLoginForm } from "@/lib/validation";
 import { Alert, Button, Field, Input, LoadingState } from "@/components/ui";
 import { AuthCard } from "@/components/layout/AuthCard";
@@ -22,7 +23,7 @@ function LoginForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (isAuthenticated) router.replace(next);
+    if (isAuthenticated) navigateAfterAuth(useAuthStore.getState().user, next, router);
   }, [isAuthenticated, router, next]);
 
   useEffect(() => clearError, [clearError]);

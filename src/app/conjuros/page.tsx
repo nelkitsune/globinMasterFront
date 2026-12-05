@@ -38,14 +38,16 @@ export default function ConjurosPage() {
             </div>
           ) : results.error ? (
             <ErrorState message={results.error} onRetry={results.reload} />
-          ) : (results.data ?? []).length === 0 ? (
+          ) : (results.data?.items ?? []).length === 0 ? (
             <EmptyState icon="search" title={t("noMatch", { q })} description={t("noMatchHint")} />
           ) : (
             <>
-              <p className="mb-3 text-sm text-ink-faint">
-                {t("results", { count: results.data!.length })}
+              <p className="mb-3 text-sm text-ink-faint" role="status">
+                {results.data!.total > results.data!.items.length
+                  ? t("resultsLimited", { shown: results.data!.items.length, total: results.data!.total })
+                  : t("results", { count: results.data!.items.length })}
               </p>
-              <SpellList spells={results.data!} />
+              <SpellList spells={results.data!.items} />
             </>
           )
         ) : (

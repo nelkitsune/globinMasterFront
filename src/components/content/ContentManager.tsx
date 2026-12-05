@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { getErrorMessage } from "@/lib/errors";
 import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Pagination, SearchInput, Skeleton, toast, type IconName } from "@/components/ui";
+import { normalizeSearch } from "@/lib/text";
 
 export type ContentItem = { id: number; name: string; detail?: string; href: string };
 
@@ -25,7 +26,6 @@ type Props = {
   pagination?: { page: number; totalPages: number; onChange: (p: number) => void };
 };
 
-const normalize = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Lista con búsqueda, alta, edición y borrado confirmado. */
 export function ContentManager({ kind, icon, items, loading, error, onRetry, onCreate, onEdit, onDelete, emptyDescription, search, pagination }: Props) {
@@ -39,8 +39,8 @@ export function ContentManager({ kind, icon, items, loading, error, onRetry, onC
   const visible = useMemo(() => {
     const list = items ?? [];
     if (search || !localQuery.trim()) return list;
-    const term = normalize(localQuery.trim());
-    return list.filter((i) => normalize(i.name).includes(term));
+    const term = normalizeSearch(localQuery.trim());
+    return list.filter((i) => normalizeSearch(i.name).includes(term));
   }, [items, localQuery, search]);
 
   const confirmDelete = async () => {

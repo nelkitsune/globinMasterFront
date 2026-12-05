@@ -42,10 +42,13 @@ type EmptyStateProps = {
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** Nivel del título. h2 por defecto (cuelga del h1 de la página); h3 dentro de una sección con h2. */
+  headingLevel?: 2 | 3;
 };
 
 /** Estado vacío: explica qué falta y ofrece la acción para resolverlo. */
-export function EmptyState({ icon = "scroll", title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ icon = "scroll", title, description, action, className, headingLevel = 2 }: EmptyStateProps) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <div
       className={cn(
@@ -56,7 +59,7 @@ export function EmptyState({ icon = "scroll", title, description, action, classN
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-moss-50 text-moss-700">
         <Icon name={icon} size={22} />
       </span>
-      <h3 className="text-xl font-semibold">{title}</h3>
+      <Heading className="text-xl font-semibold">{title}</Heading>
       {description ? <div className="max-w-md text-ink-soft">{description}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

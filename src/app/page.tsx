@@ -4,9 +4,9 @@ import { ButtonLink, Icon, type IconName } from "@/components/ui";
 
 /** Ejemplo del gestor; el texto de cada fila está en home.sample.<key>. */
 const SAMPLE_ORDER = [
-  { key: "seelah", init: 21, hp: "34 / 38" },
+  { key: "paladin", init: 21, hp: "34 / 38" },
   { key: "goblinBoss", init: 17, hp: "12 / 15", active: true },
-  { key: "ezren", init: 14, hp: "19 / 22" },
+  { key: "wizard", init: 14, hp: "19 / 22" },
   { key: "goblinArcher", init: 9, hp: "6 / 6" },
 ] as const;
 
@@ -42,7 +42,7 @@ async function InitiativePreview() {
             <span
               className={
                 "active" in row
-                  ? "tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass font-bold text-vellum"
+                  ? "tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass-deep font-bold text-vellum"
                   : "tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-parchment font-bold text-ink-soft"
               }
             >

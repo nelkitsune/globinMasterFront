@@ -150,7 +150,15 @@ export function CampaignFormModal({ open, onClose, campaign, onSaved }: Props) {
               )}
             </div>
             <div className="flex flex-col gap-1">
-              <input ref={fileRef} type="file" accept={ACCEPTED_IMAGE_TYPES} className="sr-only" tabIndex={-1} onChange={(e) => pickFile(e.target.files?.[0])} />
+              <input
+                ref={fileRef}
+                type="file"
+                accept={ACCEPTED_IMAGE_TYPES}
+                className="sr-only"
+                tabIndex={-1}
+                aria-label={t("cover")}
+                onChange={(e) => pickFile(e.target.files?.[0])}
+              />
               <Button variant="secondary" size="sm" icon="image" onClick={() => fileRef.current?.click()} disabled={saving}>
                 {currentImage ? t("changeImage") : t("chooseImage")}
               </Button>

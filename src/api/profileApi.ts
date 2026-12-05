@@ -17,3 +17,8 @@ export async function updatePreferences(payload: { locale: "es" | "en" }): Promi
 export async function updateMyProfile(payload: UpdateMyProfilePayload): Promise<UserProfileDto> {
   return (await http.patch<UserProfileDto>("/api/users/me", payload)).data;
 }
+
+/** Baja de la propia cuenta, confirmada con la contraseña. El backend borra las cookies de sesión. */
+export async function deleteMyAccount(password: string): Promise<void> {
+  await http.delete("/api/users/me", { data: { password } });
+}

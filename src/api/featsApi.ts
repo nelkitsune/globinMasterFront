@@ -245,30 +245,6 @@ export const listMyHomebrewFeats = async (): Promise<Feat[]> => {
   return response.data.map((f) => mapApiFeatToUI(f));
 };
 
-export const addHomebrewFeatToCampaign = async (
-  featId: number,
-  campaignId: number
-): Promise<void> => {
-  await http.post(`/api/feats/${featId}/campaigns/${campaignId}`);
-};
-
-export const listHomebrewFeatsByCampaign = async (
-  campaignId: number
-): Promise<Feat[]> => {
-  const response = await http.get<ApiFeat[]>(
-    `/api/feats/campaigns/${campaignId}/homebrew`
-  );
-  return response.data.map((f) => mapApiFeatToUI(f));
-};
-
-export const removeHomebrewFeatFromCampaign = async (
-  campaignId: number,
-  featId: number
-): Promise<void> => {
-  await http.delete(`/api/feats/campaigns/${campaignId}/${featId}`);
-};
-
-
 // ===== Edición (formulario compartido por contenido casero y administración) =====
 
 /** Cuerpo que espera el backend en POST/PUT /api/feats (FeatsRequest). */

@@ -1,31 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { DeleteAccountCard } from "@/components/profile/DeleteAccountCard";
 import { ACCEPTED_IMAGE_TYPES, uploadMyAvatar } from "@/api/imageUpload";
 import { getCurrentUserFull, updateMyProfile } from "@/api/profileApi";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { fromProfileDto } from "@/types/user";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Badge, Button, Card, DataItem, Field, Icon, Input, PageHeader, Section, Skeleton, toast } from "@/components/ui";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 function CopyCode({ code }: { code: string }) {
   const t = useTranslations("campaigns");
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
   return (
     <span className="inline-flex items-center gap-2">
       <code className="tabular rounded bg-parchment px-2 py-0.5 text-sm">{code}</code>
       <button
         type="button"
         className="text-sm font-semibold text-moss-700 hover:text-moss-900"
-        onClick={async () => {
-          await navigator.clipboard.writeText(code);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 2000);
-        }}
+        onClick={() => copy(code)}
       >
         {copied ? t("copied") : t("copy")}
       </button>
@@ -113,8 +112,7 @@ function ProfileContent() {
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <div className="relative">
             {user.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatar_url} alt="" className="h-32 w-32 rounded-full border border-line object-cover" />
+              <Image src={user.avatar_url} alt="" width={128} height={128} className="h-32 w-32 rounded-full border border-line object-cover" />
             ) : (
               <span className="flex h-32 w-32 items-center justify-center rounded-full bg-moss-600 font-display text-5xl font-bold text-vellum">
                 {user.username.charAt(0).toUpperCase()}
@@ -132,6 +130,7 @@ function ProfileContent() {
             accept={ACCEPTED_IMAGE_TYPES}
             className="sr-only"
             tabIndex={-1}
+            aria-label={t("changePhoto")}
             onChange={(e) => onAvatarSelected(e.target.files?.[0])}
           />
           <Button variant="secondary" icon="image" loading={uploading} loadingText={t("uploading")} onClick={() => fileRef.current?.click()}>
@@ -198,6 +197,8 @@ function ProfileContent() {
               {t("homebrewLink")}
             </Link>
           </Card>
+
+          <DeleteAccountCard />
         </div>
       </div>
     </>

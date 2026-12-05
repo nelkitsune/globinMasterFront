@@ -126,9 +126,9 @@ export function HomebrewPanel({ campaignId, isOwner }: { campaignId: number; isO
         {(Object.keys(KINDS) as Kind[]).map((kind) => (
           <section key={kind} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-paper">
             <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <h3 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold">
                 {t(`kinds.${kind}.title`)} <span className="tabular text-base font-normal text-ink-faint">{groups[kind].length}</span>
-              </h3>
+              </h2>
               {isOwner ? <IconButton icon="plus" size="sm" label={t(`kinds.${kind}.enableOne`)} onClick={() => setAdding(kind)} /> : null}
             </header>
             {groups[kind].length === 0 ? (

@@ -54,14 +54,14 @@ cp .env.local.example .env.local
 npm run dev
 ```
 
-✅ La aplicación queda en **http://localhost:3000**. El backend acepta ese origen por defecto (`CORS_ALLOWED_ORIGINS`).
+✅ La aplicación queda en **http://localhost:3000**. El navegador le habla solo a Next: `/api/*` y `/auth/*` se reenvían al backend (`rewrites` de `next.config.ts`), así la cookie de sesión es del mismo sitio. Igual, el backend tiene que tener este origen en `CORS_ALLOWED_ORIGINS`: el proxy le reenvía el `Origin` del navegador.
 
 | Variable | Uso | Ejemplo |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Origen del backend, sin `/api` al final. Si se lo incluís, se recorta automáticamente | `http://localhost:8080` |
+| `BACKEND_URL` | Origen del backend, sin `/api` al final. La usan el proxy de Next y las llamadas desde el servidor. Tiene que estar definida **al compilar y al arrancar** | `http://localhost:8080` |
 
-> [!WARNING]
-> Las variables `NEXT_PUBLIC_*` quedan embebidas en el bundle al hacer el build. No pongas secretos en ellas.
+> [!NOTE]
+> `NEXT_PUBLIC_API_URL` ya no se usa: el navegador nunca llama directo al backend.
 
 | Script | Acción |
 |---|---|
@@ -69,7 +69,9 @@ npm run dev
 | `npm run build` | Build de producción (también valida tipos y lint) |
 | `npm start` | Sirve el build de producción |
 | `npm run lint` | ESLint (config de Next) |
-| `npx tsc --noEmit` | Verificación de tipos sin compilar |
+| `npm run typecheck` | Verificación de tipos sin compilar |
+| `npm test` / `npm run test:coverage` | Vitest (unitarios y componentes), con cobertura opcional |
+| `npm run test:e2e` | Playwright contra el backend real; la preparación está en [`docs/testing.md`](docs/testing.md) |
 
 ## 🗺️ Rutas
 
@@ -84,7 +86,8 @@ npm run dev
 | `/conjuros/[id]` | 🌐 | Ficha del conjuro |
 | `/dotes`, `/dotes/[id]` | 🌐 | Dotes con búsqueda, filtro por tipo y paginación; ficha con prerrequisitos |
 | `/reglas`, `/reglas/[id]` | 🌐 | Reglas oficiales y su detalle |
-| `/login`, `/register` | 🌐 | Acceso y registro. Aceptan `?next=` para volver a la página original |
+| `/login`, `/register` | 🌐 | Acceso y registro. Aceptan `?next=` para volver a la página original. El registro exige aceptar los términos y la privacidad |
+| `/legal`, `/legal/[doc]` | 🌐 | Términos, privacidad, cookies, propiedad intelectual, normas de la comunidad y baja de cuenta (borradores, solo en español) |
 | `/campanas` | 🔑 | Campañas propias: filtros, crear y unirse con código |
 | `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Experiencia, Contenido casero y Jugadores |
 | `/reglas-caseras` | 🔑 | Contenido casero propio: reglas, dotes y conjuros |
@@ -102,13 +105,18 @@ flowchart LR
     P --> S[(🗂️ Stores zustand<br/>sesión · iniciativa)]
     P --> A[🔌 src/api<br/>una función por endpoint]
     A --> H[src/lib/http.ts<br/>cliente axios]
-    H -- "Bearer token" --> B[Spring Boot API]
+    H -- "/api · /auth (proxy de Next, cookie)" --> B[Spring Boot API]
     H -. "401 → cierra sesión" .-> S
 ```
 
-- **Cliente único** (`src/lib/http.ts`): agrega el token `Bearer`, reintenta los GET cuando falla la red y, ante un `401`, cierra la sesión y lleva a `/login`.
+- **Cliente único** (`src/lib/http.ts`): manda las cookies, copia `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN` en las escrituras, reintenta los GET cuando falla la red y, ante un `401` con sesión abierta, cierra la sesión y lleva a `/login`.
 - **Errores** (`src/lib/errors.ts`): interpreta el formato de error del backend. `getErrorMessage` da el mensaje para mostrar y `getFieldErrors` los errores por campo, que aparecen junto a cada input.
-- **Sesión:** el token y el usuario se guardan en `localStorage` y se revalidan con `/auth/me` al cargar la app. El rol de administrador sale únicamente de la respuesta del backend.
+- **Sesión:** el JWT vive en la cookie `HttpOnly` `gm_session`, que el JavaScript no puede leer. En `localStorage` no se guarda nada. Al cargar la app, si existe la cookie `gm_auth`, se pide `/auth/me`. El rol de administrador sale únicamente de la respuesta del backend. `src/middleware.ts` manda al login, desde el servidor, a quien entra sin sesión a `/campanas`, `/perfil`, `/reglas-caseras` o `/admin`.
+- **Fichas renderizadas en el servidor:** `/conjuros/[id]`, `/dotes/[id]` y `/reglas/[id]` traen el dato en el servidor con `src/lib/serverApi.ts` (que reenvía el idioma y la cookie de sesión) y generan su `<title>` y su descripción. La parte interactiva está en el `*View.tsx` de la misma carpeta, que recibe el dato inicial; si el servidor no pudo traerlo, lo carga el navegador como antes.
+- **Documentos legales:** el texto está en `content/legal/es/<slug>.md` y la lista en `src/lib/legalDocList.ts`. `src/lib/legalMarkdown.tsx` los convierte en elementos de React, sin HTML crudo. Los datos pendientes van como `[COMPLETAR: …]` y las notas para el abogado como `> [!REVISAR]`. Al publicar una versión nueva, cambiá la fecha de **Versión** y `LEGAL_TERMS_VERSION` en el backend (un test controla que coincidan). La investigación y los bloqueantes están en `GoblinMaster/docs/legal.md`.
+- **Accesibilidad:** WCAG 2.2 AA verificado con axe y con teclado (ver [`docs/rendimiento-accesibilidad.md`](docs/rendimiento-accesibilidad.md)). Con un modal abierto, el resto de la página queda `inert`. Si agregás un color de texto, comprobá que llegue a 4,5:1 sobre las superficies de la paleta.
+- **Cuenta:** en `/perfil` está la "Zona de peligro" para dar de baja la cuenta (pide la contraseña). En una campaña, el jugador puede dejarla y el director puede generar un código de invitación nuevo.
+- **Cabeceras de seguridad:** `src/middleware.ts` genera un nonce por petición y manda una Content-Security-Policy (`src/lib/csp.ts`): solo corren los scripts con ese nonce, las imágenes vienen del propio sitio o de Cloudinary y las peticiones solo van al mismo origen. `next.config.ts` agrega HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y `Cross-Origin-Opener-Policy`, y saca `X-Powered-By`. Si sumás un script, una fuente o un dominio de imágenes externo, hay que habilitarlo en `src/lib/csp.ts`. El detalle está en `GoblinMaster/docs/seguridad.md`.
 - **Permisos:** los controles de la interfaz (botones de dueño, enlace de administración) son solo de presentación. Los permisos reales los valida el backend.
 
 <details>
@@ -129,7 +137,7 @@ src
 │   ├── feats/        etiquetas y formulario de dotes (con editor de prerrequisitos)
 │   ├── rules/        formulario de reglas
 │   └── initiative/   gestor de iniciativa
-├── hooks/            useAsync (carga con estado) y useDebouncedValue
+├── hooks/            useAsync (carga con estado), useDebouncedValue y useCopyToClipboard
 ├── i18n/             configuración de next-intl: idiomas, cookie y carga de mensajes
 ├── lib/              cliente HTTP, manejo de errores, validación y utilidades
 ├── store/            zustand: sesión (useAuthStore) e iniciativa (useIniciativaStore)
@@ -205,11 +213,13 @@ Antes de escribir estilos propios, conviene revisar si el kit ya resuelve el cas
 ## 📦 Build de producción
 
 ```bash
-NEXT_PUBLIC_API_URL=https://api.ejemplo.com npm run build
-npm start
+BACKEND_URL=http://backend-interno:8080 npm run build
+BACKEND_URL=http://backend-interno:8080 npm start
 ```
 
-`next/image` admite imágenes remotas solo de `res.cloudinary.com`, según la configuración de `next.config.ts`.
+Las imágenes (`next/image`) no pasan por el optimizador de Next: `src/lib/cloudinaryLoader.ts` le pide a Cloudinary cada portada o avatar con el ancho justo y en AVIF o WebP, y la entrega su CDN.
+
+`package.json` fuerza `postcss@^8.5.34` dentro de `next` (`overrides`), porque Next 15.5 trae una versión con vulnerabilidades conocidas. Al actualizar Next, revisá si sigue haciendo falta.
 
 ---
 

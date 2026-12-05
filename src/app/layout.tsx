@@ -43,7 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
         <AuthHydration />
         <NavBar />
-        <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        {/* Alto mínimo de la ventana menos el header (h-16 + borde): el footer arranca fuera de la
+            vista y no salta cuando llega el contenido que se carga en el navegador (CLS). */}
+        <main id="contenido" className="mx-auto min-h-[calc(100dvh-4.0625rem)] w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           {children}
         </main>
         <Footer />

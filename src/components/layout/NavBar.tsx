@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -26,8 +27,7 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
 
 function Avatar({ name, url }: { name: string; url?: string | null }) {
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="" className="h-8 w-8 rounded-full border border-line object-cover" />;
+    return <Image src={url} alt="" width={32} height={32} className="h-8 w-8 rounded-full border border-line object-cover" />;
   }
   return (
     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-moss-600 text-sm font-bold text-vellum">
@@ -140,7 +140,10 @@ export default function NavBar() {
   const items = NAV_ITEMS.filter((item) => !item.auth || isAuthenticated);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+    <header className="sticky top-0 z-30 border-b border-line">
+      {/* El desenfoque va en una capa aparte: un backdrop-filter en el <header> lo volvería el
+          contenedor del menú móvil (position: fixed) y el panel quedaría con 1 px de alto. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85" />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-moss-600 focus:px-3 focus:py-2 focus:text-vellum"

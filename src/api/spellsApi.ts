@@ -71,13 +71,6 @@ export interface SpellClass {
     code: string;
 }
 
-export interface SpellLevel {
-    spellClassLevelId?: number;
-    spellClass?: SpellClass;
-    level: number;
-    spell?: Spell;
-}
-
 export interface SpellClassLevelId {
     spellId?: number;
     ClassId: number;
@@ -129,21 +122,25 @@ export const getSpellSchools = async (): Promise<SpellSchool[]> => {
     const data = response.data;
     return Array.isArray(data) ? data : (data?.content || data?.data || []);
 }
-/** Busca conjuros por nombre. Sin sesión devuelve solo oficiales; con sesión, oficiales y propios. */
-export const searchSpells = async (q: string): Promise<Spell[]> => {
-    const response = await http.get<Spell[]>('/api/magic/spells', { params: { q } });
-    return response.data ?? [];
+/** Cantidad máxima de resultados que muestra la búsqueda de /conjuros. */
+export const SPELL_SEARCH_LIMIT = 50;
+
+/**
+ * Busca conjuros por nombre. Sin sesión devuelve solo oficiales; con sesión, oficiales y propios.
+ * Trae como máximo `limit`, primero los nombres que empiezan con `q`; `total` es la cantidad de
+ * coincidencias (cabecera X-Total-Count).
+ */
+export const searchSpells = async (q: string, limit: number = SPELL_SEARCH_LIMIT): Promise<{ items: Spell[]; total: number }> => {
+    const response = await http.get<Spell[]>('/api/magic/spells', { params: { q, limit } });
+    const items = response.data ?? [];
+    const total = Number(response.headers["x-total-count"]);
+    return { items, total: Number.isFinite(total) && total >= items.length ? total : items.length };
 };
 
 /** Todos los conjuros oficiales de una clase; el nivel está en classLevels[codigoDeClase]. */
 export const getSpellsByClass = async (classId: number): Promise<Spell[]> => {
     const response = await http.get<Spell[]>(`/api/magic/spells/by-class/${classId}`);
     return response.data ?? [];
-};
-
-export const getBySpellClassAndLevel = async (classId: number, level: number): Promise<SpellLevel[]> => {
-    const response = await http.get(`/api/magic/spells/by-class/${classId}/level/${level}`);
-    return response.data;
 };
 
 export const createSpell = async (spell: SpellPayload): Promise<Spell> => {

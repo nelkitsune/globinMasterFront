@@ -1,59 +1,25 @@
-"use client";
+import type { Metadata } from "next";
+import { cache } from "react";
+import type { Spell, SpellClass } from "@/api/spellsApi";
+import { metaDescription, parseId, serverGet } from "@/lib/serverApi";
+import { SpellView } from "./SpellView";
 
-import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
-import { ContentLanguageToggle } from "@/components/content/ContentLanguageToggle";
-import { getSpellById, getSpellClasses } from "@/api/spellsApi";
-import { useAsync } from "@/hooks/useAsync";
-import { BackLink, ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
-import { SpellStatBlock } from "@/components/spells/SpellStatBlock";
+type Props = { params: Promise<{ id: string }> };
 
-export default function SpellPage() {
-  const params = useParams<{ id: string }>();
-  const id = Number(params?.id);
-  const validId = Number.isInteger(id) && id > 0;
+/** Una sola petición por render, compartida entre la página y los metadatos. */
+const loadSpell = cache((id: number) => serverGet<Spell>(`/api/magic/spells/${id}`));
 
-  const t = useTranslations("spells");
-  // Idioma elegido con el botón ES/EN; sin elegir, el de la interfaz.
-  const [lang, setLang] = useState<AppLocale | undefined>(undefined);
-  const spell = useAsync(() => getSpellById(id, { lang }), [id, lang], { enabled: validId });
-  const classes = useAsync(getSpellClasses, []);
-  const classNames = useMemo(
-    () => Object.fromEntries((classes.data ?? []).map((c) => [c.code, c.name])),
-    [classes.data]
-  );
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = parseId((await params).id);
+  const spell = id ? await loadSpell(id) : undefined;
+  return spell ? { title: spell.name, description: metaDescription(spell.summary || spell.description) } : {};
+}
 
-  if (!validId || spell.status === 404) {
-    return (
-      <EmptyState
-        icon="sparkles"
-        title={t("notFoundTitle")}
-        description={t("notFoundDescription")}
-        action={<ButtonLink href="/conjuros">{t("viewAll")}</ButtonLink>}
-        className="my-12"
-      />
-    );
-  }
-
-  return (
-    <div className="mx-auto max-w-3xl">
-      <BackLink href="/conjuros" label={t("title")} />
-      {spell.loading ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-12 w-2/3" />
-          <Skeleton className="h-64" />
-        </div>
-      ) : spell.error ? (
-        <ErrorState message={spell.error} onRetry={spell.reload} />
-      ) : spell.data ? (
-        <SpellStatBlock
-          spell={spell.data}
-          classNames={classNames}
-          toolbar={<ContentLanguageToggle item={spell.data} onChange={setLang} />}
-        />
-      ) : null}
-    </div>
-  );
+/** El conjuro se trae en el servidor para que el texto llegue en el HTML; la ficha es interactiva. */
+export default async function SpellPage({ params }: Props) {
+  const id = parseId((await params).id) ?? 0;
+  const [spell, classes] = id
+    ? await Promise.all([loadSpell(id), serverGet<SpellClass[]>("/api/magic/spell-classes")])
+    : [undefined, undefined];
+  return <SpellView id={id} initialSpell={spell} initialClasses={Array.isArray(classes) ? classes : undefined} />;
 }

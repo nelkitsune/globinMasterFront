@@ -9,19 +9,25 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { toast } from "@/components/ui";
 
 /**
- * Restaura la sesión guardada y cierra la sesión cuando el backend la rechaza.
- * Si el perfil tiene otro idioma que el de este navegador, adopta el del perfil.
+ * Restaura la sesión (si la cookie indica que hay una) y la cierra cuando el backend la rechaza.
  */
 export default function AuthHydration() {
   const t = useTranslations("errors");
-  const profileLocale = useAuthStore((s) => s.user?.locale);
   const hydrate = useAuthStore((s) => s.hydrate);
   const logout = useAuthStore((s) => s.logout);
   const router = useRouter();
 
+  // Al cargar la página: si el perfil tiene otro idioma que este navegador, adopta el del perfil.
+  // (Después del login lo hace la propia página de login, antes de redirigir.)
   useEffect(() => {
-    hydrate();
-  }, [hydrate]);
+    hydrate().then(() => {
+      const locale = useAuthStore.getState().user?.locale;
+      if (locale && locale !== readLocaleCookie()) {
+        writeLocaleCookie(locale);
+        router.refresh();
+      }
+    });
+  }, [hydrate, router]);
 
   useEffect(() => {
     const onExpired = () => {
@@ -33,13 +39,6 @@ export default function AuthHydration() {
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, [logout, router, t]);
-
-  useEffect(() => {
-    if (profileLocale && profileLocale !== readLocaleCookie()) {
-      writeLocaleCookie(profileLocale);
-      router.refresh();
-    }
-  }, [profileLocale, router]);
 
   return null;
 }

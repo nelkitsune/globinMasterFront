@@ -43,7 +43,8 @@
     "passwordMin": "Use at least 8 characters.",
     "passwordStrength": "Include uppercase letters, lowercase letters and numbers.",
     "confirmRequired": "Repeat the password.",
-    "passwordMismatch": "The passwords don't match."
+    "passwordMismatch": "The passwords don't match.",
+    "termsRequired": "To create the account you have to accept the Terms and the Privacy Policy."
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -74,7 +75,8 @@
       "confirmPassword": {
         "label": "Repeat password"
       }
-    }
+    },
+    "acceptTerms": "I have read and accept the <terms>Terms and Conditions</terms> and the <privacy>Privacy Policy</privacy>."
   },
   "common": {
     "loading": "Loading…",
@@ -116,6 +118,7 @@
     "noMatch": "No spell matches “{q}”",
     "noMatchHint": "Try another word or check the spelling.",
     "results": "{count, plural, one {# result} other {# results}}",
+    "resultsLimited": "Showing {shown} of {total}. Type more to narrow the search.",
     "casterClasses": "Spellcasting classes",
     "noClasses": "No classes loaded yet",
     "classNotFound": "We couldn't find that class",
@@ -501,16 +504,16 @@
       "round": "Round {n}",
       "encounter": "Ambush at the bridge",
       "caption": "Example of the initiative tracker with the goblin boss's turn active.",
-      "seelah": {
-        "name": "Seelah",
+      "paladin": {
+        "name": "Brunilda",
         "detail": "Paladin · PC"
       },
       "goblinBoss": {
         "name": "Goblin boss",
         "detail": "NPC"
       },
-      "ezren": {
-        "name": "Ezren",
+      "wizard": {
+        "name": "Tobias",
         "detail": "Wizard · PC"
       },
       "goblinArcher": {
@@ -623,7 +626,16 @@
     "archiveTitle": "Archive the campaign?",
     "reactivateTitle": "Reactivate the campaign?",
     "archiveDescription": "It no longer shows among active campaigns and the invite code stops working. Nothing is deleted: you can reactivate it whenever you want.",
-    "reactivateDescription": "It shows again among your active campaigns and the invite code works again."
+    "reactivateDescription": "It shows again among your active campaigns and the invite code works again.",
+    "newCode": "New code",
+    "newCodeTitle": "Generate a new code?",
+    "newCodeDescription": "The current code stops working. Players already in the campaign are not affected.",
+    "codeRegenerated": "Done, the campaign has a new code.",
+    "leave": "Leave campaign",
+    "leaveTitle": "Leave the campaign?",
+    "leaveDescription": "You will stop seeing it. To come back, the GM has to share the code with you again.",
+    "left": "You left {name}.",
+    "copyFailed": "Could not copy. Select the code and copy it manually."
   },
   "joinCampaign": {
     "codeRequired": "Enter the code your game master gave you.",
@@ -643,10 +655,10 @@
     "newDescription": "Afterwards you can invite your players with a code.",
     "create": "Create campaign",
     "name": "Name",
-    "namePlaceholder": "E.g. Rise of the Runelords",
+    "namePlaceholder": "E.g. The Curse of the Marsh",
     "system": "System",
     "setting": "Setting",
-    "settingPlaceholder": "E.g. Varisia",
+    "settingPlaceholder": "E.g. The Shattered Lands",
     "description": "Description",
     "descriptionHint": "Up to 500 characters.",
     "cover": "Cover",
@@ -771,7 +783,21 @@
     "language": "Language",
     "homebrewTitle": "Homebrew content",
     "homebrewText": "Your own rules, feats and spells are now on a single screen.",
-    "homebrewLink": "Go to homebrew content"
+    "homebrewLink": "Go to homebrew content",
+    "delete": {
+      "title": "Danger zone",
+      "text": "Deleting your account is permanent and cannot be undone.",
+      "button": "Delete my account",
+      "confirmTitle": "Delete your account?",
+      "effectCampaigns": "Campaigns you run pass to the longest-standing player; if they have no players, they are archived.",
+      "effectHomebrew": "Your homebrew (rules, feats and spells) is deleted, including from campaigns where it was enabled.",
+      "effectCharacters": "Your characters stay in their campaigns as the GM's non-player characters.",
+      "effectData": "Your email, name, biography and photo are erased, and you are logged out on every device.",
+      "password": "Enter your password to confirm",
+      "passwordRequired": "Enter your password",
+      "confirm": "Delete permanently",
+      "done": "Your account was deleted."
+    }
   },
   "initiative": {
     "title": "Initiative tracker",
@@ -844,6 +870,43 @@
       "title": "This page doesn't exist",
       "description": "The link may be mistyped, or the content may have been deleted.",
       "home": "Back to home"
+    }
+  },
+  "legal": {
+    "title": "Legal information",
+    "intro": "Goblin Master terms, privacy and licenses.",
+    "onlySpanish": "For now this document is only available in Spanish.",
+    "draft": "Draft pending legal review: the data marked [COMPLETAR] is still missing.",
+    "contents": "Contents",
+    "docs": {
+      "terminos": {
+        "name": "Terms and Conditions",
+        "summary": "The rules for using the site and your account."
+      },
+      "privacidad": {
+        "name": "Privacy Policy",
+        "summary": "What data we keep, why, and how to exercise your rights."
+      },
+      "cookies": {
+        "name": "Cookie Policy",
+        "summary": "The cookies the site uses (strictly necessary only)."
+      },
+      "propiedad-intelectual": {
+        "name": "Intellectual property and licenses",
+        "summary": "Paizo, the Open Game License and the other licenses."
+      },
+      "normas-comunidad": {
+        "name": "Community guidelines",
+        "summary": "What content can be published and how to report it."
+      },
+      "eliminacion-cuenta": {
+        "name": "Account deletion",
+        "summary": "How to delete your account and what happens to your data."
+      }
+    },
+    "footer": {
+      "navLabel": "Legal",
+      "contact": "Contact"
     }
   }
 }

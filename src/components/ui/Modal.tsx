@@ -24,13 +24,15 @@ const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), in
 
 /**
  * Diálogo modal accesible: portal, foco atrapado, Esc para cerrar y retorno del foco
- * al elemento que lo abrió.
+ * al elemento que lo abrió. Mientras está abierto, el resto de la página queda `inert`: no recibe
+ * foco ni clics y los lectores de pantalla no lo recorren (salvo los avisos, `data-modal-keep`).
  */
 export function Modal({ open, onClose, title, description, children, footer, size = "md", busy = false }: ModalProps) {
   const t = useTranslations("common");
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const busyRef = useRef(busy);
@@ -41,6 +43,13 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
+
+    // Solo se tocan los que no estaban inertes: con dos modales abiertos, cada uno restaura lo suyo.
+    const root = rootRef.current;
+    const madeInert = Array.from(document.body.children).filter(
+      (el) => el !== root && !el.hasAttribute("inert") && !el.hasAttribute("data-modal-keep")
+    );
+    madeInert.forEach((el) => el.setAttribute("inert", ""));
 
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>("[data-autofocus]") ?? panel?.querySelector<HTMLElement>(FOCUSABLE);
@@ -68,6 +77,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      madeInert.forEach((el) => el.removeAttribute("inert"));
       document.body.style.overflow = overflow;
       previouslyFocused?.focus?.();
     };
@@ -76,7 +86,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div ref={rootRef} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div
         className="absolute inset-0 bg-moss-900/45 backdrop-blur-[1px]"
         aria-hidden="true"

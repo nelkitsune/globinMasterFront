@@ -2,100 +2,75 @@
 
 import { create } from "zustand";
 import { authApi, type LoginPayload, type RegisterPayload, type AuthResponse } from "@/api/authApi";
-import { readStoredToken, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from "@/lib/http";
+import { hasSessionHint } from "@/lib/http";
 import { getErrorMessage, translateError } from "@/lib/errors";
 import { fromAuthDto, normalizeRole, type SessionUser } from "@/types/user";
 import { useIniciativaStore } from "@/store/useIniciativaStore";
 
 interface AuthState {
-  token: string | null;
   user: SessionUser | null;
   isAuthenticated: boolean;
-  /** true cuando ya se leyó la sesión guardada (evita redirecciones prematuras). */
+  /** true cuando ya se sabe si hay sesión (evita redirecciones prematuras). */
   hydrated: boolean;
   loading: boolean;
   error: string | null;
 
-  hydrate: () => void;
-  login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
-  logout: () => void;
+  hydrate: () => Promise<void>;
+  login: (payload: LoginPayload) => Promise<SessionUser>;
+  register: (payload: RegisterPayload) => Promise<SessionUser>;
+  logout: () => Promise<void>;
   clearError: () => void;
   setUser: (user: SessionUser | null) => void;
 }
 
-const readStoredUser = (): SessionUser | null => {
-  try {
-    const raw = window.localStorage.getItem(USER_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as SessionUser;
-    if (!parsed || typeof parsed.id !== "number") return null;
-    return { ...parsed, role: normalizeRole(parsed.role) };
-  } catch {
-    return null;
-  }
-};
-
-const persist = (token: string | null, user: SessionUser | null) => {
-  if (typeof window === "undefined") return;
-  if (token) window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  else window.localStorage.removeItem(TOKEN_STORAGE_KEY);
-  if (user) window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  else window.localStorage.removeItem(USER_STORAGE_KEY);
-};
-
 /**
- * Sesión del usuario. El rol se toma siempre de la respuesta del backend
- * (/auth/login, /auth/register o /auth/me); nunca se deduce del nombre o el email.
+ * Sesión del usuario.
+ *
+ * El token vive en la cookie HttpOnly gm_session, que este código no puede leer ni guardar:
+ * acá solo queda el usuario, en memoria. Al cargar la página se pide /auth/me si la cookie
+ * gm_auth indica que hay sesión. El rol se toma siempre del backend.
  */
 export const useAuthStore = create<AuthState>((set, get) => {
-  const startSession = (response: AuthResponse) => {
-    if (!response?.token || !response.user) {
+  const startSession = (response: AuthResponse): SessionUser => {
+    if (!response?.user) {
       throw new Error(translateError("invalidSession"));
     }
     const user = fromAuthDto(response.user);
-    persist(response.token, user);
-    set({ token: response.token, user, isAuthenticated: true, hydrated: true, loading: false, error: null });
+    set({ user, isAuthenticated: true, hydrated: true, loading: false, error: null });
+    return user;
+  };
+
+  const clearSession = () => {
+    useIniciativaStore.getState().resetStore();
+    set({ user: null, isAuthenticated: false, error: null, loading: false, hydrated: true });
   };
 
   return {
-    token: null,
     user: null,
     isAuthenticated: false,
     hydrated: false,
     loading: false,
     error: null,
 
-    hydrate: () => {
+    hydrate: async () => {
       if (typeof window === "undefined" || get().hydrated) return;
-      const token = readStoredToken();
-      const user = token ? readStoredUser() : null;
-
-      if (!token) {
-        persist(null, null);
+      if (!hasSessionHint()) {
         set({ hydrated: true });
         return;
       }
-
-      set({ token, user, isAuthenticated: true, hydrated: true });
-
-      // Revalida el usuario con el backend (rol actualizado, cuenta activa).
-      authApi
-        .me()
-        .then((dto) => {
-          const fresh = { ...get().user, ...fromAuthDto(dto) };
-          persist(token, fresh);
-          set({ user: fresh });
-        })
-        .catch(() => {
-          // El interceptor HTTP emite SESSION_EXPIRED_EVENT ante un 401.
-        });
+      try {
+        const user = fromAuthDto(await authApi.me());
+        set({ user, isAuthenticated: true, hydrated: true });
+      } catch {
+        // Sesión vencida o revocada: se sigue como visitante.
+        set({ user: null, isAuthenticated: false, hydrated: true });
+      }
     },
 
     login: async (payload) => {
       set({ loading: true, error: null });
       try {
-        startSession(await authApi.login({ ...payload, email: payload.email.trim() }));
+        return startSession(await authApi.login({ ...payload, email: payload.email.trim() }));
       } catch (error) {
         set({ loading: false, error: getErrorMessage(error, translateError("loginFailed")) });
         throw error;
@@ -105,7 +80,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     register: async (payload) => {
       set({ loading: true, error: null });
       try {
-        startSession(
+        return startSession(
           await authApi.register({ ...payload, username: payload.username.trim(), email: payload.email.trim() })
         );
       } catch (error) {
@@ -114,19 +89,15 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
     },
 
-    logout: () => {
-      persist(null, null);
-      useIniciativaStore.getState().resetStore();
-      set({ token: null, user: null, isAuthenticated: false, error: null, loading: false });
+    logout: async () => {
+      clearSession();
+      // El backend invalida la sesión y borra las cookies. Si falla, la sesión local ya se cerró.
+      await authApi.logout().catch(() => undefined);
     },
 
     clearError: () => set({ error: null }),
 
-    setUser: (user) => {
-      const normalized = user ? { ...user, role: normalizeRole(user.role) } : null;
-      persist(get().token, normalized);
-      set({ user: normalized });
-    },
+    setUser: (user) => set({ user: user ? { ...user, role: normalizeRole(user.role) } : null }),
   };
 });
 

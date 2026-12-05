@@ -1,6 +1,11 @@
 # Dependencias y builds
 node_modules/
 .next/
+.next-e2e/
+coverage/
+test-results/
+playwright-report/
+.next-dev.log
 dist/
 out/
 *.tsbuildinfo

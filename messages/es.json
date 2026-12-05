@@ -43,7 +43,8 @@
     "passwordMin": "Usá al menos 8 caracteres.",
     "passwordStrength": "Incluí mayúsculas, minúsculas y números.",
     "confirmRequired": "Repetí la contraseña.",
-    "passwordMismatch": "Las contraseñas no coinciden."
+    "passwordMismatch": "Las contraseñas no coinciden.",
+    "termsRequired": "Para crear la cuenta tenés que aceptar los Términos y la Política de privacidad."
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -74,7 +75,8 @@
       "confirmPassword": {
         "label": "Repetir contraseña"
       }
-    }
+    },
+    "acceptTerms": "Leí y acepto los <terms>Términos y condiciones</terms> y la <privacy>Política de privacidad</privacy>."
   },
   "common": {
     "loading": "Cargando…",
@@ -116,6 +118,7 @@
     "noMatch": "Ningún conjuro coincide con “{q}”",
     "noMatchHint": "Probá con otra palabra o revisá la ortografía.",
     "results": "{count, plural, one {# resultado} other {# resultados}}",
+    "resultsLimited": "Se muestran {shown} de {total}. Escribí más para afinar la búsqueda.",
     "casterClasses": "Clases lanzadoras",
     "noClasses": "Todavía no hay clases cargadas",
     "classNotFound": "No encontramos esa clase",
@@ -501,16 +504,16 @@
       "round": "Ronda {n}",
       "encounter": "Emboscada en el puente",
       "caption": "Ejemplo del gestor de iniciativa con el turno del jefe goblin activo.",
-      "seelah": {
-        "name": "Seelah",
+      "paladin": {
+        "name": "Brunilda",
         "detail": "Paladina · PJ"
       },
       "goblinBoss": {
         "name": "Jefe goblin",
         "detail": "PNJ"
       },
-      "ezren": {
-        "name": "Ezren",
+      "wizard": {
+        "name": "Tobías",
         "detail": "Mago · PJ"
       },
       "goblinArcher": {
@@ -623,7 +626,16 @@
     "archiveTitle": "¿Archivar la campaña?",
     "reactivateTitle": "¿Reactivar la campaña?",
     "archiveDescription": "Deja de aparecer entre las activas y el código de invitación deja de funcionar. No se borra nada: podés reactivarla cuando quieras.",
-    "reactivateDescription": "Vuelve a aparecer entre tus campañas activas y el código de invitación vuelve a funcionar."
+    "reactivateDescription": "Vuelve a aparecer entre tus campañas activas y el código de invitación vuelve a funcionar.",
+    "newCode": "Código nuevo",
+    "newCodeTitle": "¿Generar un código nuevo?",
+    "newCodeDescription": "El código actual deja de funcionar. Los jugadores que ya están en la campaña no se ven afectados.",
+    "codeRegenerated": "Listo, la campaña tiene un código nuevo.",
+    "leave": "Dejar la campaña",
+    "leaveTitle": "¿Dejar la campaña?",
+    "leaveDescription": "Dejás de verla. Para volver, el director te tiene que pasar el código de nuevo.",
+    "left": "Dejaste {name}.",
+    "copyFailed": "No se pudo copiar. Seleccioná el código y copialo a mano."
   },
   "joinCampaign": {
     "codeRequired": "Ingresá el código que te pasó el director de juego.",
@@ -643,10 +655,10 @@
     "newDescription": "Después vas a poder invitar a tus jugadores con un código.",
     "create": "Crear campaña",
     "name": "Nombre",
-    "namePlaceholder": "Ej.: El ascenso de los señores de las runas",
+    "namePlaceholder": "Ej.: La maldición del pantano",
     "system": "Sistema",
     "setting": "Ambientación",
-    "settingPlaceholder": "Ej.: Varisia",
+    "settingPlaceholder": "Ej.: Las Tierras Quebradas",
     "description": "Descripción",
     "descriptionHint": "Hasta 500 caracteres.",
     "cover": "Portada",
@@ -771,7 +783,21 @@
     "language": "Idioma",
     "homebrewTitle": "Contenido casero",
     "homebrewText": "Tus reglas, dotes y conjuros propios ahora están en una sola pantalla.",
-    "homebrewLink": "Ir a contenido casero"
+    "homebrewLink": "Ir a contenido casero",
+    "delete": {
+      "title": "Zona de peligro",
+      "text": "Dar de baja tu cuenta es definitivo y no se puede deshacer.",
+      "button": "Eliminar mi cuenta",
+      "confirmTitle": "¿Eliminar tu cuenta?",
+      "effectCampaigns": "Las campañas que dirigís pasan al jugador más antiguo; si no tienen jugadores, se archivan.",
+      "effectHomebrew": "Tu contenido casero (reglas, dotes y conjuros) se borra, también de las campañas donde estaba habilitado.",
+      "effectCharacters": "Tus personajes quedan en sus campañas como personajes no jugadores del director.",
+      "effectData": "Tu email, nombre, biografía y foto se borran, y se cierra tu sesión en todos los dispositivos.",
+      "password": "Ingresá tu contraseña para confirmar",
+      "passwordRequired": "Ingresá tu contraseña",
+      "confirm": "Eliminar definitivamente",
+      "done": "Tu cuenta fue eliminada."
+    }
   },
   "initiative": {
     "title": "Gestor de iniciativa",
@@ -844,6 +870,43 @@
       "title": "Esta página no existe",
       "description": "Puede que el enlace esté mal escrito o que el contenido haya sido eliminado.",
       "home": "Volver al inicio"
+    }
+  },
+  "legal": {
+    "title": "Información legal",
+    "intro": "Términos, privacidad y licencias de Goblin Master.",
+    "onlySpanish": "Por ahora este documento está disponible solo en español.",
+    "draft": "Borrador pendiente de revisión legal: los datos marcados con [COMPLETAR] todavía faltan.",
+    "contents": "Contenido",
+    "docs": {
+      "terminos": {
+        "name": "Términos y condiciones",
+        "summary": "Las reglas de uso del sitio y de tu cuenta."
+      },
+      "privacidad": {
+        "name": "Política de privacidad",
+        "summary": "Qué datos guardamos, para qué y cómo ejercer tus derechos."
+      },
+      "cookies": {
+        "name": "Política de cookies",
+        "summary": "Las cookies que usa el sitio (solo las necesarias)."
+      },
+      "propiedad-intelectual": {
+        "name": "Propiedad intelectual y licencias",
+        "summary": "Paizo, la Open Game License y el resto de las licencias."
+      },
+      "normas-comunidad": {
+        "name": "Normas de la comunidad",
+        "summary": "Qué contenido se puede publicar y cómo denunciar."
+      },
+      "eliminacion-cuenta": {
+        "name": "Eliminación de la cuenta",
+        "summary": "Cómo dar de baja tu cuenta y qué pasa con tus datos."
+      }
+    },
+    "footer": {
+      "navLabel": "Legal",
+      "contact": "Contacto"
     }
   }
 }

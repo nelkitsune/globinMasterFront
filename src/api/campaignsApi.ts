@@ -7,7 +7,6 @@ export type Campaign = {
   description?: string | null;
   active: boolean;
   ownerId: number;
-  ownerEmail?: string;
   game_system?: string | null;
   setting?: string | null;
   imageUrl?: string | null;
@@ -35,7 +34,8 @@ export type MemberResponse = {
   id: number;
   userId: number;
   username: string;
-  email: string;
+  /** Solo viene para el propio usuario: el backend no comparte los emails de los demás. */
+  email?: string | null;
   role: MemberRole;
   joinedAt?: string;
 };
@@ -73,6 +73,15 @@ export const removeMemberFromCampaign = async (id: number, userId: number): Prom
 export const transferCampaignOwnership = async (id: number, toUserId: number): Promise<void> => {
   await http.post(`${CAMPAIGNS_API}/${id}/transfer-owner`, null, { params: { toUserId } });
 };
+
+/** El usuario deja de participar de la campaña (el director primero tiene que cederla). */
+export const leaveCampaign = async (id: number): Promise<void> => {
+  await http.post(`${CAMPAIGNS_API}/${id}/leave`);
+};
+
+/** Código de invitación nuevo; el anterior deja de funcionar. */
+export const regenerateJoinCode = async (id: number): Promise<Campaign> =>
+  (await http.post<Campaign>(`${CAMPAIGNS_API}/${id}/join-code`)).data;
 
 export const joinCampaignByCode = async (code: string): Promise<Campaign> =>
   (await http.post<Campaign>(`${CAMPAIGNS_API}/join`, { code: code.trim().toUpperCase() })).data;

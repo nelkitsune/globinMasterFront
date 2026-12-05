@@ -8,8 +8,8 @@ import type { RuleResponse } from "@/types/rules";
 import { useAsync } from "@/hooks/useAsync";
 import { cn } from "@/lib/cn";
 import { Button, EmptyState, ErrorState, Icon, PageHeader, SearchInput, Skeleton } from "@/components/ui";
+import { normalizeSearch } from "@/lib/text";
 
-const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Clave interna para las reglas que no indican apartado. */
 const NO_SECTION = "";
@@ -57,13 +57,13 @@ export default function ReglasPage() {
   const sections = useMemo(() => groupBySection(rules.data ?? [], locale), [rules.data, locale]);
 
   const visible = useMemo(() => {
-    const term = normalize(query.trim());
+    const term = normalizeSearch(query.trim());
     return sections
       .filter((s) => active === null || s.key === active)
       .map((s) => ({
         ...s,
         rules: term
-          ? s.rules.filter((r) => normalize(`${r.name} ${r.alternateName ?? ""} ${r.description}`).includes(term))
+          ? s.rules.filter((r) => normalizeSearch(`${r.name} ${r.alternateName ?? ""} ${r.description}`).includes(term))
           : s.rules,
       }))
       .filter((s) => s.rules.length > 0);

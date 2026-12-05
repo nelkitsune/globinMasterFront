@@ -18,11 +18,19 @@ export type UseAsyncResult<T> = {
  * Ejecuta una carga asíncrona y expone data/loading/error.
  * Ignora respuestas de cargas anteriores si las dependencias cambian a mitad de camino.
  * Vuelve a cargar cuando cambia el idioma de la interfaz, porque la API responde en ese idioma.
+ *
+ * Con `initialData` (por ejemplo, el dato que ya trajo el servidor) arranca con ese valor y se
+ * saltea la primera carga. Las siguientes (cambio de dependencias, idioma o reload) son normales.
  */
-export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList, options: { enabled?: boolean } = {}): UseAsyncResult<T> {
+export function useAsync<T>(
+  fn: () => Promise<T>,
+  deps: DependencyList,
+  options: { enabled?: boolean; initialData?: T } = {}
+): UseAsyncResult<T> {
   const enabled = options.enabled ?? true;
-  const [data, setDataState] = useState<T | undefined>(undefined);
-  const [loading, setLoading] = useState(enabled);
+  const [data, setDataState] = useState<T | undefined>(options.initialData);
+  const [loading, setLoading] = useState(enabled && options.initialData === undefined);
+  const skipFirstLoad = useRef(options.initialData !== undefined);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<number | undefined>(undefined);
   const [tick, setTick] = useState(0);
@@ -33,6 +41,10 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList, options:
   useEffect(() => {
     if (!enabled) {
       setLoading(false);
+      return;
+    }
+    if (skipFirstLoad.current) {
+      skipFirstLoad.current = false;
       return;
     }
     let cancelled = false;

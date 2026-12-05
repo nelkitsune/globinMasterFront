@@ -1,10 +1,11 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { getCampaignById, getCampaignMembers, updateCampaign, type Campaign } from "@/api/campaignsApi";
+import { getCampaignById, getCampaignMembers, leaveCampaign, regenerateJoinCode, updateCampaign, type Campaign } from "@/api/campaignsApi";
 import { useAsync } from "@/hooks/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -15,12 +16,13 @@ import { CharactersPanel } from "@/components/campaigns/CharactersPanel";
 import { HomebrewPanel } from "@/components/campaigns/HomebrewPanel";
 import { MembersPanel } from "@/components/campaigns/MembersPanel";
 import { XpPanel } from "@/components/campaigns/XpPanel";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 type TabId = "personajes" | "experiencia" | "contenido" | "jugadores";
 
-function InviteCode({ code }: { code: string }) {
+function InviteCode({ code, onRegenerate }: { code: string; onRegenerate: () => void }) {
   const t = useTranslations("campaigns");
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard();
   return (
     <div className="flex items-center gap-3 rounded-[var(--radius-control)] border border-brass/40 bg-brass-soft/60 px-3 py-2">
       <div className="min-w-0">
@@ -31,26 +33,33 @@ function InviteCode({ code }: { code: string }) {
         size="sm"
         variant="secondary"
         icon={copied ? "check" : "copy"}
-        onClick={async () => {
-          await navigator.clipboard.writeText(code);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 2000);
-        }}
+        onClick={() => copy(code)}
       >
         {copied ? t("copied") : t("copy")}
+      </Button>
+      <Button size="sm" variant="ghost" icon="refresh" onClick={onRegenerate}>
+        {t("newCode")}
       </Button>
     </div>
   );
 }
 
-function CampaignHeader({ c, isOwner, onEdit, onToggleArchive }: { c: Campaign; isOwner: boolean; onEdit: () => void; onToggleArchive: () => void }) {
+type HeaderProps = {
+  c: Campaign;
+  isOwner: boolean;
+  onEdit: () => void;
+  onToggleArchive: () => void;
+  onRegenerate: () => void;
+  onLeave: () => void;
+};
+
+function CampaignHeader({ c, isOwner, onEdit, onToggleArchive, onRegenerate, onLeave }: HeaderProps) {
   const t = useTranslations("campaigns");
   return (
     <header className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
       <div className="relative h-40 bg-moss-800 sm:h-56">
         {c.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
+          <Image src={c.imageUrl} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-moss-300/50"><BrandMark size={72} /></div>
         )}
@@ -71,15 +80,19 @@ function CampaignHeader({ c, isOwner, onEdit, onToggleArchive }: { c: Campaign; 
         </div>
         {isOwner ? (
           <div className="flex shrink-0 flex-col gap-3">
-            {c.joinCode && c.active ? <InviteCode code={c.joinCode} /> : null}
+            {c.joinCode && c.active ? <InviteCode code={c.joinCode} onRegenerate={onRegenerate} /> : null}
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" icon="edit" onClick={onEdit}>{t("edit")}</Button>
+              {c.active ? <Button variant="secondary" size="sm" icon="edit" onClick={onEdit}>{t("edit")}</Button> : null}
               <Button variant="ghost" size="sm" icon={c.active ? "archive" : "refresh"} onClick={onToggleArchive}>
                 {c.active ? t("archive") : t("reactivate")}
               </Button>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="shrink-0">
+            <Button variant="ghost" size="sm" icon="logout" onClick={onLeave}>{t("leave")}</Button>
+          </div>
+        )}
       </div>
     </header>
   );
@@ -98,6 +111,9 @@ function DetailContent() {
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [confirm, setConfirm] = useState<"leave" | "regenerate" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
 
   if (!validId || campaign.status === 404 || campaign.status === 403) {
     return (
@@ -124,6 +140,8 @@ function DetailContent() {
 
   const c = campaign.data;
   const isOwner = c.ownerId === userId;
+  // Una campaña archivada es de solo lectura (el backend rechaza los cambios) hasta reactivarla.
+  const canEdit = isOwner && c.active;
   const memberList = members.data ?? [];
 
   const tabs: TabItem<TabId>[] = [
@@ -147,20 +165,56 @@ function DetailContent() {
     }
   };
 
+  const confirmAction = async () => {
+    setBusy(true);
+    try {
+      if (confirm === "leave") {
+        await leaveCampaign(c.id);
+        toast.success(t("left", { name: c.name }));
+        router.replace("/campanas");
+      } else if (confirm === "regenerate") {
+        campaign.setData(await regenerateJoinCode(c.id));
+        toast.success(t("codeRegenerated"));
+      }
+      setConfirm(null);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <>
       <BackLink href="/campanas" label={t("title")} />
-      <CampaignHeader c={c} isOwner={isOwner} onEdit={() => setEditOpen(true)} onToggleArchive={() => setArchiveOpen(true)} />
+      <CampaignHeader
+        c={c}
+        isOwner={isOwner}
+        onEdit={() => setEditOpen(true)}
+        onToggleArchive={() => setArchiveOpen(true)}
+        onRegenerate={() => setConfirm("regenerate")}
+        onLeave={() => setConfirm("leave")}
+      />
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm === "leave" ? t("leaveTitle") : t("newCodeTitle")}
+        description={confirm === "leave" ? t("leaveDescription") : t("newCodeDescription")}
+        confirmLabel={confirm === "leave" ? t("leave") : t("newCode")}
+        tone={confirm === "leave" ? "danger" : "primary"}
+        loading={busy}
+        onCancel={() => setConfirm(null)}
+        onConfirm={confirmAction}
+      />
 
       <Tabs items={tabs} value={tab} onChange={setTab} label={t("sections")} />
       <TabPanel id="personajes" active={tab === "personajes"}>
-        <CharactersPanel campaignId={c.id} isOwner={isOwner} members={memberList} />
+        <CharactersPanel campaignId={c.id} isOwner={canEdit} members={memberList} />
       </TabPanel>
       <TabPanel id="experiencia" active={tab === "experiencia"}>
-        <XpPanel campaignId={c.id} isOwner={isOwner} />
+        <XpPanel campaignId={c.id} isOwner={canEdit} />
       </TabPanel>
       <TabPanel id="contenido" active={tab === "contenido"}>
-        <HomebrewPanel campaignId={c.id} isOwner={isOwner} />
+        <HomebrewPanel campaignId={c.id} isOwner={canEdit} />
       </TabPanel>
       <TabPanel id="jugadores" active={tab === "jugadores"}>
         {members.error ? (
@@ -169,7 +223,7 @@ function DetailContent() {
           <MembersPanel
             campaignId={c.id}
             members={memberList}
-            isOwner={isOwner}
+            isOwner={canEdit}
             currentUserId={userId}
             onChanged={() => {
               members.reload();

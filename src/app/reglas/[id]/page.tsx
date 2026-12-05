@@ -1,69 +1,23 @@
-"use client";
+import type { Metadata } from "next";
+import { cache } from "react";
+import type { RuleResponse } from "@/types/rules";
+import { metaDescription, parseId, serverGet } from "@/lib/serverApi";
+import { RuleView } from "./RuleView";
 
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
-import { ContentLanguageToggle } from "@/components/content/ContentLanguageToggle";
-import { getRule } from "@/api/rulesApi";
-import { useAsync } from "@/hooks/useAsync";
-import { BackLink, Badge, ButtonLink, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+type Props = { params: Promise<{ id: string }> };
 
-export default function RuleDetailPage() {
-  const params = useParams<{ id: string }>();
-  const id = Number(params?.id);
-  const validId = Number.isInteger(id) && id > 0;
-  const t = useTranslations("rules");
-  const tc = useTranslations("content");
-  // Idioma elegido con el botón ES/EN; sin elegir, el de la interfaz.
-  const [lang, setLang] = useState<AppLocale | undefined>(undefined);
-  const rule = useAsync(() => getRule(id, { lang }), [id, lang], { enabled: validId });
+/** Una sola petición por render, compartida entre la página y los metadatos. */
+const loadRule = cache((id: number) => serverGet<RuleResponse>(`/api/rules/${id}`));
 
-  if (!validId || rule.status === 404) {
-    return (
-      <EmptyState
-        icon="book"
-        title={t("notFoundTitle")}
-        description={t("notFoundDescription")}
-        action={<ButtonLink href="/reglas">{t("viewAll")}</ButtonLink>}
-        className="my-12"
-      />
-    );
-  }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = parseId((await params).id);
+  const rule = id ? await loadRule(id) : undefined;
+  return rule ? { title: rule.name, description: metaDescription(rule.description) } : {};
+}
 
-  const r = rule.data;
-  return (
-    <div className="mx-auto max-w-3xl">
-      <BackLink href={r?.isCustom ? "/reglas-caseras" : "/reglas"} label={r?.isCustom ? t("homebrewContent") : t("title")} />
-      {rule.loading ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-12 w-2/3" />
-          <Skeleton className="h-48" />
-        </div>
-      ) : rule.error ? (
-        <ErrorState message={rule.error} onRetry={rule.reload} />
-      ) : r ? (
-        <article lang={r.contentLocale} className="rounded-[var(--radius-card)] border border-line bg-paper">
-          <header className="border-b-2 border-moss-600 px-5 pb-4 pt-5 sm:px-8 sm:pt-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="text-3xl font-bold sm:text-4xl">{r.name}</h1>
-                {r.alternateName && r.alternateName !== r.name ? <p className="mt-1 italic text-ink-faint">{r.alternateName}</p> : null}
-              </div>
-              <Badge tone={r.isCustom ? "brass" : "moss"}>{r.isCustom ? t("homebrew") : tc("official")}</Badge>
-            </div>
-            <ContentLanguageToggle item={r} onChange={setLang} className="mt-4" />
-          </header>
-          <div className="px-5 py-6 sm:px-8">
-            <p className="prose-rules text-[1.05rem]">{r.description}</p>
-          </div>
-          {r.pages || r.books ? (
-            <p className="border-t border-line px-5 py-4 text-sm text-ink-faint sm:px-8">
-              {t("reference", { ref: [r.books, r.pages && t("page", { page: r.pages })].filter(Boolean).join(", ") })}
-            </p>
-          ) : null}
-        </article>
-      ) : null}
-    </div>
-  );
+/** La regla se trae en el servidor para que el texto llegue en el HTML; la ficha es interactiva. */
+export default async function RulePage({ params }: Props) {
+  const id = parseId((await params).id) ?? 0;
+  const rule = id ? await loadRule(id) : undefined;
+  return <RuleView id={id} initialRule={rule} />;
 }
