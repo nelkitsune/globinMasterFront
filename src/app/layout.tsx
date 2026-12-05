@@ -1,32 +1,46 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Alegreya, Alegreya_Sans } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/NavBar/NavBar";
-import Footer from "@/components/Footer";
+import NavBar from "@/components/layout/NavBar";
+import Footer from "@/components/layout/Footer";
 import AuthHydration from "@/components/AuthHydration";
+import { Toaster } from "@/components/ui";
+
+const alegreya = Alegreya({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  variable: "--font-alegreya",
+  display: "swap",
+});
+
+const alegreyaSans = Alegreya_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-alegreya-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "GoblinMaster",
-  description: "Asistente de juego para Pathfinder - Proyecto Final UTN",
+  title: { default: "Goblin Master", template: "%s · Goblin Master" },
+  description: "Asistente de mesa para Pathfinder: iniciativa, conjuros, dotes, reglas y campañas.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#5b6e1f",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
-      <body style={{ backgroundColor: "rgba(255,255,255,0.85)"}}>
-          <AuthHydration />
-          <Navbar />
-          <main className="    bg-[var(--olive-100)]
-    rounded-lg
-    p-6
-    my-6
-    mx-4
-    sm:mx-6
-    md:mx-8
-    lg:container lg:mx-auto
-  ">
-            {children}
-          </main>
-          <Footer />
+    <html lang="es" className={`${alegreya.variable} ${alegreyaSans.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <AuthHydration />
+        <NavBar />
+        <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+          {children}
+        </main>
+        <Footer />
+        <Toaster />
       </body>
     </html>
   );

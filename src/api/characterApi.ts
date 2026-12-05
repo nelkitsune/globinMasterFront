@@ -1,4 +1,4 @@
-import { authApi } from "@/lib/authApiClient";
+import { http } from "@/lib/http";
 import {
     CharacterCreateRequest,
     CharacterResponse,
@@ -10,19 +10,19 @@ const CHARACTERS_API = "/api/characters";
 export const createCharacter = async (
     req: CharacterCreateRequest
 ): Promise<CharacterResponse> => {
-    const response = await authApi.post<CharacterResponse>(CHARACTERS_API, req);
+    const response = await http.post<CharacterResponse>(CHARACTERS_API, req);
     return response.data;
 };
 
 // GET - List all characters
 export const listCharacters = async (): Promise<CharacterResponse[]> => {
-    const response = await authApi.get<CharacterResponse[]>(CHARACTERS_API);
+    const response = await http.get<CharacterResponse[]>(CHARACTERS_API);
     return response.data;
 };
 
 // GET - Get character by id
 export const getCharacter = async (id: number): Promise<CharacterResponse> => {
-    const response = await authApi.get<CharacterResponse>(
+    const response = await http.get<CharacterResponse>(
         `${CHARACTERS_API}/${id}`
     );
     return response.data;
@@ -33,7 +33,7 @@ export const updateCharacter = async (
     id: number,
     req: CharacterCreateRequest
 ): Promise<CharacterResponse> => {
-    const response = await authApi.patch<CharacterResponse>(
+    const response = await http.patch<CharacterResponse>(
         `${CHARACTERS_API}/${id}`,
         req
     );
@@ -42,7 +42,7 @@ export const updateCharacter = async (
 
 // DELETE - Delete character
 export const deleteCharacter = async (id: number): Promise<void> => {
-    await authApi.delete(`${CHARACTERS_API}/${id}`);
+    await http.delete(`${CHARACTERS_API}/${id}`);
 };
 
 // POST - Add character to campaign
@@ -50,7 +50,7 @@ export const addCharacterToCampaign = async (
     characterId: number,
     campaignId: number
 ): Promise<void> => {
-    await authApi.post(
+    await http.post(
         `${CHARACTERS_API}/${characterId}/campaigns/${campaignId}`
     );
 };

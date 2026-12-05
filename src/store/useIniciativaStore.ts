@@ -1,160 +1,118 @@
-import { create } from 'zustand';
+import { create } from "zustand";
+
+export type TipoCombatiente = "pj" | "npc-enemigo" | "npc-aliado" | "npc-neutral";
+
+export interface Combatiente {
+  id: number;
+  nombre: string;
+  hp: number;
+  /** Puntos de golpe máximos (se toman del valor inicial si no se indican). */
+  hpMax?: number;
+  /** Modificador de iniciativa. */
+  iniciativa: number;
+  /** Resultado de la última tirada (d20 + modificador). */
+  iniciativaResultado?: number;
+  tipo: TipoCombatiente;
+  estados: string | string[];
+  actualmenteTurno?: boolean;
+  /** Fuera de combate (muerto o inconsciente): se salta al avanzar turnos. */
+  derribado?: boolean;
+}
 
 type IniciativaState = {
-    lista: Array<{
-        id: number;
-        nombre: string;
-        hp: number;
-        iniciativa: number;
-        iniciativaResultado?: number;
-        tipo: 'pj' | 'npc-enemigo' | 'npc-aliado' | 'npc-neutral';
-        estados: string | string[];
-        actualmenteTurno?: boolean;
-    }>;
-    asalto: number;
-    agregarALista: (personaje: { id: number; nombre: string; hp: number; iniciativa: number; iniciativaResultado?: number; tipo: 'pj' | 'npc-enemigo' | 'npc-aliado' | 'npc-neutral'; estados: string | string[]; }) => void;
-    setLista: (lista: Array<{ id: number; nombre: string; hp: number; iniciativa: number; iniciativaResultado?: number; tipo: 'pj' | 'npc-enemigo' | 'npc-aliado' | 'npc-neutral'; estados: string | string[]; actualmenteTurno?: boolean; }>) => void;
-    eliminarDeLista: (id: number) => void;
-    limpiarLista: () => void;
-    ordenarLista: () => void;
-    lanzarIniciativa: () => void;
-    ponerTurnoActual: () => void;
-    sacarTurnoActual: () => void;
-    avanzarTurno: () => void;
-    editarVida: (id: number, nuevaVida: number) => void; // <-- agregado al tipo
-    moverDespuesDe: (idMover: number, idObjetivo: number) => void; // <-- nuevo método
-    moverArriba: (id: number) => void; // <-- nuevo método
-    moverAbajo: (id: number) => void;  // <-- nuevo método
-    resetStore: () => void;
+  lista: Combatiente[];
+  asalto: number;
+  agregarALista: (personaje: Combatiente) => void;
+  setLista: (lista: Combatiente[]) => void;
+  eliminarDeLista: (id: number) => void;
+  limpiarLista: () => void;
+  lanzarIniciativa: () => void;
+  avanzarTurno: () => void;
+  editarVida: (id: number, nuevaVida: number) => void;
+  alternarDerribado: (id: number) => void;
+  moverArriba: (id: number) => void;
+  moverAbajo: (id: number) => void;
+  resetStore: () => void;
 };
 
-export const useIniciativaStore = create<IniciativaState>((set, get) => ({
-    lista: [],
-    asalto: 1,
-    agregarALista: (personaje: { id: number; nombre: string; hp: number; iniciativa: number; iniciativaResultado?: number; tipo: 'pj' | 'npc-enemigo' | 'npc-aliado' | 'npc-neutral'; estados: string | string[]; }) => set((state: IniciativaState) => ({ lista: [...state.lista, personaje] })),
-    setLista: (lista) => set({ lista, asalto: 1 }),
-    eliminarDeLista: (id: number) => set((state: IniciativaState) => ({ lista: state.lista.filter((p) => p.id !== id) })),
-    limpiarLista: () => set({ lista: [], asalto: 1 }),
-    ordenarLista: () => set((state: IniciativaState) => ({ lista: [...state.lista].sort((a, b) => (b.iniciativaResultado ?? 0) - (a.iniciativaResultado ?? 0)) })),
-    lanzarIniciativa: () => set((state: IniciativaState) => {
-        const nuevaLista = state.lista.map(p => ({
-            ...p,
-            iniciativaResultado: Math.floor(Math.random() * 20) + 1 + (p.iniciativa ?? 0)
-        }));
-        nuevaLista.sort((a, b) => (b.iniciativaResultado ?? 0) - (a.iniciativaResultado ?? 0));
-        const listaConTurno = nuevaLista.map((p, i) => ({
-            ...p,
-            actualmenteTurno: i === 0
-        }));
-        return { lista: listaConTurno, asalto: 1 };
+const conHpMax = (p: Combatiente): Combatiente => ({ ...p, hpMax: p.hpMax ?? p.hp });
+
+/** Intercambia un combatiente con su vecino sin cambiar de quién es el turno. */
+const mover = (lista: Combatiente[], id: number, delta: -1 | 1) => {
+  const idx = lista.findIndex((p) => p.id === id);
+  const destino = idx + delta;
+  if (idx === -1 || destino < 0 || destino >= lista.length) return lista;
+  const nueva = [...lista];
+  [nueva[idx], nueva[destino]] = [nueva[destino], nueva[idx]];
+  return nueva;
+};
+
+export const useIniciativaStore = create<IniciativaState>((set) => ({
+  lista: [],
+  asalto: 1,
+
+  agregarALista: (personaje) => set((s) => ({ lista: [...s.lista, conHpMax(personaje)] })),
+
+  setLista: (lista) => set({ lista: lista.map(conHpMax), asalto: 1 }),
+
+  eliminarDeLista: (id) =>
+    set((s) => {
+      const idx = s.lista.findIndex((p) => p.id === id);
+      if (idx === -1) return s;
+      const teniaTurno = s.lista[idx].actualmenteTurno;
+      const lista = s.lista.filter((p) => p.id !== id);
+      if (teniaTurno && lista.length > 0) {
+        const siguiente = idx % lista.length;
+        return { lista: lista.map((p, i) => ({ ...p, actualmenteTurno: i === siguiente })) };
+      }
+      return { lista };
     }),
-    ponerTurnoActual: () => set((state: IniciativaState) => {
-        const nuevaLista = state.lista.map(p => ({
-            ...p,
-            actualmenteTurno: true
-        }));
-        return { lista: nuevaLista };
+
+  limpiarLista: () => set({ lista: [], asalto: 1 }),
+
+  lanzarIniciativa: () =>
+    set((s) => {
+      const tirada = s.lista.map((p) => ({
+        ...p,
+        iniciativaResultado: Math.floor(Math.random() * 20) + 1 + (p.iniciativa ?? 0),
+      }));
+      // Empates: gana el modificador más alto, como indica el reglamento.
+      tirada.sort(
+        (a, b) => (b.iniciativaResultado ?? 0) - (a.iniciativaResultado ?? 0) || (b.iniciativa ?? 0) - (a.iniciativa ?? 0)
+      );
+      const primero = tirada.findIndex((p) => !p.derribado);
+      return { lista: tirada.map((p, i) => ({ ...p, actualmenteTurno: i === Math.max(primero, 0) })), asalto: 1 };
     }),
-    sacarTurnoActual: () => set((state: IniciativaState) => {
-        const nuevaLista = state.lista.map(p => ({
-            ...p,
-            actualmenteTurno: false
-        }));
-        return { lista: nuevaLista };
-    }),
-    avanzarTurno: () => set((state: IniciativaState) => {
-        if (state.lista.length === 0) return { lista: [], asalto: state.asalto };
-        const currentIndex = state.lista.findIndex(p => p.actualmenteTurno);
-        const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % state.lista.length;
-        const wrapped = currentIndex !== -1 && currentIndex === state.lista.length - 1;
-        const nuevaAsalto = wrapped ? state.asalto + 1 : state.asalto;
-        const nuevaLista = state.lista.map((p, i) => ({
-            ...p,
-            actualmenteTurno: i === nextIndex
-        }));
-        return { lista: nuevaLista, asalto: nuevaAsalto };
-    }),
-    editarVida: (id: number, nuevaVida: number) => set((state: IniciativaState) => ({
-        lista: state.lista.map(p => p.id === id ? { ...p, hp: nuevaVida } : p)
-    })),
-    moverDespuesDe: (idMover: number, idObjetivo: number) => set((state: IniciativaState) => {
-        if (idMover === idObjetivo) return { lista: state.lista };
-        const idxMover = state.lista.findIndex(p => p.id === idMover);
-        const idxObjetivo = state.lista.findIndex(p => p.id === idObjetivo);
-        if (idxMover === -1 || idxObjetivo === -1) return { lista: state.lista };
-        const item = state.lista[idxMover];
-        const nuevaLista = state.lista.filter(p => p.id !== idMover);
-        const insertIndex = nuevaLista.findIndex(p => p.id === idObjetivo) + 1;
-        nuevaLista.splice(insertIndex, 0, item);
-        // Asegurar que no queden múltiples 'actualmenteTurno'
-        const turnosTrue = nuevaLista.filter(p => p.actualmenteTurno).length;
-        if (turnosTrue > 1) {
-            let seen = false;
-            return {
-                lista: nuevaLista.map(p => {
-                    if (p.actualmenteTurno && !seen) { seen = true; return p; }
-                    return { ...p, actualmenteTurno: false };
-                })
-            };
+
+  avanzarTurno: () =>
+    set((s) => {
+      const n = s.lista.length;
+      if (n === 0) return s;
+      const actual = s.lista.findIndex((p) => p.actualmenteTurno);
+      let siguiente = actual;
+      let asalto = s.asalto;
+      // Busca el próximo combatiente en pie; si todos están derribados, avanza igual.
+      for (let paso = 1; paso <= n; paso++) {
+        const candidato = (actual + paso) % n;
+        if (!s.lista[candidato].derribado || paso === n) {
+          siguiente = candidato;
+          // Pasar del último al primero abre una nueva ronda.
+          if (actual !== -1 && actual + paso >= n) asalto += 1;
+          break;
         }
-        return { lista: nuevaLista };
+      }
+      if (actual === -1) siguiente = Math.max(s.lista.findIndex((p) => !p.derribado), 0);
+      return { lista: s.lista.map((p, i) => ({ ...p, actualmenteTurno: i === siguiente })), asalto };
     }),
-    // nuevo: mover un elemento una posición hacia arriba (índice menor)
-    moverArriba: (id: number) => set((state: IniciativaState) => {
-        const idx = state.lista.findIndex(p => p.id === id);
-        if (idx <= 0) return { lista: state.lista };
-        const nueva = [...state.lista];
-        const [item] = nueva.splice(idx, 1);
-        nueva.splice(idx - 1, 0, item);
 
-        // Normalizar actualmenteTurno: si el item movido tenía el turno, conservarlo en su nueva posición;
-        // si no, sólo asegurarse de no tener múltiples true.
-        if (item.actualmenteTurno) {
-            return {
-                lista: nueva.map(p => ({ ...p, actualmenteTurno: p.id === id }))
-            };
-        }
+  editarVida: (id, nuevaVida) => set((s) => ({ lista: s.lista.map((p) => (p.id === id ? { ...p, hp: nuevaVida } : p)) })),
 
-        const turnosTrue = nueva.filter(p => p.actualmenteTurno).length;
-        if (turnosTrue > 1) {
-            let seen = false;
-            return {
-                lista: nueva.map(p => {
-                    if (p.actualmenteTurno && !seen) { seen = true; return p; }
-                    return { ...p, actualmenteTurno: false };
-                })
-            };
-        }
+  alternarDerribado: (id) =>
+    set((s) => ({ lista: s.lista.map((p) => (p.id === id ? { ...p, derribado: !p.derribado } : p)) })),
 
-        return { lista: nueva };
-    }),
-    // nuevo: mover un elemento una posición hacia abajo (índice mayor)
-    moverAbajo: (id: number) => set((state: IniciativaState) => {
-        const idx = state.lista.findIndex(p => p.id === id);
-        if (idx === -1 || idx >= state.lista.length - 1) return { lista: state.lista };
-        const nueva = [...state.lista];
-        const [item] = nueva.splice(idx, 1);
-        nueva.splice(idx + 1, 0, item);
+  moverArriba: (id) => set((s) => ({ lista: mover(s.lista, id, -1) })),
 
-        // Igual lógica que en moverArriba para mantener correctamente el turno
-        if (item.actualmenteTurno) {
-            return {
-                lista: nueva.map(p => ({ ...p, actualmenteTurno: p.id === id }))
-            };
-        }
+  moverAbajo: (id) => set((s) => ({ lista: mover(s.lista, id, 1) })),
 
-        const turnosTrue = nueva.filter(p => p.actualmenteTurno).length;
-        if (turnosTrue > 1) {
-            let seen = false;
-            return {
-                lista: nueva.map(p => {
-                    if (p.actualmenteTurno && !seen) { seen = true; return p; }
-                    return { ...p, actualmenteTurno: false };
-                })
-            };
-        }
-
-        return { lista: nueva };
-    }),
-    resetStore: () => set({ lista: [], asalto: 1 }),
+  resetStore: () => set({ lista: [], asalto: 1 }),
 }));

@@ -1,4 +1,4 @@
-import { authApi } from "@/lib/authApiClient";
+import { http } from "@/lib/http";
 import { CampaignCharacterResponse } from "@/types/characters";
 
 const CAMPAIGNS_API = "/api/campaigns";
@@ -7,7 +7,7 @@ const CAMPAIGNS_API = "/api/campaigns";
 export const listCampaignCharacters = async (
     campaignId: number
 ): Promise<CampaignCharacterResponse[]> => {
-    const response = await authApi.get<CampaignCharacterResponse[]>(
+    const response = await http.get<CampaignCharacterResponse[]>(
         `${CAMPAIGNS_API}/${campaignId}/characters`
     );
     return response.data;
@@ -18,7 +18,7 @@ export const removeCharacterFromCampaign = async (
     campaignId: number,
     characterId: number
 ): Promise<void> => {
-    await authApi.delete(
+    await http.delete(
         `${CAMPAIGNS_API}/${campaignId}/characters/${characterId}`
     );
 };

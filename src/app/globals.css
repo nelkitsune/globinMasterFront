@@ -1,463 +1,133 @@
-/* === Tailwind ===
-   - v4: usa @import "tailwindcss"
-   - v3: (alternativa) usa @tailwind base; @tailwind components; @tailwind utilities;
-*/
 @import "tailwindcss";
 
-/* ===================== */
-/*      THEME TOKENS     */
-/* ===================== */
-:root {
-  /* Paleta inspirada en tu mock */
-  --olive-900: #4a5c0f;
-  --olive-700: #738a18;
-  --olive-500: #94a335;
-  --olive-300: #c2cd6a;
-  --olive-100: #dfe6a9;
+/*
+ * Goblin Master — sistema visual
+ *
+ * Identidad: oliva + pergamino. Superficies claras tipo papel, tinta musgo para el texto,
+ * oliva como color de acción y latón como acento reservado (turno activo, cabecera de
+ * campaña). Los tokens se exponen como utilidades de Tailwind: bg-paper, text-ink,
+ * border-line, bg-moss-600, text-brass, etc.
+ */
+@theme {
+  /* Superficies */
+  --color-parchment: #ede8d3;
+  --color-paper: #f7f4e6;
+  --color-vellum: #fbf9f0;
+  --color-line: #d8d0b3;
+  --color-line-strong: #bcb291;
 
-  --bg: #2b2b2b;
-  /* marco oscuro */
-  --page: #b1c255;
-  /* fondo principal */
-  --card: #cbd77a;
-  /* bloques claros */
-  --fg: #111;
-  /* texto */
+  /* Tinta */
+  --color-ink: #26301a;
+  --color-ink-soft: #4b5440;
+  --color-ink-faint: #6c725f;
+
+  /* Oliva (acción principal) */
+  --color-moss-50: #f2f4e4;
+  --color-moss-100: #e3e8c7;
+  --color-moss-200: #cad49e;
+  --color-moss-300: #abb86e;
+  --color-moss-400: #8a9b45;
+  --color-moss-500: #6f8131;
+  --color-moss-600: #5b6e1f;
+  --color-moss-700: #4a5a19;
+  --color-moss-800: #3a4714;
+  --color-moss-900: #222a17;
+
+  /* Acento y estados */
+  --color-brass: #a8822f;
+  --color-brass-deep: #82631f;
+  --color-brass-soft: #f1e5c5;
+  --color-blood: #8e2f25;
+  --color-blood-deep: #72251d;
+  --color-blood-soft: #f4e0db;
+
+  /* Tipografía (las familias las carga next/font en layout.tsx) */
+  --font-display: var(--font-alegreya), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-alegreya-sans), "Segoe UI", system-ui, sans-serif;
+
+  /* Radios por jerarquía: controles < tarjetas < diálogos */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+
+  /* Sombras solo para elementos flotantes */
+  --shadow-float: 0 1px 2px rgb(38 48 26 / 0.08), 0 8px 24px rgb(38 48 26 / 0.12);
+  --shadow-dialog: 0 2px 6px rgb(38 48 26 / 0.12), 0 24px 48px rgb(38 48 26 / 0.22);
+
+  --animate-dialog-in: dialog-in 160ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
 }
 
-/* ===================== */
-/*        BASE           */
-/* ===================== */
 @layer base {
-
-  /* Deja el preflight de Tailwind manejar reset;
-     solo añadimos lo mínimo que NO rompe utilidades */
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  html,
-  body {
-    height: 100%;
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
 
   body {
-    /* Tipografía base consistente */
-    @apply antialiased;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, sans-serif;
-
-    /* Fondo “pergamino” */
-    background-image: url("/textures/pergamino_fondo.jpg");
-    background-repeat: repeat;
-    background-position: center;
-    background-attachment: fixed;
-    background-size: cover;
-
-    /* Color de texto via variable */
-    color: var(--fg);
-    line-height: 1.5;
-    min-height: 100%;
+    min-height: 100dvh;
+    background-color: var(--color-parchment);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Estilo error*/
-  .error-message {
-    @apply text-red-600 text-sm mt-1;
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
   }
 
-  /* Titulares y texto por defecto */
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply font-extrabold tracking-tight;
+  p {
+    text-wrap: pretty;
   }
 
-  h1 {
-    @apply text-3xl;
+  ::selection {
+    background-color: var(--color-moss-200);
+    color: var(--color-ink);
   }
 
-  h2 {
-    @apply text-2xl;
+  :focus-visible {
+    outline: 2px solid var(--color-moss-600);
+    outline-offset: 2px;
   }
 
-  h3 {
-    @apply text-xl;
-  }
-}
-
-/* ===================== */
-/*     COMPONENTS        */
-/* ===================== */
-@layer components {
-
-  /* Contenedor centrado reutilizable */
-  .container {
-    @apply max-w-[1100px] mx-auto p-6;
+  /* Texto largo de reglas, conjuros y dotes */
+  .prose-rules {
+    max-width: 70ch;
+    line-height: 1.65;
+    white-space: pre-line;
   }
 
-  /* Marca / título “GoblinMaster” */
-  .brand {
-    @apply font-extrabold text-2xl text-center tracking-wide;
-  }
-
-  /* Utilidades “semánticas” */
-  .muted {
-    @apply opacity-85;
-  }
-
-  .sectionTitle {
-    @apply text-lg font-bold mb-3;
-  }
-
-  /* ===================== */
-  /*        BOTONES        */
-  /* ===================== */
-
-  /* Base */
-  .btn {
-    /* Layout */
-    @apply inline-flex items-center justify-center gap-2;
-
-    /* Dimensiones y tipografía */
-    @apply h-10 px-4 py-2 text-sm font-semibold;
-
-    /* Bordes y fondo */
-    @apply rounded-2xl border border-transparent;
-
-    /* Interacción */
-    @apply transition-colors duration-200 ease-out;
-
-    /* Focus-visible accesible */
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
-
-    /* Evitar selección accidental */
-    user-select: none;
-  }
-
-  /* Estados comunes */
-  .btn:disabled {
-    @apply opacity-50 cursor-not-allowed;
-  }
-
-  /* Tamaños */
-  .btn-sm {
-    @apply h-8 px-3 text-xs;
-  }
-
-  .btn-lg {
-    @apply h-12 px-6 text-base;
-  }
-
-  .btn-icon {
-    @apply h-10 w-10 p-0;
-  }
-
-  /* Variant: Primary (verde oliva) */
-  .btn-primary {
-    background: var(--olive-700);
-    color: white;
-  }
-
-  .btn-primary:hover {
-    background: var(--olive-900);
-  }
-
-  .btn-primary:active {
-    background: #3a470c;
-  }
-
-  /* un pelo más oscuro */
-  .btn-primary:focus-visible {
-    /* ring con tono oliva, contraste ok sobre fondo “page” */
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px var(--olive-500);
-  }
-
-  /* Variant: Secondary (card) */
-  .btn-secondary {
-    background: var(--card);
-    color: #222;
-    border-color: color-mix(in srgb, var(--fg) 10%, transparent);
-    @apply border;
-  }
-
-  .btn-secondary:hover {
-    filter: brightness(0.97);
-  }
-
-  .btn-secondary:active {
-    filter: brightness(0.94);
-  }
-
-  .btn-secondary:focus-visible {
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px var(--olive-300);
-  }
-
-  /* Variant: Outline (borde oliva) */
-  .btn-outline {
-    @apply bg-transparent;
-    color: var(--olive-900);
-    border-color: var(--olive-700);
-    @apply border;
-  }
-
-  .btn-outline:hover {
-    background: color-mix(in srgb, var(--olive-100) 35%, transparent);
-  }
-
-  .btn-outline:active {
-    background: color-mix(in srgb, var(--olive-100) 50%, transparent);
-  }
-
-  .btn-outline:focus-visible {
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px var(--olive-500);
-  }
-
-  /* Variant: Ghost (texto + hover suave) */
-  .btn-ghost {
-    @apply bg-transparent border-transparent;
-    color: var(--fg);
-  }
-
-  .btn-ghost:hover {
-    background: color-mix(in srgb, var(--page) 25%, transparent);
-  }
-
-  .btn-ghost:active {
-    background: color-mix(in srgb, var(--page) 40%, transparent);
-  }
-
-  /* Variant: Destructive (rojo accesible) */
-  .btn-danger {
-    @apply text-white;
-    background: #dc2626;
-    /* red-600 */
-  }
-
-  .btn-danger:hover {
-    background: #b91c1c;
-  }
-
-  /* red-700 */
-  .btn-danger:active {
-    background: #991b1b;
-  }
-
-  /* red-800 */
-  .btn-danger:focus-visible {
-    box-shadow:
-      0 0 0 2px white,
-      0 0 0 4px #f87171;
-    /* red-400 */
-  }
-
-  /* Estados de carga (spinner simple) */
-  .btn-loading {
-    @apply relative pointer-events-none;
-  }
-
-  .btn-loading::after {
-    content: "";
-    @apply inline-block align-[-0.125em] ml-2 h-4 w-4 rounded-full border-2;
-    border-top-color: transparent;
-    border-right-color: currentColor;
-    border-bottom-color: currentColor;
-    border-left-color: currentColor;
-    animation: spin 0.6s linear infinite;
-  }
-
-  /* Espaciado con íconos (ej: lucide-react) */
-  .btn>svg,
-  .btn .icon {
-    @apply inline-block h-5 w-5 shrink-0;
-  }
-
-  /* ===================== */
-  /*        MODALS         */
-  /* ===================== */
-  /* Overlay que cubre la pantalla */
-  .modal-overlay {
-    @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50;
-  }
-
-  /* Caja del modal */
-  .modal {
-    @apply bg-white rounded-lg p-6 w-full max-w-md shadow-lg relative;
-    background-color: var(--olive-300);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  }
-
-  /* Botón de cerrar (esquina) */
-  .modal-close {
-    @apply absolute top-3 right-3 text-2xl leading-none bg-transparent border-0 cursor-pointer;
-  }
-
-  /* Pestañas / encabezado del modal */
-  .modal-tabs {
-    @apply flex gap-2 mb-4;
-  }
-
-  .modal-tab {
-    @apply flex-1 py-2 rounded bg-gray-100 text-sm text-center cursor-pointer;
-  }
-
-  .modal-tab-active {
-    @apply bg-[var(--olive-700)] text-white font-semibold;
-  }
-
-  /* Formulario interno */
-  .modal-form {
-    @apply flex flex-col gap-3;
-  }
-
-  .modal-field {
-    @apply flex flex-col gap-1 text-sm;
-  }
-
-  .modal-input {
-    @apply w-full p-2 border border-gray-300 rounded bg-white;
-  }
-
-  /* Acciones / botones del modal */
-  .modal-actions {
-    @apply flex justify-end gap-2 mt-2;
-  }
-
-  /* Ajustes por pantallas */
-  @screen sm {
-    .modal {
-      @apply max-w-lg;
-    }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* ===================== */
-/*      UTILITIES        */
-/* ===================== */
-@layer utilities {
-
-  /* Si querés una utilidad “page” para secciones */
-  .page-bg {
-    background: var(--page);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-/* ===================== */
-/*     KEYFRAMES         */
-/* ===================== */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Inicio: estilos para la tabla de iniciativa (ajustados) */
-.iniciativa-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 12px 10px;
-  /* horizontal gap (entre columnas) y vertical gap (entre filas) */
-  font-size: 0.95rem;
-  background: transparent;
-}
-
-/* Encabezado */
-.iniciativa-table thead th {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  background: var(--olive-500);
-  color: var(--fg);
-  font-weight: 700;
-  border: none;
-}
-
-/* columnas: dar proporciones fijas para evitar que una ocupe todo */
-.iniciativa-table thead th:first-child,
-.iniciativa-table tbody td:first-child {
-  width: 70%;
-}
-
-.iniciativa-table thead th:last-child,
-.iniciativa-table tbody td:last-child {
-  width: 30%;
-}
-
-/* Celdas del cuerpo: quitar padding directo en td y usar un wrapper .cell para controlar altura */
-.iniciativa-table tbody td {
-  padding: 0;
-  /* padding movido al wrapper .cell para que dos celdas queden del mismo alto */
-  vertical-align: middle;
-  background-clip: padding-box;
-  border: none;
-  overflow: visible;
-}
-
-/* wrapper interno que ocupa toda la celda, mantiene altura igual y centra contenido */
-.iniciativa-table tbody td>.cell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: 10px;
-  overflow: hidden;
-  height: 100%;
-  min-height: 48px;
-  /* garantiza altura mínima uniforme */
-}
-
-/* separar visualmente: cada “fila” es el conjunto de dos celdas con box-shadow */
-.iniciativa-table tbody tr>td>.cell {
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04) inset;
-}
-
-/* Asegurar radios en extremos — ya quedan controlados por el wrapper */
-.iniciativa-table tbody tr>td:first-child>.cell {
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
-}
-
-.iniciativa-table tbody tr>td:last-child>.cell {
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-}
-
-/* columna de acciones: alinear botones a la derecha */
-.iniciativa-table tbody td.actions>.cell {
-  justify-content: flex-end;
-}
-
-/* botones dentro de la tabla */
-.iniciativa-table .btn {
-  padding: 0.4rem 0.8rem;
-  border-radius: 9999px;
-  font-size: 0.9rem;
-}
-
-/* responsive: permitir quiebre de texto en pantallas pequeñas */
-@media (max-width: 640px) {
-  .iniciativa-table {
-    border-spacing: 8px 8px;
-  }
-
-  .iniciativa-table thead th,
-  .iniciativa-table tbody td>.cell {
-    white-space: normal;
-  }
-
-  .iniciativa-table tbody td>.cell {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-}
-
-/* Fin: estilos para la tabla de iniciativa */

@@ -1,105 +1,99 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/useAuthStore";
+
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useAuthStore } from "@/store/useAuthStore";
+import { validateLoginForm } from "@/lib/validation";
+import { Alert, Button, Field, Input, LoadingState } from "@/components/ui";
+import { AuthCard } from "@/components/layout/AuthCard";
 
-export default function LoginPage() {
+/** Solo se permiten destinos internos para evitar redirecciones abiertas. */
+const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/campanas");
+
+function LoginForm() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const { login, isAuthenticated, error, loading, clearError } = useAuthStore();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
-  // Redirigir si ya está autenticado
   useEffect(() => {
-    if (isAuthenticated) {
-      router.push("/dashboard");
-    }
-  }, [isAuthenticated, router]);
+    if (isAuthenticated) router.replace(next);
+  }, [isAuthenticated, router, next]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => clearError, [clearError]);
+
+  const update = (name: "email" | "password", value: string) => {
     clearError();
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const result = validateLoginForm(form);
+    if (result.email || result.password) {
+      setErrors(result);
+      return;
+    }
     try {
-      await login(formData);
-      // El useEffect manejará la redirección
-    } catch (err) {
-      // El error ya está en el store
-      console.error("Login failed:", err);
+      await login(form);
+    } catch {
+      // El mensaje queda en el store.
     }
   };
 
   return (
-    <div className="container max-w-md mx-auto py-12">
-      <div className="bg-[var(--card)] rounded-2xl shadow-lg p-8">
-        <h1 className="text-3xl font-bold text-center mb-6" style={{ color: "var(--olive-900)" }}>
-          Iniciar Sesión
-        </h1>
-
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-semibold mb-2">
-              Email
-            </label>
-            <input
+    <AuthCard title="Iniciar sesión" subtitle="Entrá para ver tus campañas y tu contenido casero.">
+      {error ? <Alert tone="error" className="mb-5">{error}</Alert> : null}
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <Field label="Email" error={errors.email} required>
+          {(p) => (
+            <Input
+              id={p.id}
+              aria-describedby={p.describedBy}
+              invalid={p.invalid}
               type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--olive-500)] focus:outline-none"
-              placeholder="tucorreo@ejemplo.com"
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => update("email", e.target.value)}
+              placeholder="tu@email.com"
             />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-semibold mb-2">
-              Contraseña
-            </label>
-            <input
+          )}
+        </Field>
+        <Field label="Contraseña" error={errors.password} required>
+          {(p) => (
+            <Input
+              id={p.id}
+              aria-describedby={p.describedBy}
+              invalid={p.invalid}
               type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--olive-500)] focus:outline-none"
-              placeholder="********"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={(e) => update("password", e.target.value)}
             />
-          </div>
+          )}
+        </Field>
+        <Button type="submit" size="lg" loading={loading} loadingText="Entrando…" className="mt-2 w-full">
+          Iniciar sesión
+        </Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-ink-soft">
+        ¿No tenés cuenta?{" "}
+        <Link href="/register" className="font-semibold text-moss-700 underline-offset-2 hover:underline">
+          Creá una
+        </Link>
+      </p>
+    </AuthCard>
+  );
+}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary w-full"
-          >
-            {loading ? "Iniciando sesión..." : "Entrar"}
-          </button>
-        </form>
 
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600">
-            ¿No tienes cuenta?{" "}
-            <Link href="/register" className="text-[var(--olive-700)] font-semibold hover:underline">
-              Regístrate aquí
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <LoginForm />
+    </Suspense>
   );
 }

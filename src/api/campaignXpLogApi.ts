@@ -1,67 +1,43 @@
-import { authApi } from '@/lib/authApiClient';
+import { http } from "@/lib/http";
 
 export interface XpLogParticipant {
-    participantType: 'GUEST' | 'USER';
-    displayName: string;
-    userId?: number;
+  participantType: "GUEST" | "USER";
+  displayName: string;
+  userId?: number;
 }
 
 export interface SessionXpLogResponse {
-    id: number;
-    campaignId: number;
-    xpGained: number;
-    description?: string;
-    createdByUserId: number;
-    createdAt: string;
-    participants: XpLogParticipant[];
+  id: number;
+  campaignId: number;
+  xpGained: number;
+  description?: string;
+  createdByUserId: number;
+  createdAt: string;
+  participants: XpLogParticipant[];
 }
 
 export interface CreateXpLogPayload {
-    xpGained: number;
-    description?: string;
-    participantsText: string;
+  xpGained: number;
+  description?: string;
+  participantsText: string;
 }
 
 export interface XpLogPage {
-    content: SessionXpLogResponse[];
-    totalElements: number;
-    totalPages: number;
-    currentPage: number;
-    pageSize: number;
+  content: SessionXpLogResponse[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
 }
 
-export const createXpLog = async (
-    campaignId: number,
-    userId: number,
-    payload: CreateXpLogPayload
-): Promise<SessionXpLogResponse> => {
-    const response = await authApi.post<SessionXpLogResponse>(
-        `/api/campaigns/${campaignId}/xp-logs?createdByUserId=${userId}`,
-        payload
-    );
-    return response.data;
-};
+/** Solo el dueño de la campaña puede registrar experiencia; el autor lo toma el backend de la sesión. */
+export const createXpLog = async (campaignId: number, payload: CreateXpLogPayload): Promise<SessionXpLogResponse> =>
+  (await http.post<SessionXpLogResponse>(`/api/campaigns/${campaignId}/xp-logs`, payload)).data;
 
-export const listXpLogs = async (
-    campaignId: number,
-    page: number = 0,
-    size: number = 10
-): Promise<XpLogPage> => {
-    const response = await authApi.get<{
-        content: SessionXpLogResponse[];
-        totalElements: number;
-        totalPages: number;
-        number: number;
-        size: number;
-    }>(
-        `/api/campaigns/${campaignId}/xp-logs?page=${page}&size=${size}`
-    );
-
-    return {
-        content: response.data.content,
-        totalElements: response.data.totalElements,
-        totalPages: response.data.totalPages,
-        currentPage: response.data.number,
-        pageSize: response.data.size,
-    };
+export const listXpLogs = async (campaignId: number, page = 0, size = 10): Promise<XpLogPage> => {
+  const { data } = await http.get<{ content: SessionXpLogResponse[]; totalElements: number; totalPages: number; number: number; size: number }>(
+    `/api/campaigns/${campaignId}/xp-logs`,
+    { params: { page, size } }
+  );
+  return { content: data.content, totalElements: data.totalElements, totalPages: data.totalPages, currentPage: data.number, pageSize: data.size };
 };

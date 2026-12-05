@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
+import { useIniciativaStore, type Combatiente, type TipoCombatiente } from "@/store/useIniciativaStore";
+import { IconButton } from "@/components/ui";
+
+const TIPO: Record<TipoCombatiente, { label: string; dot: string }> = {
+  pj: { label: "PJ", dot: "bg-moss-600" },
+  "npc-aliado": { label: "Aliado", dot: "bg-moss-300" },
+  "npc-neutral": { label: "Neutral", dot: "bg-line-strong" },
+  "npc-enemigo": { label: "Enemigo", dot: "bg-blood" },
+};
+
+function HpControl({ c }: { c: Combatiente }) {
+  const editarVida = useIniciativaStore((s) => s.editarVida);
+  const [value, setValue] = useState(String(c.hp));
+  useEffect(() => setValue(String(c.hp)), [c.hp]);
+
+  const commit = () => {
+    const n = Number.parseInt(value, 10);
+    if (Number.isFinite(n)) editarVida(c.id, n);
+    else setValue(String(c.hp));
+  };
+
+  const max = c.hpMax ?? c.hp;
+  const ratio = max > 0 ? Math.max(0, Math.min(1, c.hp / max)) : 0;
+  const barColor = ratio > 0.5 ? "bg-moss-500" : ratio > 0.25 ? "bg-brass" : "bg-blood";
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-1">
+        <IconButton icon="chevronDown" size="sm" label={`Restar 1 PG a ${c.nombre}`} onClick={() => editarVida(c.id, c.hp - 1)} />
+        <input
+          type="number"
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            if (e.key === "Escape") setValue(String(c.hp));
+          }}
+          aria-label={`Puntos de golpe de ${c.nombre}`}
+          className="tabular h-8 w-14 rounded-[var(--radius-control)] border border-line-strong bg-vellum text-center font-semibold focus:border-moss-500 focus:outline-none focus:ring-2 focus:ring-moss-200"
+        />
+        <span className="tabular w-10 text-sm text-ink-faint">/ {max}</span>
+        <IconButton icon="chevronUp" size="sm" label={`Sumar 1 PG a ${c.nombre}`} onClick={() => editarVida(c.id, c.hp + 1)} />
+      </div>
+      <div className="h-1 w-full overflow-hidden rounded-full bg-parchment" aria-hidden="true">
+        <div className={cn("h-full rounded-full transition-[width] duration-300", barColor)} style={{ width: `${ratio * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function FilaCombatiente({ c, posicion, total }: { c: Combatiente; posicion: number; total: number }) {
+  const moverArriba = useIniciativaStore((s) => s.moverArriba);
+  const moverAbajo = useIniciativaStore((s) => s.moverAbajo);
+  const alternarDerribado = useIniciativaStore((s) => s.alternarDerribado);
+  const eliminar = useIniciativaStore((s) => s.eliminarDeLista);
+  const tipo = TIPO[c.tipo] ?? TIPO["npc-neutral"];
+  const estados = Array.isArray(c.estados) ? c.estados.join(", ") : c.estados;
+
+  return (
+    <li
+      aria-current={c.actualmenteTurno ? "step" : undefined}
+      className={cn(
+        "grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3 rounded-[var(--radius-card)] border px-3 py-3 transition-colors sm:px-4",
+        "md:grid-cols-[auto_minmax(0,1fr)_14rem_auto]",
+        c.actualmenteTurno ? "border-brass/60 bg-brass-soft" : "border-line bg-paper",
+        c.derribado && "opacity-60"
+      )}
+    >
+      <span
+        className={cn(
+          "tabular flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-full font-bold leading-none",
+          c.actualmenteTurno ? "bg-brass text-vellum" : "bg-parchment text-ink-soft"
+        )}
+        title={c.iniciativaResultado !== undefined ? `Tirada: ${c.iniciativaResultado}` : "Sin tirada"}
+      >
+        <span className="text-lg">{c.iniciativaResultado ?? "–"}</span>
+      </span>
+
+      <div className="min-w-0">
+        <p className={cn("truncate font-display text-lg font-bold", c.derribado && "line-through")}>{c.nombre}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-faint">
+          <span className="inline-flex items-center gap-1.5">
+            <span className={cn("h-2 w-2 rounded-full", tipo.dot)} aria-hidden="true" />
+            {tipo.label}
+          </span>
+          <span className="tabular">Mod. {c.iniciativa >= 0 ? `+${c.iniciativa}` : c.iniciativa}</span>
+          {c.derribado ? <span className="font-semibold text-blood">Fuera de combate</span> : null}
+          {estados ? <span>{estados}</span> : null}
+        </p>
+      </div>
+
+      <div className="col-span-3 row-start-2 md:col-span-1 md:row-start-auto">
+        <HpControl c={c} />
+      </div>
+
+      <div className="col-start-3 row-start-1 flex items-center gap-0.5 md:col-start-auto md:row-start-auto">
+        <IconButton icon="arrowUp" size="sm" label={`Subir a ${c.nombre}`} disabled={posicion === 0} onClick={() => moverArriba(c.id)} />
+        <IconButton icon="arrowDown" size="sm" label={`Bajar a ${c.nombre}`} disabled={posicion === total - 1} onClick={() => moverAbajo(c.id)} />
+        <IconButton
+          icon={c.derribado ? "heart" : "x"}
+          size="sm"
+          label={c.derribado ? `Volver a poner en combate a ${c.nombre}` : `Marcar a ${c.nombre} fuera de combate`}
+          onClick={() => alternarDerribado(c.id)}
+        />
+        <IconButton icon="trash" size="sm" variant="danger" label={`Quitar a ${c.nombre} del combate`} onClick={() => eliminar(c.id)} />
+      </div>
+    </li>
+  );
+}

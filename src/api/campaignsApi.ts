@@ -1,149 +1,78 @@
-import { authApi } from "@/lib/authApiClient";
+import { http } from "@/lib/http";
 
+/** CampaignResponse del backend. */
 export type Campaign = {
-    id: number;
-    name: string;
-    description?: string | null;
-    game_system?: string | null;
-    setting?: string | null;
-    active: boolean;
-    imageUrl?: string | null;
-    membersCount?: number;
-    joinCode?: string;
-    createdAt?: string;
-    updatedAt?: string;
+  id: number;
+  name: string;
+  description?: string | null;
+  active: boolean;
+  ownerId: number;
+  ownerEmail?: string;
+  game_system?: string | null;
+  setting?: string | null;
+  imageUrl?: string | null;
+  joinCode?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  deletedAt?: string | null;
+  membersCount: number;
 };
 
 export type CampaignFilterStatus = "all" | "active" | "archived";
 
 export type CampaignCreate = {
-    name: string;
-    description?: string | null;
-    game_system?: string | null;
-    setting?: string | null;
+  name: string;
+  description?: string | null;
+  game_system?: string | null;
+  setting?: string | null;
 };
 
-export type CampaignUpdate = {
-    name?: string;
-    description?: string | null;
-    game_system?: string | null;
-    setting?: string | null;
-    active?: boolean;
-};
+export type CampaignUpdate = Partial<CampaignCreate> & { active?: boolean };
 
-export type AddMemberRequest = {
-    joinCode: string;
-};
+export type MemberRole = "OWNER" | "PLAYER";
 
 export type MemberResponse = {
-    id: number;
-    userId: number;
-    username: string;
-    email: string;
-    role: string;
-    joinedAt?: string;
+  id: number;
+  userId: number;
+  username: string;
+  email: string;
+  role: MemberRole;
+  joinedAt?: string;
 };
-
 
 const CAMPAIGNS_API = "/api/campaigns";
 
-// POST - Create campaign
-export const createCampaign = async (
-    campaignData: CampaignCreate
-): Promise<Campaign> => {
-    const response = await authApi.post<Campaign>(
-        CAMPAIGNS_API,
-        campaignData
-    );
-    return response.data;
+export const createCampaign = async (data: CampaignCreate): Promise<Campaign> =>
+  (await http.post<Campaign>(CAMPAIGNS_API, data)).data;
+
+/** Campañas en las que participa el usuario, con filtro por estado y nombre. */
+export const getMyCampaignsFiltered = async (status: CampaignFilterStatus = "all", name?: string): Promise<Campaign[]> => {
+  const params: Record<string, string> = { status };
+  if (name?.trim()) params.name = name.trim();
+  return (await http.get<Campaign[]>(CAMPAIGNS_API, { params })).data;
 };
 
-// GET - Get all my campaigns
-export const getMyCampaigns = async (): Promise<Campaign[]> => {
-    const response = await authApi.get<Campaign[]>(CAMPAIGNS_API);
-    return response.data;
-};
+export const getCampaignById = async (id: number): Promise<Campaign> =>
+  (await http.get<Campaign>(`${CAMPAIGNS_API}/${id}`)).data;
 
-// GET - Get my campaigns with filters
-export const getMyCampaignsFiltered = async (
-    status: CampaignFilterStatus = "all",
-    name?: string
-): Promise<Campaign[]> => {
-    const params: Record<string, string> = { status };
-    const trimmed = name?.trim();
-    if (trimmed) params.name = trimmed;
+export const updateCampaign = async (id: number, data: CampaignUpdate): Promise<Campaign> =>
+  (await http.patch<Campaign>(`${CAMPAIGNS_API}/${id}`, data)).data;
 
-    const response = await authApi.get<Campaign[]>(CAMPAIGNS_API, { params });
-    return response.data;
-};
-
-// POST - Add member to campaign
-export const addMemberToCampaign = async (
-    id: number,
-    memberData: AddMemberRequest
-): Promise<void> => {
-    await authApi.post(`${CAMPAIGNS_API}/${id}/members`, memberData);
-};
-
-// GET - Get one campaign by id
-export const getCampaignById = async (id: number): Promise<Campaign> => {
-    const response = await authApi.get<Campaign>(`${CAMPAIGNS_API}/${id}`);
-    return response.data;
-};
-
-// PATCH - Update campaign
-export const updateCampaign = async (
-    id: number,
-    campaignData: CampaignUpdate
-): Promise<Campaign> => {
-    const response = await authApi.patch<Campaign>(
-        `${CAMPAIGNS_API}/${id}`,
-        campaignData
-    );
-    return response.data;
-};
-
-// DELETE - Soft delete campaign
+/** Archiva la campaña (borrado lógico). */
 export const deleteCampaign = async (id: number): Promise<void> => {
-    await authApi.delete(`${CAMPAIGNS_API}/${id}`);
+  await http.delete(`${CAMPAIGNS_API}/${id}`);
 };
 
-// GET - Get campaign members
-export const getCampaignMembers = async (id: number): Promise<MemberResponse[]> => {
-    const response = await authApi.get<MemberResponse[]>(
-        `${CAMPAIGNS_API}/${id}/members`
-    );
-    return response.data;
+export const getCampaignMembers = async (id: number): Promise<MemberResponse[]> =>
+  (await http.get<MemberResponse[]>(`${CAMPAIGNS_API}/${id}/members`)).data;
+
+export const removeMemberFromCampaign = async (id: number, userId: number): Promise<void> => {
+  await http.delete(`${CAMPAIGNS_API}/${id}/members/${userId}`);
 };
 
-// DELETE - Remove member from campaign
-export const removeMemberFromCampaign = async (
-    id: number,
-    userId: number
-): Promise<void> => {
-    await authApi.delete(`${CAMPAIGNS_API}/${id}/members/${userId}`);
+export const transferCampaignOwnership = async (id: number, toUserId: number): Promise<void> => {
+  await http.post(`${CAMPAIGNS_API}/${id}/transfer-owner`, null, { params: { toUserId } });
 };
 
-// POST - Transfer campaign ownership
-export const transferCampaignOwnership = async (
-    id: number,
-    toUserId: number
-): Promise<void> => {
-    await authApi.post(`${CAMPAIGNS_API}/${id}/transfer-owner`, null, {
-        params: { toUserId },
-    });
-};
-
-// GET - List my campaigns (alternative endpoint)
-export const listMyCampaigns = async (): Promise<Campaign[]> => {
-    const response = await authApi.get<Campaign[]>(`${CAMPAIGNS_API}/my`);
-    return response.data;
-};
-
-// POST - Join campaign by code
-export const joinCampaignByCode = async (code: string): Promise<Campaign> => {
-    const response = await authApi.post<Campaign>(`${CAMPAIGNS_API}/join`, {
-        code,
-    });
-    return response.data;
-};
+export const joinCampaignByCode = async (code: string): Promise<Campaign> =>
+  (await http.post<Campaign>(`${CAMPAIGNS_API}/join`, { code: code.trim().toUpperCase() })).data;

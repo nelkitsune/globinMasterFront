@@ -1,36 +1,25 @@
 "use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+
+import { useEffect, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { LoadingState } from "@/components/ui";
 
-interface ProtectedRouteProps {
-  children: React.ReactNode;
-}
-
-export default function ProtectedRoute({ children }: ProtectedRouteProps) {
+/** Muestra el contenido solo con sesión iniciada; si no, lleva al login. */
+export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { isAuthenticated, hydrate } = useAuthStore();
+  const pathname = usePathname();
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   useEffect(() => {
-    // Hidratar el store al montar
-    hydrate();
-  }, [hydrate]);
-
-  useEffect(() => {
-    // Redirigir si no está autenticado
-    if (!isAuthenticated) {
-      router.push("/login");
+    if (hydrated && !isAuthenticated) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [isAuthenticated, router]);
+  }, [hydrated, isAuthenticated, router, pathname]);
 
-  // Mostrar loading o nada mientras verifica
-  if (!isAuthenticated) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-lg">Verificando autenticación...</p>
-      </div>
-    );
+  if (!hydrated || !isAuthenticated) {
+    return <LoadingState label="Verificando tu sesión…" />;
   }
-
   return <>{children}</>;
 }

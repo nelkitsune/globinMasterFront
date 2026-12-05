@@ -1,0 +1,265 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import { useAuthStore } from "@/store/useAuthStore";
+import { ButtonLink, Icon, IconButton } from "@/components/ui";
+import { BrandMark } from "./BrandMark";
+
+type NavItem = { href: string; label: string; auth?: boolean };
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/iniciativa", label: "Iniciativa" },
+  { href: "/conjuros", label: "Conjuros" },
+  { href: "/dotes", label: "Dotes" },
+  { href: "/reglas", label: "Reglas" },
+  { href: "/campanas", label: "Campañas", auth: true },
+  { href: "/reglas-caseras", label: "Reglas caseras", auth: true },
+];
+
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+function Avatar({ name, url }: { name: string; url?: string | null }) {
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt="" className="h-8 w-8 rounded-full border border-line object-cover" />;
+  }
+  return (
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-moss-600 text-sm font-bold text-vellum">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+function UserMenu() {
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!user) return null;
+  const name = user.username || user.email;
+
+  const itemClass = "flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-3 py-2 text-left text-sm hover:bg-moss-50";
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 hover:bg-moss-50"
+      >
+        <Avatar name={name} url={user.avatar_url} />
+        <span className="max-w-[10rem] truncate text-sm font-semibold">{name}</span>
+        <Icon name="chevronDown" size={16} className="text-ink-faint" />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-2 w-56 rounded-[var(--radius-card)] border border-line bg-paper p-1.5 shadow-[var(--shadow-float)] animate-dialog-in"
+        >
+          <div className="border-b border-line px-3 pb-2 pt-1.5">
+            <p className="truncate text-sm font-semibold">{user.username}</p>
+            <p className="truncate text-xs text-ink-faint">{user.email}</p>
+          </div>
+          <div className="pt-1.5">
+            <Link role="menuitem" href="/perfil" className={itemClass} onClick={() => setOpen(false)}>
+              <Icon name="user" size={16} /> Mi perfil
+            </Link>
+            {user.role === "ADMIN" ? (
+              <Link role="menuitem" href="/admin" className={itemClass} onClick={() => setOpen(false)}>
+                <Icon name="key" size={16} /> Administración
+              </Link>
+            ) : null}
+            <button
+              role="menuitem"
+              type="button"
+              className={cn(itemClass, "text-blood hover:bg-blood-soft")}
+              onClick={() => {
+                setOpen(false);
+                logout();
+                router.push("/login");
+              }}
+            >
+              <Icon name="logout" size={16} /> Cerrar sesión
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default function NavBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => setMobileOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  const items = NAV_ITEMS.filter((item) => !item.auth || isAuthenticated);
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-moss-600 focus:px-3 focus:py-2 focus:text-vellum"
+      >
+        Saltar al contenido
+      </a>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-moss-700">
+          <BrandMark />
+          <span className="font-display text-xl font-bold tracking-tight text-ink">Goblin Master</span>
+        </Link>
+
+        <nav aria-label="Principal" className="hidden flex-1 lg:block">
+          <ul className="flex items-center gap-1">
+            {items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative rounded-[var(--radius-control)] px-3 py-2 text-[0.95rem] font-semibold transition-colors",
+                      active ? "text-moss-800" : "text-ink-soft hover:bg-moss-50 hover:text-ink"
+                    )}
+                  >
+                    {item.label}
+                    {active ? <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-moss-600" /> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
+          {!hydrated ? null : isAuthenticated ? (
+            <UserMenu />
+          ) : (
+            <>
+              <ButtonLink href="/login" variant="ghost" size="sm">
+                Iniciar sesión
+              </ButtonLink>
+              <ButtonLink href="/register" size="sm">
+                Crear cuenta
+              </ButtonLink>
+            </>
+          )}
+        </div>
+
+        <IconButton
+          icon={mobileOpen ? "x" : "menu"}
+          label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={mobileOpen}
+          aria-controls="menu-movil"
+          className="ml-auto lg:hidden"
+          onClick={() => setMobileOpen((v) => !v)}
+        />
+      </div>
+
+      {mobileOpen ? (
+        <div id="menu-movil" className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto border-t border-line bg-paper lg:hidden">
+          <nav aria-label="Principal" className="mx-auto max-w-6xl px-4 py-4">
+            <ul className="flex flex-col">
+              {[{ href: "/", label: "Inicio" }, ...items].map((item) => {
+                const active = item.href === "/" ? pathname === "/" : isActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center justify-between border-b border-line py-3.5 font-display text-xl",
+                        active ? "font-bold text-moss-800" : "text-ink"
+                      )}
+                    >
+                      {item.label}
+                      {active ? <span className="h-2 w-2 rounded-full bg-moss-600" /> : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-6 flex flex-col gap-2">
+              {isAuthenticated && user ? (
+                <>
+                  <div className="mb-2 flex items-center gap-3">
+                    <Avatar name={user.username || user.email} url={user.avatar_url} />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{user.username}</p>
+                      <p className="truncate text-sm text-ink-faint">{user.email}</p>
+                    </div>
+                  </div>
+                  <ButtonLink href="/perfil" variant="secondary" icon="user">
+                    Mi perfil
+                  </ButtonLink>
+                  {user.role === "ADMIN" ? (
+                    <ButtonLink href="/admin" variant="secondary" icon="key">
+                      Administración
+                    </ButtonLink>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="mt-2 inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold text-blood hover:bg-blood-soft"
+                    onClick={() => {
+                      logout();
+                      router.push("/login");
+                    }}
+                  >
+                    <Icon name="logout" /> Cerrar sesión
+                  </button>
+                </>
+              ) : (
+                <>
+                  <ButtonLink href="/login" variant="secondary">
+                    Iniciar sesión
+                  </ButtonLink>
+                  <ButtonLink href="/register">Crear cuenta</ButtonLink>
+                </>
+              )}
+            </div>
+          </nav>
+        </div>
+      ) : null}
+    </header>
+  );
+}

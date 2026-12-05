@@ -1,4 +1,4 @@
-import { api } from "./axiosInstance";
+import { http } from "@/lib/http";
 
 // ==== Tipos de respuesta paginada ====
 export interface PaginatedResponse<T> {
@@ -121,7 +121,7 @@ export interface ApiFeat {
   } | null;
 }
 
-const buildFeatHref = (id: number) => `/feats/${id}`;
+const buildFeatHref = (id: number) => `/dotes/${id}`;
 
 const mapConditionToUI = (c: ApiPrereqCondition, idToName?: Record<number, string>): PrereqUI => {
   switch (c.kind) {
@@ -203,89 +203,27 @@ export const mapApiFeatToUI = (f: ApiFeat, idToName?: Record<number, string>): F
 });
 
 // ==== Lecturas (devuelven UI) ====
+/** Tamaño de página por defecto y máximo aceptado por el backend. */
+export const FEATS_PAGE_SIZE = 12;
+
+/** Dotes oficiales paginadas, con filtro opcional por tipo y por nombre. */
 export const getFeats = async (
   page: number = 0,
-  size: number = 20,
+  size: number = FEATS_PAGE_SIZE,
   types?: FeatType[],
-  official: boolean = true
+  q?: string
 ): Promise<PaginatedResponse<Feat>> => {
-  const buildParams = (safeSize: number): URLSearchParams => {
-    const params = new URLSearchParams();
-    params.append("page", String(page));
-    params.append("size", String(safeSize));
-    params.append("sort", "name,asc");
-    params.append("official", String(official));
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(Math.min(Math.max(Math.floor(size), 1), 50)),
+    sort: "name,asc",
+  });
+  const selected = (types ?? []).filter(Boolean);
+  if (selected.length > 0) params.append("tipos", selected.join(","));
+  if (q?.trim()) params.append("q", q.trim());
 
-    const selectedTypes = (types ?? []).filter(Boolean);
-    if (selectedTypes.length === 1) {
-      params.append("tipo", selectedTypes[0]);
-    } else if (selectedTypes.length > 1) {
-      params.append("tipos", selectedTypes.join(","));
-    }
-
-    return params;
-  };
-
-  const normalizeSize = (value: number): number => {
-    if (!Number.isFinite(value)) return 20;
-    const rounded = Math.floor(value);
-    return Math.min(Math.max(rounded, 1), 100);
-  };
-
-  const extractMaxSizeFrom400 = (error: unknown): number | null => {
-    const data = (error as { response?: { status?: number; data?: unknown } })?.response;
-    if (!data || data.status !== 400) return null;
-
-    const payload = data.data;
-    const text =
-      typeof payload === "string"
-        ? payload
-        : payload && typeof payload === "object"
-          ? JSON.stringify(payload)
-          : "";
-
-    if (!text) return null;
-
-    const match = text.match(/(less than or equal to|max(?:imum)?|<=)\s*(\d{1,3})/i);
-    if (!match) return null;
-
-    const parsed = Number(match[2]);
-    if (!Number.isFinite(parsed) || parsed < 1) return null;
-    return Math.min(parsed, 100);
-  };
-
-  const initialSize = normalizeSize(size);
-  const attempted = new Set<number>();
-  const candidateSizes = [initialSize, 4, 1].map(normalizeSize);
-
-  let lastError: unknown;
-
-  for (const candidate of candidateSizes) {
-    if (attempted.has(candidate)) continue;
-    attempted.add(candidate);
-
-    try {
-      const params = buildParams(candidate);
-      const res = await api.get<PaginatedResponse<ApiFeat>>(`/feats?${params.toString()}`);
-
-      const idToName: Record<number, string> = Object.fromEntries(
-        (res.data.content ?? []).map(f => [f.id, f.name])
-      );
-
-      return {
-        ...res.data,
-        content: (res.data.content ?? []).map(f => mapApiFeatToUI(f, idToName)),
-      };
-    } catch (error) {
-      lastError = error;
-      const maxFromBackend = extractMaxSizeFrom400(error);
-      if (maxFromBackend != null && !attempted.has(maxFromBackend)) {
-        candidateSizes.push(maxFromBackend);
-      }
-    }
-  }
-
-  throw lastError;
+  const res = await http.get<PaginatedResponse<ApiFeat>>(`/api/feats?${params.toString()}`);
+  return { ...res.data, content: (res.data.content ?? []).map((f) => mapApiFeatToUI(f)) };
 };
 
 const fetchFeatNamesByIds = async (ids: number[]): Promise<Record<number, string>> => {
@@ -294,7 +232,7 @@ const fetchFeatNamesByIds = async (ids: number[]): Promise<Record<number, string
   const pairs = await Promise.all(
     uniq.map(async id => {
       try {
-        const r = await api.get<ApiFeat>(`/feats/${id}`);
+        const r = await http.get<ApiFeat>(`/api/feats/${id}`);
         return [id, r.data.name] as [number, string];
       } catch {
         return [id, undefined] as [number, string | undefined];
@@ -305,7 +243,7 @@ const fetchFeatNamesByIds = async (ids: number[]): Promise<Record<number, string
 };
 
 export const getFeatById = async (id: number): Promise<Feat> => {
-  const res = await api.get<ApiFeat>(`/feats/${id}`);
+  const res = await http.get<ApiFeat>(`/api/feats/${id}`);
   const apiFeat = res.data;
   const referencedIds: number[] = (apiFeat.prereqGroups ?? [])
     .flatMap(g => (g.conditions ?? []).map(c => c.featId).filter((v): v is number => v != null));
@@ -315,41 +253,14 @@ export const getFeatById = async (id: number): Promise<Feat> => {
 
 
 
-const mapUIToApiFeat = (feat: Feat): ApiFeat => {
-  return {
-    id: feat.id ?? 0,
-    name: feat.name,
-    code: feat.code,
-    originalName: feat.originalName,
-    descripcion: feat.descripcion,
-    benefit: feat.benefit,
-    special: feat.special ?? null,
-    source: feat.source ?? null,
-    tipo: feat.tipo ?? [],
-    prereqGroups: [],
-  };
-};
-
-export const createFeat = async (feat: Feat): Promise<Feat> => {
-  const payload = mapUIToApiFeat(feat);
-  const res = await api.post<ApiFeat>("/feats", payload);
-  return mapApiFeatToUI(res.data);
-};
-
-export const updateFeat = async (id: number, feat: Feat): Promise<Feat> => {
-  const payload = mapUIToApiFeat(feat);
-  const res = await api.put<ApiFeat>(`/feats/${id}`, payload);
-  return mapApiFeatToUI(res.data);
-};
-
 export const deleteFeat = async (id: number): Promise<void> => {
-  await api.delete(`/feats/${id}`);
+  await http.delete(`/api/feats/${id}`);
 };
 
 // ===== Homebrew Feats Functions =====
 
 export const listMyHomebrewFeats = async (): Promise<Feat[]> => {
-  const response = await api.get<ApiFeat[]>("/feats/mine");
+  const response = await http.get<ApiFeat[]>("/api/feats/mine");
   return response.data.map((f) => mapApiFeatToUI(f));
 };
 
@@ -357,14 +268,14 @@ export const addHomebrewFeatToCampaign = async (
   featId: number,
   campaignId: number
 ): Promise<void> => {
-  await api.post(`/feats/${featId}/campaigns/${campaignId}`);
+  await http.post(`/api/feats/${featId}/campaigns/${campaignId}`);
 };
 
 export const listHomebrewFeatsByCampaign = async (
   campaignId: number
 ): Promise<Feat[]> => {
-  const response = await api.get<ApiFeat[]>(
-    `/feats/campaigns/${campaignId}/homebrew`
+  const response = await http.get<ApiFeat[]>(
+    `/api/feats/campaigns/${campaignId}/homebrew`
   );
   return response.data.map((f) => mapApiFeatToUI(f));
 };
@@ -373,6 +284,32 @@ export const removeHomebrewFeatFromCampaign = async (
   campaignId: number,
   featId: number
 ): Promise<void> => {
-  await api.delete(`/feats/campaigns/${campaignId}/${featId}`);
+  await http.delete(`/api/feats/campaigns/${campaignId}/${featId}`);
 };
 
+
+// ===== Edición (formulario compartido por contenido casero y administración) =====
+
+/** Cuerpo que espera el backend en POST/PUT /api/feats (FeatsRequest). */
+export interface FeatPayload {
+  name: string;
+  originalName: string;
+  code: string;
+  source: string;
+  benefit: string;
+  special?: string | null;
+  descripcion?: string | null;
+  normal?: string | null;
+  tipo: FeatType[];
+  prereqGroups: ApiPrereqGroup[];
+  /** Solo un administrador puede crear dotes oficiales. */
+  official?: boolean;
+}
+
+/** Dote tal como la devuelve el backend, con los grupos de prerrequisitos intactos. */
+export const getRawFeat = async (id: number): Promise<ApiFeat> => (await http.get<ApiFeat>(`/api/feats/${id}`)).data;
+
+export const saveFeat = async (id: number | null, payload: FeatPayload): Promise<Feat> => {
+  const res = id ? await http.put<ApiFeat>(`/api/feats/${id}`, payload) : await http.post<ApiFeat>("/api/feats", payload);
+  return mapApiFeatToUI(res.data);
+};

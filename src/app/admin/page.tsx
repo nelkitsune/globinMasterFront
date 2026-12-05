@@ -1,55 +1,64 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { AdminGuard } from "@/components/AdminGuard";
-import AdminSectionHeader from "@/components/Admin/AdminSectionHeader";
-import AdminFeatureCard from "@/components/Admin/AdminFeatureCard";
+import { createOfficialRule, listRules, updateRule } from "@/api/rulesApi";
+import { FEATS_PAGE_SIZE, getFeats } from "@/api/featsApi";
+import { getSpells } from "@/api/spellsApi";
+import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
+import { PageHeader } from "@/components/ui";
+import { ContentWorkspace } from "@/components/content/ContentWorkspace";
+import { useMapped } from "@/components/content/sources";
+import { featTypeLabel } from "@/components/feats/featDisplay";
+import { getSpellSchoolLabel } from "@/components/spells/spellDisplay";
+
+function AdminContent() {
+  const rules = useAsync(() => listRules(), []);
+  const spells = useAsync(() => getSpells(true), []);
+
+  // Las dotes oficiales son muchas: se buscan y paginan en el servidor.
+  const [featQuery, setFeatQuery] = useState("");
+  const q = useDebouncedValue(featQuery.trim(), 300);
+  const [featPage, setFeatPage] = useState(0);
+  useEffect(() => setFeatPage(0), [q]);
+  const featPageResult = useAsync(() => getFeats(featPage, FEATS_PAGE_SIZE, undefined, q), [featPage, q]);
+  const featList = { ...featPageResult, data: featPageResult.data?.content, setData: () => undefined };
+
+  const ruleItems = useMapped(rules, (r) => ({ id: r.id, name: r.name, detail: [r.books, r.pages].filter(Boolean).join(", ") || r.description, href: `/reglas/${r.id}` }));
+  const featItems = useMapped(featList, (f) =>
+    f.id ? { id: f.id, name: f.name, detail: f.tipo?.[0] ? featTypeLabel(f.tipo[0]) : f.source, href: `/dotes/${f.id}` } : null
+  );
+  const spellItems = useMapped(spells, (s) =>
+    s.id ? { id: s.id, name: s.name, detail: [getSpellSchoolLabel(s), s.summary].filter(Boolean).join(" · "), href: `/conjuros/${s.id}` } : null
+  );
+
+  return (
+    <>
+      <PageHeader
+        title="Administración"
+        description="Contenido oficial del compendio. Lo que cargues acá lo ve cualquier visitante."
+      />
+      <ContentWorkspace
+        official
+        rules={{ data: ruleItems }}
+        feats={{
+          data: featItems,
+          count: featPageResult.data?.totalElements,
+          search: { value: featQuery, onChange: setFeatQuery },
+          pagination: { page: featPage, totalPages: featPageResult.data?.totalPages ?? 0, onChange: setFeatPage },
+        }}
+        spells={{ data: spellItems }}
+        ruleById={(id) => rules.data?.find((r) => r.id === id)}
+        saveRule={(req, id) => (id ? updateRule(id, req) : createOfficialRule(req))}
+      />
+    </>
+  );
+}
 
 export default function AdminPage() {
-    const modules = [
-        {
-            href: "/admin/feats",
-            title: "Dotes",
-            description: "Crear, editar y gestionar dotes disponibles en el sistema.",
-            ctaText: "Gestionar Dotes",
-            icon: "⚔️",
-        },
-        {
-            href: "/admin/spells",
-            title: "Conjuros",
-            description: "Crear, editar y gestionar conjuros disponibles en el sistema.",
-            ctaText: "Gestionar Conjuros",
-            icon: "✨",
-        },
-        {
-            href: "/admin/rules",
-            title: "Normas",
-            description: "Crear, editar y gestionar normas personalizadas del juego.",
-            ctaText: "Gestionar Normas",
-            icon: "📜",
-        },
-    ];
-
-    return (
-        <AdminGuard>
-            <div className="container">
-                <AdminSectionHeader
-                    title="Panel de Administración"
-                    subtitle="Gestiona dotes, conjuros y normas"
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl">
-                    {modules.map((module) => (
-                        <AdminFeatureCard
-                            key={module.href}
-                            href={module.href}
-                            title={module.title}
-                            description={module.description}
-                            ctaText={module.ctaText}
-                            icon={module.icon}
-                        />
-                    ))}
-                </div>
-            </div>
-        </AdminGuard>
-    );
+  return (
+    <AdminGuard>
+      <AdminContent />
+    </AdminGuard>
+  );
 }
