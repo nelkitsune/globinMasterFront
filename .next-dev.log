@@ -48,3 +48,239 @@
  GET /admin 200 in 1237ms
  GET /iniciativa 200 in 107ms
  GET /conjuros 200 in 126ms
+ GET / 200 in 189ms
+ ○ Compiling /dotes ...
+ ✓ Compiled /dotes in 534ms
+ GET /dotes 200 in 615ms
+ GET /conjuros 200 in 140ms
+ ⨯ Failed to generate static paths for /conjuros/clase/[id]:
+[Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError'
+}
+ GET /conjuros/clase/29 200 in 176ms
+ ○ Compiling /reglas ...
+ ✓ Compiled /reglas in 512ms
+ GET /reglas 200 in 678ms
+ GET /campanas 200 in 241ms
+ ○ Compiling /reglas-caseras ...
+ ✓ Compiled /reglas-caseras in 564ms
+ GET /reglas-caseras 200 in 729ms
+ GET /reglas-caseras 200 in 433ms
+ GET /favicon.ico?favicon.0b3bf435.ico 200 in 537ms
+ GET /dotes 200 in 275ms
+ GET / 200 in 257ms
+ GET / 200 in 487ms
+ GET /favicon.ico?favicon.0b3bf435.ico 200 in 432ms
+ GET /conjuros 200 in 193ms
+ GET /reglas 200 in 223ms
+ GET /dotes 200 in 264ms
+ GET /conjuros 200 in 285ms
+ GET /dotes 200 in 260ms
+ GET /conjuros 200 in 279ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/10'
+}
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 1842ms
+ GET /conjuros/clase/10 500 in 2467ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/10'
+}
+ GET /conjuros/clase/10 500 in 896ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/6'
+}
+ GET /conjuros/clase/6 500 in 1552ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/11'
+}
+ GET /conjuros/clase/11 500 in 1933ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/29'
+}
+ GET /conjuros/clase/29 500 in 2479ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/23'
+}
+ GET /conjuros/clase/23 500 in 2988ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/23'
+}
+ GET /conjuros/clase/23 500 in 2964ms
+ GET / 200 in 2555ms
+ GET / 200 in 2844ms
+ GET /dotes 200 in 1858ms
+ GET /conjuros 200 in 2377ms
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ GET /conjuros 200 in 1839ms
+ GET /dotes 200 in 1552ms
+ GET / 200 in 1987ms
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+[Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException: [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ ⨯ uncaughtException:  [Error: write EPIPE] { errno: -4047, code: 'EPIPE', syscall: 'write' }
+ GET /conjuros 200 in 1432ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/29'
+}
+ GET /conjuros/clase/29 500 in 2573ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/conjuros/clase/29'
+}
+ GET /conjuros/clase/29 500 in 4309ms
+ GET /favicon.ico 200 in 3033ms
+ GET /conjuros 200 in 4546ms
+ GET /dotes 200 in 3543ms
+ ○ Compiling /dotes/[id] ...
+ ✓ Compiled /dotes/[id] in 1586ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/dotes/5'
+}
+ GET /dotes/5 500 in 4654ms
+ ⨯ [Error: Jest worker encountered 2 child process exceptions, exceeding retry limit] {
+  type: 'WorkerError',
+  page: '/dotes/5'
+}
+ GET /dotes/5 500 in 5658ms
+ GET /dotes 200 in 5392ms
+ GET / 200 in 6004ms
+ ✓ Compiled in 298ms
+ ⚠ Found a change in next.config.ts. Restarting the server to apply the changes...
+[?25h

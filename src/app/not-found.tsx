@@ -1,12 +1,14 @@
+import { getTranslations } from "next-intl/server";
 import { ButtonLink, EmptyState } from "@/components/ui";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("pages.notFound");
   return (
     <EmptyState
       icon="dice"
-      title="Esta página no existe"
-      description="Puede que el enlace esté mal escrito o que el contenido haya sido eliminado."
-      action={<ButtonLink href="/">Volver al inicio</ButtonLink>}
+      title={t("title")}
+      description={t("description")}
+      action={<ButtonLink href="/">{t("home")}</ButtonLink>}
       className="my-12"
     />
   );

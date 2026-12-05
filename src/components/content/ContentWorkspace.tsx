@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { getSpellById, deleteSpell, type Spell } from "@/api/spellsApi";
 import { deleteFeat } from "@/api/featsApi";
 import { deleteRule } from "@/api/rulesApi";
@@ -35,19 +36,19 @@ type Props = {
 
 /** Pestañas de reglas, dotes y conjuros con sus formularios. Lo usan contenido casero y administración. */
 export function ContentWorkspace({ official, rules, feats, spells, ruleById, saveRule }: Props) {
+  const t = useTranslations("workspace");
   const [tab, setTab] = useState<Kind>("reglas");
   const [ruleModal, setRuleModal] = useState<{ open: boolean; rule: RuleResponse | null }>({ open: false, rule: null });
   const [featModal, setFeatModal] = useState<{ open: boolean; id: number | null }>({ open: false, id: null });
   const [spellModal, setSpellModal] = useState<{ open: boolean; spell: Spell | null }>({ open: false, spell: null });
 
-  const scope = official
-    ? "Se publica como contenido oficial: lo ve cualquier visitante."
-    : "Es contenido casero: solo lo ves vos y los jugadores de las campañas donde lo habilites.";
+  const scope = official ? t("scopeOfficial") : t("scopeHomebrew");
+  const mode = official ? "official" : "homebrew";
 
   const tabs: TabItem<Kind>[] = [
-    { id: "reglas", label: "Reglas", count: rules.count ?? rules.data.data?.length },
-    { id: "dotes", label: "Dotes", count: feats.count ?? feats.data.data?.length },
-    { id: "conjuros", label: "Conjuros", count: spells.count ?? spells.data.data?.length },
+    { id: "reglas", label: t("tabs.rules"), count: rules.count ?? rules.data.data?.length },
+    { id: "dotes", label: t("tabs.feats"), count: feats.count ?? feats.data.data?.length },
+    { id: "conjuros", label: t("tabs.spells"), count: spells.count ?? spells.data.data?.length },
   ];
 
   const openSpell = async (item?: ContentItem) => {
@@ -55,16 +56,16 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
     try {
       setSpellModal({ open: true, spell: await getSpellById(item.id) });
     } catch (err) {
-      toast.error(getErrorMessage(err, "No se pudo abrir el conjuro."));
+      toast.error(getErrorMessage(err, t("openSpellError")));
     }
   };
 
   return (
     <>
-      <Tabs items={tabs} value={tab} onChange={setTab} label="Tipo de contenido" />
+      <Tabs items={tabs} value={tab} onChange={setTab} label={t("tabsLabel")} />
       <TabPanel id="reglas" active={tab === "reglas"}>
         <ContentManager
-          noun={{ singular: "regla", plural: "reglas", article: "la" }}
+          kind="rule"
           icon="book"
           items={rules.data.data}
           loading={rules.data.loading}
@@ -78,12 +79,12 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
             await deleteRule(i.id);
             rules.data.reload();
           }}
-          emptyDescription={official ? "Cargá las reglas del reglamento para que cualquiera pueda consultarlas." : "Escribí las reglas propias de tu mesa y habilitalas en tus campañas."}
+          emptyDescription={t(`empty.${mode}.rules`)}
         />
       </TabPanel>
       <TabPanel id="dotes" active={tab === "dotes"}>
         <ContentManager
-          noun={{ singular: "dote", plural: "dotes", article: "la" }}
+          kind="feat"
           icon="shield"
           items={feats.data.data}
           loading={feats.data.loading}
@@ -97,12 +98,12 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
             await deleteFeat(i.id);
             feats.data.reload();
           }}
-          emptyDescription={official ? "Cargá las dotes oficiales con sus prerrequisitos." : "Creá dotes propias con sus prerrequisitos."}
+          emptyDescription={t(`empty.${mode}.feats`)}
         />
       </TabPanel>
       <TabPanel id="conjuros" active={tab === "conjuros"}>
         <ContentManager
-          noun={{ singular: "conjuro", plural: "conjuros", article: "el" }}
+          kind="spell"
           icon="sparkles"
           items={spells.data.data}
           loading={spells.data.loading}
@@ -116,7 +117,7 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
             await deleteSpell(i.id);
             spells.data.reload();
           }}
-          emptyDescription={official ? "Cargá los conjuros oficiales con sus clases y niveles." : "Creá conjuros propios e indicá qué clases los lanzan."}
+          emptyDescription={t(`empty.${mode}.spells`)}
         />
       </TabPanel>
 
@@ -127,7 +128,7 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
         save={saveRule}
         onClose={() => setRuleModal({ open: false, rule: null })}
         onSaved={(r) => {
-          toast.success(ruleModal.rule ? "Regla actualizada." : `Se creó «${r.name}».`);
+          toast.success(ruleModal.rule ? t("updated.rule") : t("created", { name: r.name }));
           rules.data.reload();
         }}
       />
@@ -138,7 +139,7 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
         scopeNote={scope}
         onClose={() => setFeatModal({ open: false, id: null })}
         onSaved={(f) => {
-          toast.success(featModal.id ? "Dote actualizada." : `Se creó «${f.name}».`);
+          toast.success(featModal.id ? t("updated.feat") : t("created", { name: f.name }));
           feats.data.reload();
         }}
       />
@@ -148,7 +149,7 @@ export function ContentWorkspace({ official, rules, feats, spells, ruleById, sav
         scopeNote={scope}
         onClose={() => setSpellModal({ open: false, spell: null })}
         onSaved={(s) => {
-          toast.success(spellModal.spell ? "Conjuro actualizado." : `Se creó «${s.name}».`);
+          toast.success(spellModal.spell ? t("updated.spell") : t("created", { name: s.name }));
           spells.data.reload();
         }}
       />

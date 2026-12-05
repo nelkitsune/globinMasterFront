@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ACCEPTED_IMAGE_TYPES, uploadMyAvatar } from "@/api/imageUpload";
 import { getCurrentUserFull, updateMyProfile } from "@/api/profileApi";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
@@ -11,6 +13,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { Badge, Button, Card, DataItem, Field, Icon, Input, PageHeader, Section, Skeleton, toast } from "@/components/ui";
 
 function CopyCode({ code }: { code: string }) {
+  const t = useTranslations("campaigns");
   const [copied, setCopied] = useState(false);
   return (
     <span className="inline-flex items-center gap-2">
@@ -24,13 +27,15 @@ function CopyCode({ code }: { code: string }) {
           window.setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? "Copiado" : "Copiar"}
+        {copied ? t("copied") : t("copy")}
       </button>
     </span>
   );
 }
 
 function ProfileContent() {
+  const t = useTranslations("profile");
+  const tc = useTranslations("common");
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [synced, setSynced] = useState(false);
@@ -69,7 +74,7 @@ function ProfileContent() {
     e.preventDefault();
     const clean = username.trim();
     if (clean.length < 3 || clean.length > 50) {
-      setUsernameError("Usá entre 3 y 50 caracteres.");
+      setUsernameError(t("usernameLength"));
       return;
     }
     setSaving(true);
@@ -77,9 +82,9 @@ function ProfileContent() {
       const dto = await updateMyProfile({ username: clean });
       setUser({ ...user, ...fromProfileDto(dto) });
       setEditing(false);
-      toast.success("Perfil actualizado.");
+      toast.success(t("updated"));
     } catch (err) {
-      setUsernameError(getFieldErrors(err).username ?? getErrorMessage(err, "No se pudo guardar el perfil."));
+      setUsernameError(getFieldErrors(err).username ?? getErrorMessage(err, t("saveError")));
     } finally {
       setSaving(false);
     }
@@ -91,9 +96,9 @@ function ProfileContent() {
     try {
       const { avatarUrl } = await uploadMyAvatar(file);
       setUser({ ...user, avatar_url: avatarUrl });
-      toast.success("Foto de perfil actualizada.");
+      toast.success(t("avatarUpdated"));
     } catch (err) {
-      toast.error(getErrorMessage(err, "No se pudo subir la foto."));
+      toast.error(getErrorMessage(err, t("avatarError")));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -102,7 +107,7 @@ function ProfileContent() {
 
   return (
     <>
-      <PageHeader title="Mi perfil" description="Tus datos de cuenta y cómo te ven los demás jugadores." />
+      <PageHeader title={t("title")} description={t("description")} />
 
       <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
@@ -120,7 +125,7 @@ function ProfileContent() {
             <p className="truncate font-display text-2xl font-bold">{user.username}</p>
             <p className="truncate text-ink-faint">{user.email}</p>
           </div>
-          {user.role === "ADMIN" ? <Badge tone="brass">Administrador</Badge> : null}
+          {user.role === "ADMIN" ? <Badge tone="brass">{t("roles.ADMIN")}</Badge> : null}
           <input
             ref={fileRef}
             type="file"
@@ -129,20 +134,20 @@ function ProfileContent() {
             tabIndex={-1}
             onChange={(e) => onAvatarSelected(e.target.files?.[0])}
           />
-          <Button variant="secondary" icon="image" loading={uploading} loadingText="Subiendo…" onClick={() => fileRef.current?.click()}>
-            Cambiar foto
+          <Button variant="secondary" icon="image" loading={uploading} loadingText={t("uploading")} onClick={() => fileRef.current?.click()}>
+            {t("changePhoto")}
           </Button>
-          <p className="text-xs text-ink-faint">JPG, PNG o WebP, hasta 5 MB.</p>
+          <p className="text-xs text-ink-faint">{t("photoHint")}</p>
         </Card>
 
         <div className="flex flex-col gap-6">
           <Section
-            title="Datos de la cuenta"
-            actions={!editing ? <Button variant="secondary" size="sm" icon="edit" onClick={startEdit}>Editar</Button> : null}
+            title={t("account")}
+            actions={!editing ? <Button variant="secondary" size="sm" icon="edit" onClick={startEdit}>{t("edit")}</Button> : null}
           >
             {editing ? (
               <form onSubmit={onSave} className="flex flex-col gap-4" noValidate>
-                <Field label="Nombre de usuario" error={usernameError} required>
+                <Field label={t("username")} error={usernameError} required>
                   {(p) => (
                     <Input
                       id={p.id}
@@ -159,18 +164,19 @@ function ProfileContent() {
                   )}
                 </Field>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" loading={saving} loadingText="Guardando…">Guardar cambios</Button>
-                  <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>Cancelar</Button>
+                  <Button type="submit" loading={saving} loadingText={tc("saving")}>{tc("saveChanges")}</Button>
+                  <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>{tc("cancel")}</Button>
                 </div>
               </form>
             ) : (
               <dl className="grid gap-5 sm:grid-cols-2">
-                <DataItem label="Nombre de usuario">{user.username}</DataItem>
-                <DataItem label="Email">{user.email}</DataItem>
-                <DataItem label="Código de jugador">
+                <DataItem label={t("username")}>{user.username}</DataItem>
+                <DataItem label={t("email")}>{user.email}</DataItem>
+                <DataItem label={t("playerCode")}>
                   {user.user_code ? <CopyCode code={user.user_code} /> : synced ? "—" : <Skeleton className="h-6 w-32" />}
                 </DataItem>
-                <DataItem label="Rol">{user.role === "ADMIN" ? "Administrador" : "Jugador"}</DataItem>
+                <DataItem label={t("role")}>{user.role === "ADMIN" ? t("roles.ADMIN") : t("roles.USER")}</DataItem>
+                <DataItem label={t("language")}><LanguageSwitcher /></DataItem>
               </dl>
             )}
           </Section>
@@ -181,15 +187,15 @@ function ProfileContent() {
                 <Icon name="scroll" size={20} />
               </span>
               <div>
-                <h2 className="text-xl font-semibold">Contenido casero</h2>
-                <p className="text-ink-soft">Tus reglas, dotes y conjuros propios ahora están en una sola pantalla.</p>
+                <h2 className="text-xl font-semibold">{t("homebrewTitle")}</h2>
+                <p className="text-ink-soft">{t("homebrewText")}</p>
               </div>
             </div>
             <Link
               href="/reglas-caseras"
               className="shrink-0 font-semibold text-moss-700 underline-offset-2 hover:underline"
             >
-              Ir a contenido casero
+              {t("homebrewLink")}
             </Link>
           </Card>
         </div>

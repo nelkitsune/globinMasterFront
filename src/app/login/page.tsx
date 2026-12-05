@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/store/useAuthStore";
 import { validateLoginForm } from "@/lib/validation";
 import { Alert, Button, Field, Input, LoadingState } from "@/components/ui";
@@ -12,6 +13,8 @@ import { AuthCard } from "@/components/layout/AuthCard";
 const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/campanas");
 
 function LoginForm() {
+  const t = useTranslations("auth");
+  const tv = useTranslations("validation");
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const { login, isAuthenticated, error, loading, clearError } = useAuthStore();
@@ -45,10 +48,10 @@ function LoginForm() {
   };
 
   return (
-    <AuthCard title="Iniciar sesión" subtitle="Entrá para ver tus campañas y tu contenido casero.">
+    <AuthCard title={t("loginTitle")} subtitle={t("loginSubtitle")}>
       {error ? <Alert tone="error" className="mb-5">{error}</Alert> : null}
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <Field label="Email" error={errors.email} required>
+        <Field label={t("email")} error={errors.email && tv(errors.email)} required>
           {(p) => (
             <Input
               id={p.id}
@@ -58,11 +61,11 @@ function LoginForm() {
               autoComplete="email"
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
-              placeholder="tu@email.com"
+              placeholder={t("emailPlaceholder")}
             />
           )}
         </Field>
-        <Field label="Contraseña" error={errors.password} required>
+        <Field label={t("password")} error={errors.password && tv(errors.password)} required>
           {(p) => (
             <Input
               id={p.id}
@@ -75,14 +78,14 @@ function LoginForm() {
             />
           )}
         </Field>
-        <Button type="submit" size="lg" loading={loading} loadingText="Entrando…" className="mt-2 w-full">
-          Iniciar sesión
+        <Button type="submit" size="lg" loading={loading} loadingText={t("loggingIn")} className="mt-2 w-full">
+          {t("loginTitle")}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-soft">
-        ¿No tenés cuenta?{" "}
+        {t("noAccount")}{" "}
         <Link href="/register" className="font-semibold text-moss-700 underline-offset-2 hover:underline">
-          Creá una
+          {t("createOne")}
         </Link>
       </p>
     </AuthCard>

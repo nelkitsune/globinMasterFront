@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { getCampaignById, getCampaignMembers, updateCampaign, type Campaign } from "@/api/campaignsApi";
 import { useAsync } from "@/hooks/useAsync";
@@ -18,11 +19,12 @@ import { XpPanel } from "@/components/campaigns/XpPanel";
 type TabId = "personajes" | "experiencia" | "contenido" | "jugadores";
 
 function InviteCode({ code }: { code: string }) {
+  const t = useTranslations("campaigns");
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center gap-3 rounded-[var(--radius-control)] border border-brass/40 bg-brass-soft/60 px-3 py-2">
       <div className="min-w-0">
-        <p className="text-xs text-brass-deep">Código de invitación</p>
+        <p className="text-xs text-brass-deep">{t("inviteCode")}</p>
         <p className="tabular font-display text-lg font-bold tracking-wider">{code}</p>
       </div>
       <Button
@@ -35,13 +37,14 @@ function InviteCode({ code }: { code: string }) {
           window.setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? "Copiado" : "Copiar"}
+        {copied ? t("copied") : t("copy")}
       </Button>
     </div>
   );
 }
 
 function CampaignHeader({ c, isOwner, onEdit, onToggleArchive }: { c: Campaign; isOwner: boolean; onEdit: () => void; onToggleArchive: () => void }) {
+  const t = useTranslations("campaigns");
   return (
     <header className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
       <div className="relative h-40 bg-moss-800 sm:h-56">
@@ -56,23 +59,23 @@ function CampaignHeader({ c, isOwner, onEdit, onToggleArchive }: { c: Campaign; 
       <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 max-w-2xl">
           <div className="mb-2 flex flex-wrap gap-1.5">
-            {isOwner ? <Badge tone="brass">Dirigís esta campaña</Badge> : <Badge tone="moss">Jugás en esta campaña</Badge>}
-            {!c.active ? <Badge>Archivada</Badge> : null}
+            {isOwner ? <Badge tone="brass">{t("youRunThis")}</Badge> : <Badge tone="moss">{t("youPlayThis")}</Badge>}
+            {!c.active ? <Badge>{t("archived")}</Badge> : null}
           </div>
           <h1 className="text-3xl font-bold sm:text-4xl">{c.name}</h1>
           {c.game_system || c.setting ? <p className="mt-1 text-lg italic text-ink-soft">{[c.game_system, c.setting].filter(Boolean).join(" · ")}</p> : null}
           {c.description ? <p className="mt-3 whitespace-pre-line text-ink-soft">{c.description}</p> : null}
           <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-faint">
-            <Icon name="users" size={16} /> {c.membersCount} {c.membersCount === 1 ? "participante" : "participantes"}
+            <Icon name="users" size={16} /> {t("members", { count: c.membersCount ?? 0 })}
           </p>
         </div>
         {isOwner ? (
           <div className="flex shrink-0 flex-col gap-3">
             {c.joinCode && c.active ? <InviteCode code={c.joinCode} /> : null}
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" icon="edit" onClick={onEdit}>Editar</Button>
+              <Button variant="secondary" size="sm" icon="edit" onClick={onEdit}>{t("edit")}</Button>
               <Button variant="ghost" size="sm" icon={c.active ? "archive" : "refresh"} onClick={onToggleArchive}>
-                {c.active ? "Archivar" : "Reactivar"}
+                {c.active ? t("archive") : t("reactivate")}
               </Button>
             </div>
           </div>
@@ -83,6 +86,7 @@ function CampaignHeader({ c, isOwner, onEdit, onToggleArchive }: { c: Campaign; 
 }
 
 function DetailContent() {
+  const t = useTranslations("campaigns");
   const params = useParams<{ id: string }>();
   const id = Number(params?.id);
   const validId = Number.isInteger(id) && id > 0;
@@ -99,9 +103,9 @@ function DetailContent() {
     return (
       <EmptyState
         icon="flag"
-        title="No encontramos esta campaña"
-        description="Puede que haya sido archivada por su director o que no participes de ella."
-        action={<ButtonLink href="/campanas">Ver mis campañas</ButtonLink>}
+        title={t("notFoundTitle")}
+        description={t("notFoundDescription")}
+        action={<ButtonLink href="/campanas">{t("viewMine")}</ButtonLink>}
         className="my-12"
       />
     );
@@ -116,17 +120,17 @@ function DetailContent() {
       </div>
     );
   }
-  if (campaign.error || !campaign.data) return <ErrorState message={campaign.error ?? "Sin datos."} onRetry={campaign.reload} />;
+  if (campaign.error || !campaign.data) return <ErrorState message={campaign.error ?? t("noData")} onRetry={campaign.reload} />;
 
   const c = campaign.data;
   const isOwner = c.ownerId === userId;
   const memberList = members.data ?? [];
 
   const tabs: TabItem<TabId>[] = [
-    { id: "personajes", label: "Personajes" },
-    { id: "experiencia", label: "Experiencia" },
-    { id: "contenido", label: "Contenido casero" },
-    { id: "jugadores", label: "Jugadores", count: memberList.length || undefined },
+    { id: "personajes", label: t("tabs.characters") },
+    { id: "experiencia", label: t("tabs.experience") },
+    { id: "contenido", label: t("tabs.homebrew") },
+    { id: "jugadores", label: t("tabs.players"), count: memberList.length || undefined },
   ];
 
   const toggleArchive = async () => {
@@ -134,7 +138,7 @@ function DetailContent() {
     try {
       const updated = await updateCampaign(c.id, { active: !c.active });
       campaign.setData(updated);
-      toast.success(updated.active ? "Campaña reactivada." : "Campaña archivada.");
+      toast.success(updated.active ? t("reactivated") : t("archivedToast"));
       setArchiveOpen(false);
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -145,10 +149,10 @@ function DetailContent() {
 
   return (
     <>
-      <BackLink href="/campanas" label="Campañas" />
+      <BackLink href="/campanas" label={t("title")} />
       <CampaignHeader c={c} isOwner={isOwner} onEdit={() => setEditOpen(true)} onToggleArchive={() => setArchiveOpen(true)} />
 
-      <Tabs items={tabs} value={tab} onChange={setTab} label="Secciones de la campaña" />
+      <Tabs items={tabs} value={tab} onChange={setTab} label={t("sections")} />
       <TabPanel id="personajes" active={tab === "personajes"}>
         <CharactersPanel campaignId={c.id} isOwner={isOwner} members={memberList} />
       </TabPanel>
@@ -183,18 +187,14 @@ function DetailContent() {
             campaign={c}
             onSaved={(updated) => {
               campaign.setData(updated);
-              toast.success("Campaña actualizada.");
+              toast.success(t("updated"));
             }}
           />
           <ConfirmDialog
             open={archiveOpen}
-            title={c.active ? "¿Archivar la campaña?" : "¿Reactivar la campaña?"}
-            description={
-              c.active
-                ? "Deja de aparecer entre las activas y el código de invitación deja de funcionar. No se borra nada: podés reactivarla cuando quieras."
-                : "Vuelve a aparecer entre tus campañas activas y el código de invitación vuelve a funcionar."
-            }
-            confirmLabel={c.active ? "Archivar" : "Reactivar"}
+            title={c.active ? t("archiveTitle") : t("reactivateTitle")}
+            description={c.active ? t("archiveDescription") : t("reactivateDescription")}
+            confirmLabel={c.active ? t("archive") : t("reactivate")}
             tone={c.active ? "danger" : "primary"}
             loading={archiving}
             onCancel={() => setArchiveOpen(false)}

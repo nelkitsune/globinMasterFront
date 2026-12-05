@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type DependencyList } from "react";
+import { useLocale } from "next-intl";
 import { getErrorMessage, getErrorStatus } from "@/lib/errors";
 
 export type UseAsyncResult<T> = {
@@ -16,6 +17,7 @@ export type UseAsyncResult<T> = {
 /**
  * Ejecuta una carga asíncrona y expone data/loading/error.
  * Ignora respuestas de cargas anteriores si las dependencias cambian a mitad de camino.
+ * Vuelve a cargar cuando cambia el idioma de la interfaz, porque la API responde en ese idioma.
  */
 export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList, options: { enabled?: boolean } = {}): UseAsyncResult<T> {
   const enabled = options.enabled ?? true;
@@ -24,6 +26,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList, options:
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<number | undefined>(undefined);
   const [tick, setTick] = useState(0);
+  const locale = useLocale();
   const fnRef = useRef(fn);
   fnRef.current = fn;
 
@@ -53,7 +56,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList, options:
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick, enabled]);
+  }, [...deps, tick, enabled, locale]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
   const setData = useCallback((updater: T | ((prev: T | undefined) => T)) => {

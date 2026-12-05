@@ -2,11 +2,13 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/store/useAuthStore";
 import { LoadingState } from "@/components/ui";
 
 /** Restringe una pantalla a administradores. */
 export function AdminGuard({ children }: { children: ReactNode }) {
+  const t = useTranslations("pages");
   const router = useRouter();
   const hydrated = useAuthStore((s) => s.hydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -19,7 +21,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   }, [hydrated, isAuthenticated, isAdmin, router]);
 
   if (!hydrated || !isAuthenticated || !isAdmin) {
-    return <LoadingState label="Verificando permisos…" />;
+    return <LoadingState label={t("checkingPermissions")} />;
   }
   return <>{children}</>;
 }

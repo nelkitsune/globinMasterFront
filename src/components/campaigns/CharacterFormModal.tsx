@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { addCharacterToCampaign, createCharacter, updateCharacter } from "@/api/characterApi";
 import type { MemberResponse } from "@/api/campaignsApi";
 import type { CharacterResponse } from "@/types/characters";
@@ -21,6 +22,8 @@ const NPC = "npc";
 
 /** Alta y edición de personajes de una campaña (PJ de un jugador o PNJ). */
 export function CharacterFormModal({ open, onClose, campaignId, members, character, onSaved }: Props) {
+  const t = useTranslations("characterForm");
+  const tc = useTranslations("common");
   const editing = Boolean(character);
   const [name, setName] = useState("");
   const [owner, setOwner] = useState<string>(NPC);
@@ -45,9 +48,9 @@ export function CharacterFormModal({ open, onClose, campaignId, members, charact
     const hp = Number.parseInt(maxHp, 10);
     const ini = Number.parseInt(initiative, 10);
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Escribí un nombre.";
-    if (!Number.isFinite(hp) || hp < 1) next.maxHp = "Indicá los puntos de golpe (1 o más).";
-    if (!Number.isFinite(ini) || ini < -100 || ini > 100) next.baseInitiative = "Entre -100 y 100.";
+    if (!name.trim()) next.name = t("errors.name");
+    if (!Number.isFinite(hp) || hp < 1) next.maxHp = t("errors.maxHp");
+    if (!Number.isFinite(ini) || ini < -100 || ini > 100) next.baseInitiative = t("errors.initiative");
     if (Object.keys(next).length) {
       setErrors(next);
       return;
@@ -67,7 +70,7 @@ export function CharacterFormModal({ open, onClose, campaignId, members, charact
       onClose();
     } catch (err) {
       setErrors(getFieldErrors(err));
-      setError(getErrorMessage(err, "No se pudo guardar el personaje."));
+      setError(getErrorMessage(err, t("saveError")));
     } finally {
       setSaving(false);
     }
@@ -78,36 +81,36 @@ export function CharacterFormModal({ open, onClose, campaignId, members, charact
       open={open}
       onClose={onClose}
       busy={saving}
-      title={editing ? `Editar a ${character?.name}` : "Nuevo personaje"}
-      description={editing ? undefined : "Asignalo a un jugador o dejalo como personaje no jugador."}
+      title={editing ? t("editTitle", { name: character?.name ?? "" }) : t("newTitle")}
+      description={editing ? undefined : t("newDescription")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>
-          <Button type="submit" form="form-personaje" loading={saving} loadingText="Guardando…">
-            {editing ? "Guardar cambios" : "Crear personaje"}
+          <Button variant="secondary" onClick={onClose} disabled={saving}>{tc("cancel")}</Button>
+          <Button type="submit" form="form-personaje" loading={saving} loadingText={tc("saving")}>
+            {editing ? tc("saveChanges") : t("create")}
           </Button>
         </>
       }
     >
       <form id="form-personaje" onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
         {error ? <Alert tone="error" className="sm:col-span-2">{error}</Alert> : null}
-        <Field label="Nombre" error={errors.name} required className="sm:col-span-2">
+        <Field label={t("name")} error={errors.name} required className="sm:col-span-2">
           {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} data-autofocus maxLength={100} value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: "" })); }} />}
         </Field>
-        <Field label="Pertenece a" hint={owner === NPC ? "Lo controla el director de juego." : "Lo controla este jugador."} className="sm:col-span-2">
+        <Field label={t("owner")} hint={owner === NPC ? t("ownerNpcHint") : t("ownerPlayerHint")} className="sm:col-span-2">
           {(p) => (
             <Select id={p.id} aria-describedby={p.describedBy} value={owner} onChange={(e) => setOwner(e.target.value)}>
-              <option value={NPC}>Nadie: es un personaje no jugador</option>
+              <option value={NPC}>{t("nobody")}</option>
               {members.map((m) => (
                 <option key={m.userId} value={m.userId}>{m.username}</option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Puntos de golpe máximos" error={errors.maxHp} required>
+        <Field label={t("maxHp")} error={errors.maxHp} required>
           {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} type="number" inputMode="numeric" min={1} value={maxHp} onChange={(e) => { setMaxHp(e.target.value); setErrors((x) => ({ ...x, maxHp: "" })); }} />}
         </Field>
-        <Field label="Modificador de iniciativa" error={errors.baseInitiative} hint="Destreza y otros bonificadores.">
+        <Field label={t("initiative")} error={errors.baseInitiative} hint={t("initiativeHint")}>
           {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} type="number" inputMode="numeric" value={initiative} onChange={(e) => { setInitiative(e.target.value); setErrors((x) => ({ ...x, baseInitiative: "" })); }} />}
         </Field>
       </form>

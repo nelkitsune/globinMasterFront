@@ -7,6 +7,10 @@ export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()
 /** Misma regla que el backend: mayúscula, minúscula y número. */
 export const isStrongPassword = (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
 
+/**
+ * Regla de validación. `message` es una clave del espacio "validation" de messages/*.json:
+ * el formulario la traduce con useTranslations("validation"). Un resultado vacío es válido.
+ */
 export type FieldRule = {
   check: (v: string) => boolean;
   message: string;
@@ -22,10 +26,10 @@ export function runRules(value: string, rules: FieldRule[]) {
 export function validateLoginForm(payload: { email: string; password: string }) {
   return {
     email: runRules(payload.email, [
-      { check: isNotEmpty, message: "Ingresá tu email." },
-      { check: isEmail, message: "El email no es válido." },
+      { check: isNotEmpty, message: "emailRequired" },
+      { check: isEmail, message: "emailInvalid" },
     ]),
-    password: runRules(payload.password, [{ check: isNotEmpty, message: "Ingresá tu contraseña." }]),
+    password: runRules(payload.password, [{ check: isNotEmpty, message: "passwordRequired" }]),
   };
 }
 
@@ -37,22 +41,22 @@ export function validateRegisterForm(payload: {
 }) {
   return {
     username: runRules(payload.username, [
-      { check: isNotEmpty, message: "Elegí un nombre de usuario." },
-      { check: (v) => minLength(v, 3), message: "Usá al menos 3 caracteres." },
-      { check: (v) => v.trim().length <= 50, message: "Usá como máximo 50 caracteres." },
+      { check: isNotEmpty, message: "usernameRequired" },
+      { check: (v) => minLength(v, 3), message: "usernameMin" },
+      { check: (v) => v.trim().length <= 50, message: "usernameMax" },
     ]),
     email: runRules(payload.email, [
-      { check: isNotEmpty, message: "Ingresá tu email." },
-      { check: isEmail, message: "El email no es válido." },
+      { check: isNotEmpty, message: "emailRequired" },
+      { check: isEmail, message: "emailInvalid" },
     ]),
     password: runRules(payload.password, [
-      { check: isNotEmpty, message: "Elegí una contraseña." },
-      { check: (v) => v.length >= 8, message: "Usá al menos 8 caracteres." },
-      { check: isStrongPassword, message: "Incluí mayúsculas, minúsculas y números." },
+      { check: isNotEmpty, message: "newPasswordRequired" },
+      { check: (v) => v.length >= 8, message: "passwordMin" },
+      { check: isStrongPassword, message: "passwordStrength" },
     ]),
     confirmPassword: runRules(payload.confirmPassword, [
-      { check: isNotEmpty, message: "Repetí la contraseña." },
-      { check: (v) => v === payload.password, message: "Las contraseñas no coinciden." },
+      { check: isNotEmpty, message: "confirmRequired" },
+      { check: (v) => v === payload.password, message: "passwordMismatch" },
     ]),
   };
 }

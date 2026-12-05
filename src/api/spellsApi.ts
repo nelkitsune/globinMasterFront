@@ -1,28 +1,22 @@
 import { http } from "@/lib/http";
+import type { Localizable, ReadOptions, Translations } from "@/types/content";
 
-export interface Spell {
+/** Conjuro tal como lo devuelve la API, con los textos en el idioma pedido. */
+export interface Spell extends Localizable {
     id?: number;
     name: string;
-    originalName?: string;
     schoolCode?: string;
     schoolName?: string;
-    escuela?: string; // Nombre de backend en español
     subschoolId?: number | null;
+    subschoolCode?: string | null;
     subschoolName?: string | null;
     target?: string;
-    objetivo?: string; // Nombre de backend en español
     castingTime?: string;
-    tiempoIncantacion?: string; // Nombre de backend en español
     rangeText?: string;
-    rango?: string; // Nombre de backend en español
     areaText?: string;
-    area?: string; // Nombre de backend en español
     durationText?: string;
-    duracion?: string; // Nombre de backend en español
     savingThrow?: string;
-    salvacion?: string; // Nombre de backend en español
     spellResistance?: boolean;
-    resistenciaConjuros?: string | boolean; // Nombre de backend en español
     componentsV?: boolean;
     componentsS?: boolean;
     componentsM?: boolean;
@@ -32,13 +26,43 @@ export interface Spell {
     focusDesc?: string;
     divineFocusDesc?: string;
     description?: string;
-    descripcion?: string;
     summary?: string;
     source?: string;
     classLevels?: Record<string, number>;
     ownerUserId?: number | null;
     ownerUsername?: string | null;
     ownerUserCode?: string | null;
+}
+
+/** Textos de un conjuro en un idioma (SpellTextDto del backend). */
+export interface SpellText {
+    name: string;
+    castingTime?: string | null;
+    rangeText?: string | null;
+    areaText?: string | null;
+    durationText?: string | null;
+    savingThrow?: string | null;
+    target?: string | null;
+    materialDesc?: string | null;
+    focusDesc?: string | null;
+    divineFocusDesc?: string | null;
+    summary?: string | null;
+    description?: string | null;
+    source?: string | null;
+}
+
+/** Cuerpo de POST/PUT /api/magic/spells (SpellRequest). */
+export interface SpellPayload {
+    schoolCode: string;
+    subschoolId?: number | null;
+    spellResistance: boolean;
+    componentsV: boolean;
+    componentsS: boolean;
+    componentsM: boolean;
+    componentsF: boolean;
+    componentsDf: boolean;
+    classLevels: Record<string, number>;
+    translations: Translations<SpellText>;
 }
 
 export interface SpellClass {
@@ -68,6 +92,7 @@ export interface SpellSchool {
 
 export interface SpellSubschool {
     id?: number;
+    code?: string;
     name: string;
     schoolId?: number;
 }
@@ -82,10 +107,14 @@ export const getSpells = async (official: boolean = false): Promise<Spell[]> => 
     return Array.isArray(data) ? data : (data?.content || data?.data || []);
 };
 
-export const getSpellById = async (id: number): Promise<Spell> => {
-    const response = await http.get(`/api/magic/spells/${id}`);
+export const getSpellById = async (id: number, opts: ReadOptions = {}): Promise<Spell> => {
+    const response = await http.get(`/api/magic/spells/${id}`, { params: opts.lang ? { lang: opts.lang } : undefined });
     return response.data;
 };
+
+/** Textos guardados por idioma, para el formulario de edición (dueño o ADMIN). */
+export const getSpellTranslations = async (id: number): Promise<Translations<SpellText>> =>
+    (await http.get<Translations<SpellText>>(`/api/magic/spells/${id}/translations`)).data;
 
 export const getSpellClasses = async (): Promise<SpellClass[]> => {
     const response = await http.get('/api/magic/spell-classes');
@@ -117,12 +146,12 @@ export const getBySpellClassAndLevel = async (classId: number, level: number): P
     return response.data;
 };
 
-export const createSpell = async (spell: Spell): Promise<Spell> => {
+export const createSpell = async (spell: SpellPayload): Promise<Spell> => {
     const response = await http.post<Spell>("/api/magic/spells", spell);
     return response.data;
 };
 
-export const updateSpell = async (id: number, spell: Spell): Promise<Spell> => {
+export const updateSpell = async (id: number, spell: SpellPayload): Promise<Spell> => {
     const response = await http.put<Spell>(`/api/magic/spells/${id}`, spell);
     return response.data;
 };

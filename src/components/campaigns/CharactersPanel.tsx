@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { listCampaignCharacters, removeCharacterFromCampaign } from "@/api/campaignCharacterApi";
 import { listCharacters } from "@/api/characterApi";
 import type { MemberResponse } from "@/api/campaignsApi";
@@ -16,6 +17,7 @@ import { EncounterModal } from "./EncounterModal";
 type Props = { campaignId: number; isOwner: boolean; members: MemberResponse[] };
 
 export function CharactersPanel({ campaignId, isOwner, members }: Props) {
+  const t = useTranslations("characters");
   const router = useRouter();
   const setLista = useIniciativaStore((s) => s.setLista);
   const links = useAsync(() => listCampaignCharacters(campaignId), [campaignId]);
@@ -44,11 +46,11 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
     setBusy(true);
     try {
       await removeCharacterFromCampaign(campaignId, removing.id);
-      toast.success(`${removing.name} ya no forma parte de la campaña.`);
+      toast.success(t("removed", { name: removing.name }));
       setRemoving(null);
       reload();
     } catch (err) {
-      toast.error(getErrorMessage(err, "No se pudo quitar el personaje."));
+      toast.error(getErrorMessage(err, t("removeError")));
     } finally {
       setBusy(false);
     }
@@ -66,19 +68,19 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-lg font-bold">{l.characterName}</p>
                   <p className="text-sm text-ink-faint">
-                    {l.isNpc ? "Personaje no jugador" : d?.userId ? `Jugador: ${usernames[d.userId] ?? "—"}` : "Personaje jugador"}
+                    {l.isNpc ? t("npc") : d?.userId ? t("player", { name: usernames[d.userId] ?? "—" }) : t("pc")}
                   </p>
                 </div>
                 {d ? (
                   <dl className="tabular hidden gap-5 text-sm sm:flex">
-                    <div className="text-center"><dt className="text-ink-faint">PG</dt><dd className="font-semibold">{d.maxHp}</dd></div>
-                    <div className="text-center"><dt className="text-ink-faint">Inic.</dt><dd className="font-semibold">{d.baseInitiative >= 0 ? `+${d.baseInitiative}` : d.baseInitiative}</dd></div>
+                    <div className="text-center"><dt className="text-ink-faint">{t("hpAbbr")}</dt><dd className="font-semibold">{d.maxHp}</dd></div>
+                    <div className="text-center"><dt className="text-ink-faint">{t("initAbbr")}</dt><dd className="font-semibold">{d.baseInitiative >= 0 ? `+${d.baseInitiative}` : d.baseInitiative}</dd></div>
                   </dl>
                 ) : null}
                 {isOwner ? (
                   <div className="flex shrink-0 gap-0.5">
-                    {d ? <IconButton icon="edit" size="sm" label={`Editar a ${l.characterName}`} onClick={() => { setEditing(d); setFormOpen(true); }} /> : null}
-                    <IconButton icon="trash" size="sm" variant="danger" label={`Quitar a ${l.characterName} de la campaña`} onClick={() => setRemoving({ id: l.characterId, name: l.characterName })} />
+                    {d ? <IconButton icon="edit" size="sm" label={t("edit", { name: l.characterName })} onClick={() => { setEditing(d); setFormOpen(true); }} /> : null}
+                    <IconButton icon="trash" size="sm" variant="danger" label={t("removeFromCampaign", { name: l.characterName })} onClick={() => setRemoving({ id: l.characterId, name: l.characterName })} />
                   </div>
                 ) : null}
               </li>
@@ -92,9 +94,9 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
     <div>
       {isOwner ? (
         <div className="mb-5 flex flex-wrap gap-2">
-          <Button icon="plus" onClick={() => { setEditing(null); setFormOpen(true); }}>Nuevo personaje</Button>
+          <Button icon="plus" onClick={() => { setEditing(null); setFormOpen(true); }}>{t("new")}</Button>
           <Button variant="secondary" icon="swords" disabled={active.length === 0} onClick={() => setEncounterOpen(true)}>
-            Preparar combate
+            {t("prepareCombat")}
           </Button>
         </div>
       ) : null}
@@ -106,18 +108,18 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
       ) : active.length === 0 ? (
         <EmptyState
           icon="users"
-          title="La campaña todavía no tiene personajes"
-          description={isOwner ? "Creá los personajes de tus jugadores y los PNJ importantes para llevarlos al combate." : "El director de juego todavía no cargó personajes."}
+          title={t("emptyTitle")}
+          description={isOwner ? t("emptyOwner") : t("emptyPlayer")}
         />
       ) : (
         <div className="flex flex-col gap-6">
-          {renderGroup("Personajes jugadores", pcs)}
-          {renderGroup("Personajes no jugadores", npcs)}
-          {!isOwner ? <p className="text-sm text-ink-faint"><Badge>Solo lectura</Badge> Solo el director de juego edita los personajes.</p> : null}
+          {renderGroup(t("pcs"), pcs)}
+          {renderGroup(t("npcs"), npcs)}
+          {!isOwner ? <p className="text-sm text-ink-faint"><Badge>{t("readOnly")}</Badge> {t("readOnlyNote")}</p> : null}
         </div>
       )}
 
-      <CharacterFormModal open={formOpen} onClose={() => setFormOpen(false)} campaignId={campaignId} members={members} character={editing} onSaved={() => { toast.success(editing ? "Personaje actualizado." : "Personaje creado."); reload(); }} />
+      <CharacterFormModal open={formOpen} onClose={() => setFormOpen(false)} campaignId={campaignId} members={members} character={editing} onSaved={() => { toast.success(editing ? t("updated") : t("created")); reload(); }} />
       <EncounterModal
         open={encounterOpen}
         onClose={() => setEncounterOpen(false)}
@@ -131,9 +133,9 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
       />
       <ConfirmDialog
         open={Boolean(removing)}
-        title={`¿Quitar a ${removing?.name} de la campaña?`}
-        description="El personaje deja de aparecer en esta campaña. Podés volver a agregarlo más adelante."
-        confirmLabel="Quitar de la campaña"
+        title={t("removeTitle", { name: removing?.name ?? "" })}
+        description={t("removeDescription")}
+        confirmLabel={t("removeConfirm")}
         loading={busy}
         onCancel={() => setRemoving(null)}
         onConfirm={confirmRemove}

@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui";
 import { GestorIniciativa } from "@/components/initiative/GestorIniciativa";
 
-export const metadata: Metadata = { title: "Gestor de iniciativa" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("initiative");
+  return { title: t("title") };
+}
 
-export default function IniciativaPage() {
+export default async function IniciativaPage() {
+  const t = await getTranslations("initiative");
   return (
     <>
       <PageHeader
-        title="Gestor de iniciativa"
-        description="Ordená el combate, seguí los turnos y llevá los puntos de golpe. No necesita cuenta."
+        title={t("title")}
+        description={t("description")}
       />
       <GestorIniciativa />
     </>

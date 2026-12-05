@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { CampaignCharacterResponse, CharacterResponse } from "@/types/characters";
 import type { Combatiente } from "@/store/useIniciativaStore";
 import { Button, Modal } from "@/components/ui";
@@ -18,6 +19,8 @@ type Props = {
 
 /** Elegir qué personajes de la campaña entran al combate, con PG e iniciativa ajustables. */
 export function EncounterModal({ open, onClose, items, details, onConfirm }: Props) {
+  const t = useTranslations("encounter");
+  const tc = useTranslations("common");
   const [drafts, setDrafts] = useState<Draft[]>([]);
 
   useEffect(() => {
@@ -68,13 +71,13 @@ export function EncounterModal({ open, onClose, items, details, onConfirm }: Pro
       open={open}
       onClose={onClose}
       size="lg"
-      title="Preparar combate"
-      description="Marcá quiénes participan. Los enemigos los agregás después en el gestor."
+      title={t("title")}
+      description={t("description")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancelar</Button>
+          <Button variant="secondary" onClick={onClose}>{tc("cancel")}</Button>
           <Button icon="swords" onClick={confirm} disabled={selected.length === 0}>
-            Ir al gestor con {selected.length} {selected.length === 1 ? "personaje" : "personajes"}
+            {t("go", { count: selected.length })}
           </Button>
         </>
       }
@@ -92,16 +95,16 @@ export function EncounterModal({ open, onClose, items, details, onConfirm }: Pro
               <input type="checkbox" className="h-4.5 w-4.5 accent-moss-600" checked={d.selected} onChange={() => update(d.characterId, { selected: !d.selected })} />
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{d.name}</span>
-                <span className="text-sm text-ink-faint">{d.isNpc ? "PNJ" : "PJ"}</span>
+                <span className="text-sm text-ink-faint">{d.isNpc ? t("npc") : t("pc")}</span>
               </span>
             </label>
             <label className="text-center text-xs text-ink-faint">
-              PG
-              <input type="number" inputMode="numeric" className={smallInput} value={d.hp} onChange={(e) => update(d.characterId, { hp: e.target.value })} aria-label={`Puntos de golpe de ${d.name}`} />
+              {t("hpAbbr")}
+              <input type="number" inputMode="numeric" className={smallInput} value={d.hp} onChange={(e) => update(d.characterId, { hp: e.target.value })} aria-label={t("hpOf", { name: d.name })} />
             </label>
             <label className="text-center text-xs text-ink-faint">
-              Inic.
-              <input type="number" inputMode="numeric" className={smallInput} value={d.initiative} onChange={(e) => update(d.characterId, { initiative: e.target.value })} aria-label={`Modificador de iniciativa de ${d.name}`} />
+              {t("initAbbr")}
+              <input type="number" inputMode="numeric" className={smallInput} value={d.initiative} onChange={(e) => update(d.characterId, { initiative: e.target.value })} aria-label={t("initOf", { name: d.name })} />
             </label>
           </li>
         ))}

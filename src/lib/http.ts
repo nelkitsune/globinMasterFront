@@ -1,4 +1,5 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import { readLocaleCookie } from "@/i18n/client";
 
 /**
  * Cliente HTTP único para hablar con la API de Goblin Master.
@@ -42,6 +43,9 @@ const isPublicAuthRoute = (url: string) =>
 http.interceptors.request.use((config) => {
   const token = readStoredToken();
   const url = config.url ?? "";
+  // Idioma de la interfaz: el backend responde los textos y los errores en ese idioma.
+  // Una ficha puede pedir el otro con ?lang=, que tiene prioridad.
+  if (typeof window !== "undefined") config.headers["Accept-Language"] = readLocaleCookie();
   if (token && !isPublicAuthRoute(url)) {
     config.headers.Authorization = `Bearer ${token}`;
   } else if (config.headers?.Authorization) {

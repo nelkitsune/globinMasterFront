@@ -15,6 +15,7 @@ Iniciativa en combate, compendio de conjuros y dotes, campañas y contenido case
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-5-433E38?style=for-the-badge)
 ![Axios](https://img.shields.io/badge/Axios-1.12-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
+![next-intl](https://img.shields.io/badge/next--intl-ES_·_EN-2B6CB0?style=for-the-badge)
 
 </div>
 
@@ -39,6 +40,7 @@ Iniciativa en combate, compendio de conjuros y dotes, campañas y contenido case
 | 🏰 **Campañas** | Crear o unirse con código; pestañas de personajes, experiencia, contenido casero y jugadores |
 | 🛠️ **Contenido casero** | Reglas, dotes y conjuros propios, que se habilitan en cada campaña |
 | 👑 **Administración** | Panel para gestionar el contenido oficial |
+| 🌐 **Español e inglés** | Interfaz en los dos idiomas, con la elección guardada en el navegador y en el perfil. Las fichas oficiales se pueden leer en cualquiera de los dos |
 
 Los datos vienen de la API del repositorio **`GoblinMaster`** (Spring Boot). Este proyecto no tiene base de datos propia.
 
@@ -86,7 +88,7 @@ npm run dev
 | `/campanas` | 🔑 | Campañas propias: filtros, crear y unirse con código |
 | `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Experiencia, Contenido casero y Jugadores |
 | `/reglas-caseras` | 🔑 | Contenido casero propio: reglas, dotes y conjuros |
-| `/perfil` | 🔑 | Avatar, nombre de usuario y código de usuario |
+| `/perfil` | 🔑 | Avatar, nombre de usuario, código de usuario e idioma |
 | `/admin` | 👑 | Contenido oficial: reglas, dotes y conjuros |
 
 - Las rutas anteriores (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`) redirigen de forma permanente a las nuevas. Están definidas en `next.config.ts`.
@@ -122,18 +124,32 @@ src
 │   ├── ui/           kit de interfaz, exportado desde ui/index.ts
 │   ├── layout/       NavBar, Footer, BrandMark y AuthCard
 │   ├── campaigns/    paneles y modales del detalle de campaña
-│   ├── content/      gestor de contenido compartido por /reglas-caseras y /admin
+│   ├── content/      gestor de contenido de /reglas-caseras y /admin, botón ES/EN y pestañas de idioma
 │   ├── spells/       ficha, listado y formulario de conjuros
 │   ├── feats/        etiquetas y formulario de dotes (con editor de prerrequisitos)
 │   ├── rules/        formulario de reglas
 │   └── initiative/   gestor de iniciativa
 ├── hooks/            useAsync (carga con estado) y useDebouncedValue
+├── i18n/             configuración de next-intl: idiomas, cookie y carga de mensajes
 ├── lib/              cliente HTTP, manejo de errores, validación y utilidades
 ├── store/            zustand: sesión (useAuthStore) e iniciativa (useIniciativaStore)
 └── types/            tipos de dominio compartidos
 ```
 
 </details>
+
+## 🌐 Idiomas
+
+La interfaz está en **español e inglés**, con [next-intl](https://next-intl.dev) y **sin prefijo de idioma en las rutas** (`/conjuros` sirve para los dos).
+
+- **Elección del idioma:** cookie `NEXT_LOCALE`; si no está, `Accept-Language` del navegador; si tampoco, `es`. Lo resuelve `src/i18n/request.ts`.
+- **Selector:** `LanguageSwitcher` aparece en la barra de navegación, en el menú móvil y en `/perfil`. Guarda la cookie y, con sesión, también el perfil (`PATCH /api/users/me/preferences`). Al iniciar sesión en otro navegador se adopta el idioma del perfil.
+- **Textos:** `messages/es.json` y `messages/en.json` tienen las mismas claves, agrupadas por pantalla o componente. En componentes cliente se usa `useTranslations` y en los de servidor `getTranslations`. Plurales y variables van en formato ICU (`{count, plural, one {…} other {…}}`).
+- **Datos de la API:** `src/lib/http.ts` manda `Accept-Language` según la cookie, y `useAsync` vuelve a pedir los datos al cambiar de idioma. Fechas y números usan `INTL_TAG` (`es-AR` / `en-US`).
+- **Fichas oficiales:** `ContentLanguageToggle` muestra botones **ES / EN** cuando un conjuro, dote o regla existe en los dos idiomas (pide la ficha con `?lang=`). Si solo existe en el otro idioma, avisa.
+- **Formularios de contenido:** conjuros, dotes y reglas tienen pestañas ES / EN (`LanguageTabs`). Alcanza con completar un idioma.
+
+Para agregar un texto: sumá la clave en **los dos** archivos de `messages/` y usala con `t("clave")`.
 
 ## 🎨 Sistema de diseño
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { getMyCampaignsFiltered, type Campaign, type CampaignFilterStatus } from "@/api/campaignsApi";
 import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
@@ -13,13 +14,10 @@ import { BrandMark } from "@/components/layout/BrandMark";
 import { CampaignFormModal } from "@/components/campaigns/CampaignFormModal";
 import { JoinCampaignModal } from "@/components/campaigns/JoinCampaignModal";
 
-const FILTERS: Array<{ id: CampaignFilterStatus; label: string }> = [
-  { id: "active", label: "Activas" },
-  { id: "archived", label: "Archivadas" },
-  { id: "all", label: "Todas" },
-];
+const FILTERS: CampaignFilterStatus[] = ["active", "archived", "all"];
 
 function CampaignCard({ c, isOwner }: { c: Campaign; isOwner: boolean }) {
+  const t = useTranslations("campaigns");
   return (
     <Link
       href={`/campanas/${c.id}`}
@@ -35,8 +33,8 @@ function CampaignCard({ c, isOwner }: { c: Campaign; isOwner: boolean }) {
           </div>
         )}
         <div className="absolute left-3 top-3 flex gap-1.5">
-          {isOwner ? <Badge tone="brass">Dirigís</Badge> : null}
-          {!c.active ? <Badge>Archivada</Badge> : null}
+          {isOwner ? <Badge tone="brass">{t("youRun")}</Badge> : null}
+          {!c.active ? <Badge>{t("archived")}</Badge> : null}
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-5">
@@ -47,7 +45,7 @@ function CampaignCard({ c, isOwner }: { c: Campaign; isOwner: boolean }) {
         {c.description ? <p className="line-clamp-2 text-ink-soft">{c.description}</p> : null}
         <p className="mt-auto flex items-center gap-1.5 pt-2 text-sm text-ink-faint">
           <Icon name="users" size={16} />
-          {c.membersCount} {c.membersCount === 1 ? "participante" : "participantes"}
+          {t("members", { count: c.membersCount ?? 0 })}
         </p>
       </div>
     </Link>
@@ -55,6 +53,7 @@ function CampaignCard({ c, isOwner }: { c: Campaign; isOwner: boolean }) {
 }
 
 function CampanasContent() {
+  const t = useTranslations("campaigns");
   const router = useRouter();
   const userId = useAuthStore((s) => s.user?.id);
   const [status, setStatus] = useState<CampaignFilterStatus>("active");
@@ -69,34 +68,34 @@ function CampanasContent() {
   return (
     <>
       <PageHeader
-        title="Campañas"
-        description="Las campañas que dirigís y en las que jugás."
+        title={t("title")}
+        description={t("indexDescription")}
         actions={
           <>
-            <Button variant="secondary" icon="key" onClick={() => setJoinOpen(true)}>Unirme con código</Button>
-            <Button icon="plus" onClick={() => setCreateOpen(true)}>Nueva campaña</Button>
+            <Button variant="secondary" icon="key" onClick={() => setJoinOpen(true)}>{t("joinWithCode")}</Button>
+            <Button icon="plus" onClick={() => setCreateOpen(true)}>{t("new")}</Button>
           </>
         }
       />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Estado" className="inline-flex rounded-[var(--radius-control)] border border-line-strong bg-paper p-0.5">
+        <div role="group" aria-label={t("status")} className="inline-flex rounded-[var(--radius-control)] border border-line-strong bg-paper p-0.5">
           {FILTERS.map((f) => (
             <button
-              key={f.id}
+              key={f}
               type="button"
-              aria-pressed={status === f.id}
-              onClick={() => setStatus(f.id)}
+              aria-pressed={status === f}
+              onClick={() => setStatus(f)}
               className={cn(
                 "rounded-[5px] px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                status === f.id ? "bg-moss-600 text-vellum" : "text-ink-soft hover:text-ink"
+                status === f ? "bg-moss-600 text-vellum" : "text-ink-soft hover:text-ink"
               )}
             >
-              {f.label}
+              {t(`filters.${f}`)}
             </button>
           ))}
         </div>
-        <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre…" aria-label="Buscar campañas" className="sm:w-72" />
+        <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchLabel")} className="sm:w-72" />
       </div>
 
       {campaigns.loading ? (
@@ -107,18 +106,18 @@ function CampanasContent() {
         <ErrorState message={campaigns.error} onRetry={campaigns.reload} />
       ) : list.length === 0 ? (
         name ? (
-          <EmptyState icon="search" title={`Ninguna campaña coincide con “${name}”`} />
+          <EmptyState icon="search" title={t("noMatch", { q: name })} />
         ) : status === "archived" ? (
-          <EmptyState icon="archive" title="No tenés campañas archivadas" />
+          <EmptyState icon="archive" title={t("noArchived")} />
         ) : (
           <EmptyState
             icon="flag"
-            title="Todavía no participás de ninguna campaña"
-            description="Creá una para dirigirla o unite a la de tu grupo con el código de invitación."
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Button icon="plus" onClick={() => setCreateOpen(true)}>Nueva campaña</Button>
-                <Button variant="secondary" icon="key" onClick={() => setJoinOpen(true)}>Unirme con código</Button>
+                <Button icon="plus" onClick={() => setCreateOpen(true)}>{t("new")}</Button>
+                <Button variant="secondary" icon="key" onClick={() => setJoinOpen(true)}>{t("joinWithCode")}</Button>
               </div>
             }
           />
@@ -137,7 +136,7 @@ function CampanasContent() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSaved={(c) => {
-          toast.success("Campaña creada.");
+          toast.success(t("created"));
           router.push(`/campanas/${c.id}`);
         }}
       />
@@ -145,7 +144,7 @@ function CampanasContent() {
         open={joinOpen}
         onClose={() => setJoinOpen(false)}
         onJoined={(c) => {
-          toast.success(`Te uniste a ${c.name}.`);
+          toast.success(t("joined", { name: c.name }));
           router.push(`/campanas/${c.id}`);
         }}
       />

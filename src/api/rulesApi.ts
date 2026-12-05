@@ -1,5 +1,6 @@
 import { http } from "@/lib/http";
-import { RuleCreateRequest, RuleResponse } from "@/types/rules";
+import type { RuleCreateRequest, RuleResponse, RuleText } from "@/types/rules";
+import type { ReadOptions, Translations } from "@/types/content";
 
 const RULES_API = "/api/rules";
 
@@ -24,10 +25,14 @@ export const createOfficialRule = async (req: RuleCreateRequest): Promise<RuleRe
     return response.data;
 };
 
-export const getRule = async (id: number): Promise<RuleResponse> => {
-    const response = await http.get<RuleResponse>(`${RULES_API}/${id}`);
+export const getRule = async (id: number, opts: ReadOptions = {}): Promise<RuleResponse> => {
+    const response = await http.get<RuleResponse>(`${RULES_API}/${id}`, { params: opts.lang ? { lang: opts.lang } : undefined });
     return response.data;
 };
+
+/** Textos guardados por idioma, para el formulario de edición. */
+export const getRuleTranslations = async (id: number): Promise<Translations<RuleText>> =>
+    (await http.get<Translations<RuleText>>(`${RULES_API}/${id}/translations`)).data;
 
 export const updateRule = async (
     id: number,

@@ -1,75 +1,47 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ButtonLink, Icon, type IconName } from "@/components/ui";
 
+/** Ejemplo del gestor; el texto de cada fila está en home.sample.<key>. */
 const SAMPLE_ORDER = [
-  { name: "Seelah", detail: "Paladina · PJ", init: 21, hp: "34 / 38" },
-  { name: "Jefe goblin", detail: "PNJ", init: 17, hp: "12 / 15", active: true },
-  { name: "Ezren", detail: "Mago · PJ", init: 14, hp: "19 / 22" },
-  { name: "Goblin arquero", detail: "PNJ", init: 9, hp: "6 / 6" },
+  { key: "seelah", init: 21, hp: "34 / 38" },
+  { key: "goblinBoss", init: 17, hp: "12 / 15", active: true },
+  { key: "ezren", init: 14, hp: "19 / 22" },
+  { key: "goblinArcher", init: 9, hp: "6 / 6" },
+] as const;
+
+/** Herramientas de la portada; título y texto en home.tools.<key>. */
+const TOOLS: Array<{ href: string; key: string; icon: IconName; auth?: boolean }> = [
+  { href: "/iniciativa", key: "initiative", icon: "swords" },
+  { href: "/conjuros", key: "spells", icon: "sparkles" },
+  { href: "/dotes", key: "feats", icon: "shield" },
+  { href: "/reglas", key: "rules", icon: "book" },
+  { href: "/campanas", key: "campaigns", icon: "flag", auth: true },
+  { href: "/reglas-caseras", key: "homebrew", icon: "scroll", auth: true },
 ];
 
-const TOOLS: Array<{ href: string; title: string; text: string; icon: IconName; auth?: boolean }> = [
-  {
-    href: "/iniciativa",
-    title: "Gestor de iniciativa",
-    text: "Ordená a jugadores y criaturas, avanzá turnos y llevá los puntos de golpe sin papel.",
-    icon: "swords",
-  },
-  {
-    href: "/conjuros",
-    title: "Conjuros",
-    text: "Consultá conjuros por clase y nivel, con componentes, alcance y salvación.",
-    icon: "sparkles",
-  },
-  {
-    href: "/dotes",
-    title: "Dotes",
-    text: "Buscá dotes por nombre o tipo y revisá sus prerrequisitos antes de elegir.",
-    icon: "shield",
-  },
-  {
-    href: "/reglas",
-    title: "Reglas",
-    text: "Encontrá rápido la regla que se discute en la mesa, con su referencia al libro.",
-    icon: "book",
-  },
-  {
-    href: "/campanas",
-    title: "Campañas",
-    text: "Invitá a tus jugadores con un código, administrá personajes y registrá la experiencia.",
-    icon: "flag",
-    auth: true,
-  },
-  {
-    href: "/reglas-caseras",
-    title: "Contenido casero",
-    text: "Creá reglas, conjuros y dotes propios y habilitalos en las campañas que elijas.",
-    icon: "scroll",
-    auth: true,
-  },
-];
-
-function InitiativePreview() {
+async function InitiativePreview() {
+  const t = await getTranslations("home");
   return (
     <figure className="rounded-[var(--radius-dialog)] border border-line bg-paper p-2 shadow-[var(--shadow-float)]">
       <div className="flex items-center justify-between px-3 pb-2 pt-2">
-        <p className="font-display text-lg font-bold">Ronda 3</p>
-        <p className="text-sm text-ink-faint">Emboscada en el puente</p>
+        <p className="font-display text-lg font-bold">{t("sample.round", { n: 3 })}</p>
+        <p className="text-sm text-ink-faint">{t("sample.encounter")}</p>
       </div>
       <ol className="flex flex-col gap-1">
         {SAMPLE_ORDER.map((row) => (
           <li
-            key={row.name}
-            aria-current={row.active ? "step" : undefined}
+            key={row.key}
+            aria-current={"active" in row ? "step" : undefined}
             className={
-              row.active
+              "active" in row
                 ? "flex items-center gap-3 rounded-[var(--radius-card)] border border-brass/50 bg-brass-soft px-3 py-2.5"
                 : "flex items-center gap-3 rounded-[var(--radius-card)] px-3 py-2.5"
             }
           >
             <span
               className={
-                row.active
+                "active" in row
                   ? "tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass font-bold text-vellum"
                   : "tabular flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-parchment font-bold text-ink-soft"
               }
@@ -77,8 +49,8 @@ function InitiativePreview() {
               {row.init}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold">{row.name}</span>
-              <span className="block text-sm text-ink-faint">{row.detail}</span>
+              <span className="block truncate font-semibold">{t(`sample.${row.key}.name`)}</span>
+              <span className="block text-sm text-ink-faint">{t(`sample.${row.key}.detail`)}</span>
             </span>
             <span className="tabular flex items-center gap-1.5 text-sm text-ink-soft">
               <Icon name="heart" size={14} className="text-blood" />
@@ -87,33 +59,33 @@ function InitiativePreview() {
           </li>
         ))}
       </ol>
-      <figcaption className="sr-only">Ejemplo del gestor de iniciativa con el turno del jefe goblin activo.</figcaption>
+      <figcaption className="sr-only">{t("sample.caption")}</figcaption>
     </figure>
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("home");
   return (
     <div className="flex flex-col gap-16 sm:gap-20">
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-            Tu mesa de Pathfinder, en orden.
+            {t("hero.title")}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink-soft sm:text-xl">
-            Goblin Master reúne lo que el director de juego necesita durante la partida: el orden de combate,
-            las reglas, los conjuros y las dotes, y las campañas con sus jugadores.
+            {t("hero.text")}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/iniciativa" size="lg" icon="swords">
-              Abrir gestor de iniciativa
+              {t("hero.openInitiative")}
             </ButtonLink>
             <ButtonLink href="/register" size="lg" variant="secondary">
-              Crear cuenta
+              {t("hero.register")}
             </ButtonLink>
           </div>
           <p className="mt-4 text-sm text-ink-faint">
-            El gestor de iniciativa y las consultas funcionan sin cuenta. Para campañas y contenido casero, registrate.
+            {t("hero.note")}
           </p>
         </div>
         <InitiativePreview />
@@ -121,7 +93,7 @@ export default function HomePage() {
 
       <section aria-labelledby="herramientas">
         <h2 id="herramientas" className="text-3xl font-bold">
-          Herramientas
+          {t("toolsTitle")}
         </h2>
         <ul className="mt-6 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((tool) => (
@@ -131,10 +103,10 @@ export default function HomePage() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-moss-50 text-moss-700">
                     <Icon name={tool.icon} size={20} />
                   </span>
-                  <span className="font-display text-xl font-bold group-hover:text-moss-700">{tool.title}</span>
+                  <span className="font-display text-xl font-bold group-hover:text-moss-700">{t(`tools.${tool.key}.title`)}</span>
                 </span>
-                <span className="text-ink-soft">{tool.text}</span>
-                {tool.auth ? <span className="mt-auto text-sm text-ink-faint">Requiere cuenta</span> : null}
+                <span className="text-ink-soft">{t(`tools.${tool.key}.text`)}</span>
+                {tool.auth ? <span className="mt-auto text-sm text-ink-faint">{t("requiresAccount")}</span> : null}
               </Link>
             </li>
           ))}

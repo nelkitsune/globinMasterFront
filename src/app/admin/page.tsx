@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AdminGuard } from "@/components/AdminGuard";
 import { createOfficialRule, listRules, updateRule } from "@/api/rulesApi";
 import { FEATS_PAGE_SIZE, getFeats } from "@/api/featsApi";
@@ -9,10 +10,12 @@ import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
 import { PageHeader } from "@/components/ui";
 import { ContentWorkspace } from "@/components/content/ContentWorkspace";
 import { useMapped } from "@/components/content/sources";
-import { featTypeLabel } from "@/components/feats/featDisplay";
+import { useFeatTypeLabel } from "@/components/feats/featDisplay";
 import { getSpellSchoolLabel } from "@/components/spells/spellDisplay";
 
 function AdminContent() {
+  const t = useTranslations("adminPage");
+  const featTypeLabel = useFeatTypeLabel();
   const rules = useAsync(() => listRules(), []);
   const spells = useAsync(() => getSpells(true), []);
 
@@ -35,8 +38,8 @@ function AdminContent() {
   return (
     <>
       <PageHeader
-        title="Administración"
-        description="Contenido oficial del compendio. Lo que cargues acá lo ve cualquier visitante."
+        title={t("title")}
+        description={t("description")}
       />
       <ContentWorkspace
         official

@@ -1,4 +1,5 @@
 import { http } from "@/lib/http";
+import type { Localizable, ReadOptions, Translations } from "@/types/content";
 
 // ==== Tipos de respuesta paginada ====
 export interface PaginatedResponse<T> {
@@ -14,6 +15,7 @@ export interface PaginatedResponse<T> {
 
 // ==== Enums de tipos de dotes (alineados con backend) ====
 export type FeatType =
+  | "GENERAL"
   | "ARTISTICAS"
   | "COOPERATIVAS"
   | "AGALLAS"
@@ -35,12 +37,13 @@ export interface PrereqUI {
   featId?: number;
 }
 
-export interface Feat {
+export interface Feat extends Localizable {
   id?: number;
   name: string;
   code: string;
-  originalName?: string;
-  descripcion: string;
+  description: string;
+  /** Prerrequisitos tal como figuran en el libro. */
+  prerequisitesText?: string;
   benefit: string;
   special?: string;
   source?: string;
@@ -76,6 +79,8 @@ export interface ApiPrereqCondition {
   target: string | null;
   intValue: number | null;
   featId: number | null;
+  /** Nombre de la dote requerida, en el idioma pedido (solo en las respuestas). */
+  featName?: string | null;
 }
 
 export interface ApiPrereqGroup {
@@ -83,47 +88,38 @@ export interface ApiPrereqGroup {
   conditions: ApiPrereqCondition[];
 }
 
-export interface ApiFeat {
+/** Dote tal como la devuelve la API (FeatsResponse). */
+export interface ApiFeat extends Localizable {
   id: number;
   name: string;
-  originalName?: string;
-  original_name?: string;
   code: string;
-  descripcion: string;
-  description?: string;
+  description?: string | null;
+  prerequisitesText?: string | null;
   source?: string | null;
-  benefit: string;
-  beneficio?: string;
+  benefit?: string | null;
   special?: string | null;
-  especial?: string | null;
   normal?: string | null;
-  tipo: string[];
+  tipo: FeatType[];
   prereqGroups: ApiPrereqGroup[];
   ownerUserId?: number | null;
-  owner_user_id?: number | null;
-  userId?: number | null;
-  user_id?: number | null;
   ownerUsername?: string | null;
-  owner_username?: string | null;
-  username?: string | null;
   ownerUserCode?: string | null;
-  owner_user_code?: string | null;
-  user_code?: string | null;
-  createdBy?: {
-    id?: number | null;
-    username?: string | null;
-    user_code?: string | null;
-  } | null;
-  creator?: {
-    id?: number | null;
-    username?: string | null;
-    user_code?: string | null;
-  } | null;
+}
+
+/** Textos de una dote en un idioma (FeatTextDto). */
+export interface FeatText {
+  name: string;
+  description?: string | null;
+  prerequisitesText?: string | null;
+  benefit?: string | null;
+  normal?: string | null;
+  special?: string | null;
+  source?: string | null;
 }
 
 const buildFeatHref = (id: number) => `/dotes/${id}`;
 
-const mapConditionToUI = (c: ApiPrereqCondition, idToName?: Record<number, string>): PrereqUI => {
+const mapConditionToUI = (c: ApiPrereqCondition): PrereqUI => {
   switch (c.kind) {
     case "ABILITY_SCORE":
       return {
@@ -142,7 +138,7 @@ const mapConditionToUI = (c: ApiPrereqCondition, idToName?: Record<number, strin
       const id = c.featId ?? undefined;
       return {
         tipo: "FEAT",
-        nombre: id != null ? idToName?.[id] : c.target ?? undefined,
+        nombre: c.featName ?? c.target ?? undefined,
         href: id != null ? buildFeatHref(id) : undefined,
         featId: id,
       };
@@ -180,26 +176,29 @@ const mapConditionToUI = (c: ApiPrereqCondition, idToName?: Record<number, strin
       };
   }
 };
-const flattenPrereqs = (groups: ApiPrereqGroup[] | undefined, idToName?: Record<number, string>): PrereqUI[] => {
+const flattenPrereqs = (groups: ApiPrereqGroup[] | undefined): PrereqUI[] => {
   if (!groups || groups.length === 0) return [];
   const ordered = [...groups].sort((a, b) => a.groupIndex - b.groupIndex);
-  return ordered.flatMap(g => (g.conditions ?? []).map(c => mapConditionToUI(c, idToName)));
+  return ordered.flatMap(g => (g.conditions ?? []).map(c => mapConditionToUI(c)));
 };
-export const mapApiFeatToUI = (f: ApiFeat, idToName?: Record<number, string>): Feat => ({
+export const mapApiFeatToUI = (f: ApiFeat): Feat => ({
   id: f.id,
   name: f.name,
   code: f.code,
-  originalName: f.originalName ?? f.original_name,
-  descripcion: f.descripcion ?? f.description ?? "",
-  benefit: f.benefit ?? f.beneficio ?? "",
-  special: f.special ?? f.especial ?? undefined,
+  alternateName: f.alternateName ?? null,
+  description: f.description ?? "",
+  prerequisitesText: f.prerequisitesText ?? undefined,
+  benefit: f.benefit ?? "",
+  special: f.special ?? undefined,
   normal: f.normal ?? undefined,
   source: f.source ?? undefined,
   tipo: Array.isArray(f.tipo) ? f.tipo : (f.tipo ? [f.tipo] : []),
-  prereqGroups: flattenPrereqs(f.prereqGroups, idToName),
-  ownerUserId: f.ownerUserId ?? f.owner_user_id ?? f.userId ?? f.user_id ?? f.createdBy?.id ?? f.creator?.id ?? null,
-  ownerUsername: f.ownerUsername ?? f.owner_username ?? f.username ?? f.createdBy?.username ?? f.creator?.username ?? null,
-  ownerUserCode: f.ownerUserCode ?? f.owner_user_code ?? f.user_code ?? f.createdBy?.user_code ?? f.creator?.user_code ?? null,
+  prereqGroups: flattenPrereqs(f.prereqGroups),
+  ownerUserId: f.ownerUserId ?? null,
+  ownerUsername: f.ownerUsername ?? null,
+  ownerUserCode: f.ownerUserCode ?? null,
+  contentLocale: f.contentLocale,
+  availableLocales: f.availableLocales,
 });
 
 // ==== Lecturas (devuelven UI) ====
@@ -216,7 +215,6 @@ export const getFeats = async (
   const params = new URLSearchParams({
     page: String(page),
     size: String(Math.min(Math.max(Math.floor(size), 1), 50)),
-    sort: "name,asc",
   });
   const selected = (types ?? []).filter(Boolean);
   if (selected.length > 0) params.append("tipos", selected.join(","));
@@ -226,32 +224,15 @@ export const getFeats = async (
   return { ...res.data, content: (res.data.content ?? []).map((f) => mapApiFeatToUI(f)) };
 };
 
-const fetchFeatNamesByIds = async (ids: number[]): Promise<Record<number, string>> => {
-  const uniq = Array.from(new Set(ids.filter(Boolean)));
-  if (uniq.length === 0) return {};
-  const pairs = await Promise.all(
-    uniq.map(async id => {
-      try {
-        const r = await http.get<ApiFeat>(`/api/feats/${id}`);
-        return [id, r.data.name] as [number, string];
-      } catch {
-        return [id, undefined] as [number, string | undefined];
-      }
-    })
-  );
-  return Object.fromEntries(pairs.filter(([, name]) => typeof name === "string")) as Record<number, string>;
+/** Ficha de una dote. `lang` la pide en otro idioma que el de la interfaz. */
+export const getFeatById = async (id: number, opts: ReadOptions = {}): Promise<Feat> => {
+  const res = await http.get<ApiFeat>(`/api/feats/${id}`, { params: opts.lang ? { lang: opts.lang } : undefined });
+  return mapApiFeatToUI(res.data);
 };
 
-export const getFeatById = async (id: number): Promise<Feat> => {
-  const res = await http.get<ApiFeat>(`/api/feats/${id}`);
-  const apiFeat = res.data;
-  const referencedIds: number[] = (apiFeat.prereqGroups ?? [])
-    .flatMap(g => (g.conditions ?? []).map(c => c.featId).filter((v): v is number => v != null));
-  const idToName = await fetchFeatNamesByIds(referencedIds);
-  return mapApiFeatToUI(apiFeat, idToName);
-};
-
-
+/** Textos guardados por idioma, para el formulario de edición (dueño o ADMIN). */
+export const getFeatTranslations = async (id: number): Promise<Translations<FeatText>> =>
+  (await http.get<Translations<FeatText>>(`/api/feats/${id}/translations`)).data;
 
 export const deleteFeat = async (id: number): Promise<void> => {
   await http.delete(`/api/feats/${id}`);
@@ -292,18 +273,12 @@ export const removeHomebrewFeatFromCampaign = async (
 
 /** Cuerpo que espera el backend en POST/PUT /api/feats (FeatsRequest). */
 export interface FeatPayload {
-  name: string;
-  originalName: string;
   code: string;
-  source: string;
-  benefit: string;
-  special?: string | null;
-  descripcion?: string | null;
-  normal?: string | null;
   tipo: FeatType[];
   prereqGroups: ApiPrereqGroup[];
   /** Solo un administrador puede crear dotes oficiales. */
   official?: boolean;
+  translations: Translations<FeatText>;
 }
 
 /** Dote tal como la devuelve el backend, con los grupos de prerrequisitos intactos. */

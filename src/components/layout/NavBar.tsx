@@ -3,20 +3,23 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ButtonLink, Icon, IconButton } from "@/components/ui";
 import { BrandMark } from "./BrandMark";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
-type NavItem = { href: string; label: string; auth?: boolean };
+type NavKey = "home" | "initiative" | "spells" | "feats" | "rules" | "campaigns" | "homebrew";
+type NavItem = { href: string; key: NavKey; auth?: boolean };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/iniciativa", label: "Iniciativa" },
-  { href: "/conjuros", label: "Conjuros" },
-  { href: "/dotes", label: "Dotes" },
-  { href: "/reglas", label: "Reglas" },
-  { href: "/campanas", label: "Campañas", auth: true },
-  { href: "/reglas-caseras", label: "Reglas caseras", auth: true },
+  { href: "/iniciativa", key: "initiative" },
+  { href: "/conjuros", key: "spells" },
+  { href: "/dotes", key: "feats" },
+  { href: "/reglas", key: "rules" },
+  { href: "/campanas", key: "campaigns", auth: true },
+  { href: "/reglas-caseras", key: "homebrew", auth: true },
 ];
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -34,6 +37,7 @@ function Avatar({ name, url }: { name: string; url?: string | null }) {
 }
 
 function UserMenu() {
+  const t = useTranslations("nav");
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const router = useRouter();
@@ -83,11 +87,11 @@ function UserMenu() {
           </div>
           <div className="pt-1.5">
             <Link role="menuitem" href="/perfil" className={itemClass} onClick={() => setOpen(false)}>
-              <Icon name="user" size={16} /> Mi perfil
+              <Icon name="user" size={16} /> {t("profile")}
             </Link>
             {user.role === "ADMIN" ? (
               <Link role="menuitem" href="/admin" className={itemClass} onClick={() => setOpen(false)}>
-                <Icon name="key" size={16} /> Administración
+                <Icon name="key" size={16} /> {t("admin")}
               </Link>
             ) : null}
             <button
@@ -100,7 +104,7 @@ function UserMenu() {
                 router.push("/login");
               }}
             >
-              <Icon name="logout" size={16} /> Cerrar sesión
+              <Icon name="logout" size={16} /> {t("logout")}
             </button>
           </div>
         </div>
@@ -110,6 +114,7 @@ function UserMenu() {
 }
 
 export default function NavBar() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -140,7 +145,7 @@ export default function NavBar() {
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-moss-600 focus:px-3 focus:py-2 focus:text-vellum"
       >
-        Saltar al contenido
+        {t("skipToContent")}
       </a>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 text-moss-700">
@@ -148,7 +153,7 @@ export default function NavBar() {
           <span className="font-display text-xl font-bold tracking-tight text-ink">Goblin Master</span>
         </Link>
 
-        <nav aria-label="Principal" className="hidden flex-1 lg:block">
+        <nav aria-label={t("mainLabel")} className="hidden flex-1 lg:block">
           <ul className="flex items-center gap-1">
             {items.map((item) => {
               const active = isActive(pathname, item.href);
@@ -162,7 +167,7 @@ export default function NavBar() {
                       active ? "text-moss-800" : "text-ink-soft hover:bg-moss-50 hover:text-ink"
                     )}
                   >
-                    {item.label}
+                    {t(item.key)}
                     {active ? <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-moss-600" /> : null}
                   </Link>
                 </li>
@@ -172,15 +177,16 @@ export default function NavBar() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <LanguageSwitcher />
           {!hydrated ? null : isAuthenticated ? (
             <UserMenu />
           ) : (
             <>
               <ButtonLink href="/login" variant="ghost" size="sm">
-                Iniciar sesión
+                {t("login")}
               </ButtonLink>
               <ButtonLink href="/register" size="sm">
-                Crear cuenta
+                {t("register")}
               </ButtonLink>
             </>
           )}
@@ -188,7 +194,7 @@ export default function NavBar() {
 
         <IconButton
           icon={mobileOpen ? "x" : "menu"}
-          label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+          label={mobileOpen ? t("closeMenu") : t("openMenu")}
           aria-expanded={mobileOpen}
           aria-controls="menu-movil"
           className="ml-auto lg:hidden"
@@ -198,9 +204,9 @@ export default function NavBar() {
 
       {mobileOpen ? (
         <div id="menu-movil" className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto border-t border-line bg-paper lg:hidden">
-          <nav aria-label="Principal" className="mx-auto max-w-6xl px-4 py-4">
+          <nav aria-label={t("mainLabel")} className="mx-auto max-w-6xl px-4 py-4">
             <ul className="flex flex-col">
-              {[{ href: "/", label: "Inicio" }, ...items].map((item) => {
+              {[{ href: "/", key: "home" as NavKey }, ...items].map((item) => {
                 const active = item.href === "/" ? pathname === "/" : isActive(pathname, item.href);
                 return (
                   <li key={item.href}>
@@ -212,7 +218,7 @@ export default function NavBar() {
                         active ? "font-bold text-moss-800" : "text-ink"
                       )}
                     >
-                      {item.label}
+                      {t(item.key)}
                       {active ? <span className="h-2 w-2 rounded-full bg-moss-600" /> : null}
                     </Link>
                   </li>
@@ -220,6 +226,7 @@ export default function NavBar() {
               })}
             </ul>
             <div className="mt-6 flex flex-col gap-2">
+              <LanguageSwitcher className="mb-2 self-start" />
               {isAuthenticated && user ? (
                 <>
                   <div className="mb-2 flex items-center gap-3">
@@ -230,11 +237,11 @@ export default function NavBar() {
                     </div>
                   </div>
                   <ButtonLink href="/perfil" variant="secondary" icon="user">
-                    Mi perfil
+                    {t("profile")}
                   </ButtonLink>
                   {user.role === "ADMIN" ? (
                     <ButtonLink href="/admin" variant="secondary" icon="key">
-                      Administración
+                      {t("admin")}
                     </ButtonLink>
                   ) : null}
                   <button
@@ -245,15 +252,15 @@ export default function NavBar() {
                       router.push("/login");
                     }}
                   >
-                    <Icon name="logout" /> Cerrar sesión
+                    <Icon name="logout" /> {t("logout")}
                   </button>
                 </>
               ) : (
                 <>
                   <ButtonLink href="/login" variant="secondary">
-                    Iniciar sesión
+                    {t("login")}
                   </ButtonLink>
-                  <ButtonLink href="/register">Crear cuenta</ButtonLink>
+                  <ButtonLink href="/register">{t("register")}</ButtonLink>
                 </>
               )}
             </div>

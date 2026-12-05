@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Alegreya, Alegreya_Sans } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/layout/NavBar";
@@ -21,19 +23,24 @@ const alegreyaSans = Alegreya_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "Goblin Master", template: "%s · Goblin Master" },
-  description: "Asistente de mesa para Pathfinder: iniciativa, conjuros, dotes, reglas y campañas.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: "Goblin Master", template: "%s · Goblin Master" },
+    description: t("description"),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#5b6e1f",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="es" className={`${alegreya.variable} ${alegreyaSans.variable}`}>
+    <html lang={locale} className={`${alegreya.variable} ${alegreyaSans.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>
         <AuthHydration />
         <NavBar />
         <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
@@ -41,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <Toaster />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

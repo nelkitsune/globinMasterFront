@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { authApi, type LoginPayload, type RegisterPayload, type AuthResponse } from "@/api/authApi";
 import { readStoredToken, TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from "@/lib/http";
-import { getErrorMessage } from "@/lib/errors";
+import { getErrorMessage, translateError } from "@/lib/errors";
 import { fromAuthDto, normalizeRole, type SessionUser } from "@/types/user";
 import { useIniciativaStore } from "@/store/useIniciativaStore";
 
@@ -51,7 +51,7 @@ const persist = (token: string | null, user: SessionUser | null) => {
 export const useAuthStore = create<AuthState>((set, get) => {
   const startSession = (response: AuthResponse) => {
     if (!response?.token || !response.user) {
-      throw new Error("El servidor no devolvió una sesión válida.");
+      throw new Error(translateError("invalidSession"));
     }
     const user = fromAuthDto(response.user);
     persist(response.token, user);
@@ -97,7 +97,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         startSession(await authApi.login({ ...payload, email: payload.email.trim() }));
       } catch (error) {
-        set({ loading: false, error: getErrorMessage(error, "No pudimos iniciar sesión.") });
+        set({ loading: false, error: getErrorMessage(error, translateError("loginFailed")) });
         throw error;
       }
     },
@@ -109,7 +109,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
           await authApi.register({ ...payload, username: payload.username.trim(), email: payload.email.trim() })
         );
       } catch (error) {
-        set({ loading: false, error: getErrorMessage(error, "No pudimos crear la cuenta.") });
+        set({ loading: false, error: getErrorMessage(error, translateError("registerFailed")) });
         throw error;
       }
     },

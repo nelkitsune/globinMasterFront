@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FEATS_PAGE_SIZE, getFeats, type FeatType } from "@/api/featsApi";
 import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
 import { cn } from "@/lib/cn";
 import { Button, EmptyState, ErrorState, Icon, PageHeader, Pagination, SearchInput, Skeleton } from "@/components/ui";
-import { FEAT_TYPES, featTypeLabel } from "@/components/feats/featDisplay";
+import { FEAT_TYPES, useFeatTypeLabel } from "@/components/feats/featDisplay";
 
 export default function DotesPage() {
+  const t = useTranslations("feats");
+  const featTypeLabel = useFeatTypeLabel();
   const [query, setQuery] = useState("");
   const q = useDebouncedValue(query.trim(), 300);
   const [types, setTypes] = useState<FeatType[]>([]);
@@ -20,24 +23,24 @@ export default function DotesPage() {
   const feats = useAsync(() => getFeats(page, FEATS_PAGE_SIZE, types, q), [page, types, q]);
 
   const toggleType = (type: FeatType) =>
-    setTypes((prev) => (prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]));
+    setTypes((prev) => (prev.includes(type) ? prev.filter((x) => x !== type) : [...prev, type]));
 
   const hasFilters = types.length > 0 || q.length > 0;
   const list = feats.data?.content ?? [];
 
   return (
     <>
-      <PageHeader title="Dotes" description="Dotes oficiales de Pathfinder. Filtrá por tipo o buscá por nombre." />
+      <PageHeader title={t("title")} description={t("indexDescription")} />
 
       <div className="mb-6 flex flex-col gap-4">
         <SearchInput
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar dote por nombre…"
-          aria-label="Buscar dote por nombre"
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchLabel")}
           className="max-w-xl"
         />
-        <div role="group" aria-label="Filtrar por tipo" className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label={t("filterByType")} className="flex flex-wrap items-center gap-1.5">
           {FEAT_TYPES.map((type) => {
             const active = types.includes(type);
             return (
@@ -65,7 +68,7 @@ export default function DotesPage() {
                 setQuery("");
               }}
             >
-              Limpiar filtros
+              {t("clearFilters")}
             </Button>
           ) : null}
         </div>
@@ -80,13 +83,13 @@ export default function DotesPage() {
       ) : list.length === 0 ? (
         <EmptyState
           icon="search"
-          title="Ninguna dote coincide con los filtros"
-          description="Probá con otro nombre o quitá algún tipo."
+          title={t("noMatch")}
+          description={t("noMatchHint")}
         />
       ) : (
         <>
           <p className="mb-3 text-sm text-ink-faint">
-            {feats.data!.totalElements} {feats.data!.totalElements === 1 ? "dote" : "dotes"}
+            {t("count", { count: feats.data!.totalElements })}
           </p>
           <ul className={cn("grid gap-3 md:grid-cols-2 transition-opacity", feats.loading && "opacity-60")}>
             {list.map((feat) => (
@@ -96,10 +99,10 @@ export default function DotesPage() {
                   className="group flex h-full flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-paper p-5 transition-colors hover:border-moss-400 hover:bg-vellum"
                 >
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-display text-xl font-bold group-hover:text-moss-700">{feat.name}</span>
+                    <span lang={feat.contentLocale} className="font-display text-xl font-bold group-hover:text-moss-700">{feat.name}</span>
                     {feat.tipo?.[0] ? <span className="shrink-0 text-sm italic text-ink-faint">{featTypeLabel(feat.tipo[0])}</span> : null}
                   </span>
-                  <span className="line-clamp-2 text-ink-soft">{feat.descripcion || feat.benefit}</span>
+                  <span className="line-clamp-2 text-ink-soft">{feat.description || feat.benefit}</span>
                 </Link>
               </li>
             ))}

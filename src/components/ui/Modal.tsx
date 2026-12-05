@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Button, IconButton } from "./Button";
+import { useTranslations } from "next-intl";
 
 type ModalProps = {
   open: boolean;
@@ -26,6 +27,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), in
  * al elemento que lo abrió.
  */
 export function Modal({ open, onClose, title, description, children, footer, size = "md", busy = false }: ModalProps) {
+  const t = useTranslations("common");
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -104,7 +106,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
               </p>
             ) : null}
           </div>
-          <IconButton icon="x" label="Cerrar" onClick={onClose} disabled={busy} className="-mr-2 -mt-1" />
+          <IconButton icon="x" label={t("close")} onClick={onClose} disabled={busy} className="-mr-2 -mt-1" />
         </div>
         {children ? <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div> : null}
         {footer ? (
@@ -136,12 +138,13 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Cancelar",
+  cancelLabel,
   tone = "danger",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
   return (
     <Modal
       open={open}
@@ -153,7 +156,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={loading} data-autofocus>
-            {cancelLabel}
+            {cancelLabel ?? t("cancel")}
           </Button>
           <Button variant={tone} onClick={onConfirm} loading={loading}>
             {confirmLabel}

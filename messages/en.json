@@ -1,0 +1,849 @@
+{
+  "meta": {
+    "description": "Table assistant for Pathfinder: initiative, spells, feats, rules and campaigns."
+  },
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "nav": {
+    "home": "Home",
+    "initiative": "Initiative",
+    "spells": "Spells",
+    "feats": "Feats",
+    "rules": "Rules",
+    "campaigns": "Campaigns",
+    "homebrew": "House rules",
+    "profile": "My profile",
+    "admin": "Administration",
+    "logout": "Sign out",
+    "login": "Sign in",
+    "register": "Create account",
+    "skipToContent": "Skip to content",
+    "mainLabel": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "tagline": "Pathfinder game assistant · UTN Final Project",
+    "navLabel": "Secondary"
+  },
+  "errors": {
+    "sessionExpired": "Your session expired. Sign in again."
+  },
+  "validation": {
+    "emailRequired": "Enter your email.",
+    "emailInvalid": "The email is not valid.",
+    "passwordRequired": "Enter your password.",
+    "usernameRequired": "Choose a username.",
+    "usernameMin": "Use at least 3 characters.",
+    "usernameMax": "Use 50 characters at most.",
+    "newPasswordRequired": "Choose a password.",
+    "passwordMin": "Use at least 8 characters.",
+    "passwordStrength": "Include uppercase letters, lowercase letters and numbers.",
+    "confirmRequired": "Repeat the password.",
+    "passwordMismatch": "The passwords don't match."
+  },
+  "auth": {
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Sign in to see your campaigns and your homebrew content.",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "password": "Password",
+    "loggingIn": "Signing in…",
+    "noAccount": "Don't have an account?",
+    "createOne": "Create one",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Organize your campaigns and keep your homebrew content.",
+    "registering": "Creating account…",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "fields": {
+      "username": {
+        "label": "Username",
+        "hint": "It's the name your players will see."
+      },
+      "email": {
+        "label": "Email"
+      },
+      "password": {
+        "label": "Password",
+        "hint": "At least 8 characters, with uppercase letters, lowercase letters and numbers."
+      },
+      "confirmPassword": {
+        "label": "Repeat password"
+      }
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "loadError": "We couldn't load this section",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close",
+    "closeNotice": "Dismiss notice",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page <strong>{page}</strong> of {total}",
+    "checkFields": "Check the highlighted fields.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes",
+    "add": "Add",
+    "removeItem": "Remove {name}"
+  },
+  "content": {
+    "homebrew": "Homebrew",
+    "official": "Official",
+    "source": "Source: {source}",
+    "readIn": "Read in",
+    "onlyIn": "This content is only available in {lang}.",
+    "languageName": {
+      "es": "Español",
+      "en": "English"
+    },
+    "textsLanguage": "Text language",
+    "hasTexts": "(has texts)",
+    "noTexts": "(no texts)",
+    "translationsHint": "Fill in the texts in one or both languages. If one is missing, the other is shown."
+  },
+  "spells": {
+    "title": "Spells",
+    "indexDescription": "Choose a spellcasting class to see its spells by level, or search one by name.",
+    "searchPlaceholder": "Search spells by name…",
+    "searchLabel": "Search spells by name",
+    "noMatch": "No spell matches “{q}”",
+    "noMatchHint": "Try another word or check the spelling.",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "casterClasses": "Spellcasting classes",
+    "noClasses": "No classes loaded yet",
+    "classNotFound": "We couldn't find that class",
+    "viewAllClasses": "See all classes",
+    "classTitle": "{name} spells",
+    "classDescription": "Official spells sorted by level.",
+    "filterPlaceholder": "Filter by name…",
+    "filterLabel": "Filter spells by name",
+    "filterByLevel": "Filter by level",
+    "allLevels": "All",
+    "classEmpty": "This class has no spells loaded yet",
+    "noFilterMatch": "No spell matches the filter",
+    "levelZero": "Level 0 · Cantrips and orisons",
+    "levelN": "Level {level}",
+    "notFoundTitle": "We couldn't find that spell",
+    "notFoundDescription": "It may have been deleted, or it may be someone else's homebrew content.",
+    "viewAll": "See spells",
+    "level": "Level",
+    "castingTime": "Casting time",
+    "components": "Components",
+    "range": "Range",
+    "area": "Area",
+    "target": "Target",
+    "duration": "Duration",
+    "savingThrow": "Saving throw",
+    "spellResistance": "Spell resistance",
+    "description": "Description",
+    "noDescription": "This spell has no description yet.",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "divineFocusAbbr": "DF"
+  },
+  "spellForm": {
+    "newTitle": "New spell",
+    "editTitle": "Edit {name}",
+    "create": "Create spell",
+    "saveError": "The spell could not be saved.",
+    "chooseSchool": "Choose a school",
+    "chooseClass": "Choose a class",
+    "classesHint": "Choose which classes can cast it and at what level.",
+    "allowsSpellResistance": "Allows spell resistance",
+    "summaryHint": "A one-line summary shown in lists.",
+    "sections": {
+      "classification": "School",
+      "classes": "Classes and level",
+      "components": "Components",
+      "identification": "Identification",
+      "casting": "Casting",
+      "description": "Description"
+    },
+    "fields": {
+      "school": "School",
+      "subschool": "Subschool",
+      "class": "Class",
+      "name": "Name",
+      "castingTime": "Casting time",
+      "rangeText": "Range",
+      "areaText": "Area",
+      "target": "Target",
+      "durationText": "Duration",
+      "savingThrow": "Saving throw",
+      "materialDesc": "Material",
+      "focusDesc": "Focus",
+      "divineFocusDesc": "Divine focus",
+      "summary": "Summary",
+      "description": "Full effect",
+      "source": "Source"
+    },
+    "components": {
+      "verbal": "Verbal (V)",
+      "somatic": "Somatic (S)",
+      "material": "Material (M)",
+      "focus": "Focus (F)",
+      "divineFocus": "Divine focus (DF)"
+    },
+    "errors": {
+      "school": "Choose a school.",
+      "classLevels": "Add at least one class with its level.",
+      "name": "Enter a name.",
+      "description": "Describe the effect."
+    },
+    "placeholders": {
+      "es": {
+        "name": "Ej.: Bola de fuego",
+        "castingTime": "Ej.: 1 acción estándar",
+        "rangeText": "Ej.: largo (400 pies + 40 pies/nivel)",
+        "areaText": "Ej.: dispersión de 20 pies de radio",
+        "target": "Ej.: una criatura",
+        "durationText": "Ej.: instantánea",
+        "savingThrow": "Ej.: Reflejos mitad. Vacío si no tiene.",
+        "materialDesc": "Ej.: una pizca de azufre",
+        "source": "Ej.: Reglas básicas pág. 283"
+      },
+      "en": {
+        "name": "E.g. Fireball",
+        "castingTime": "E.g. 1 standard action",
+        "rangeText": "E.g. long (400 ft. + 40 ft./level)",
+        "areaText": "E.g. 20-ft.-radius spread",
+        "target": "E.g. one creature",
+        "durationText": "E.g. instantaneous",
+        "savingThrow": "E.g. Reflex half. Leave empty if none.",
+        "materialDesc": "E.g. a pinch of sulfur",
+        "source": "E.g. Core Rulebook p. 283"
+      }
+    }
+  },
+  "featTypes": {
+    "GENERAL": "General",
+    "ARTISTICAS": "Performance",
+    "COOPERATIVAS": "Teamwork",
+    "AGALLAS": "Grit",
+    "COMBATE": "Combat",
+    "ESTILO": "Style",
+    "CREACION_DE_OBJETOS": "Item creation",
+    "CRITICO": "Critical",
+    "METAMAGICAS": "Metamagic",
+    "RACIAL": "Racial"
+  },
+  "prereqs": {
+    "ability": "Ability score",
+    "class": "Class",
+    "skill": "Skill",
+    "feat": "Feat",
+    "bab": "Base attack bonus +{value}",
+    "charLevel": "Character level {value}",
+    "classLevel": "{name} level {value}",
+    "casterLevel": "Caster level {value}",
+    "skillRanks": "{name} {value} ranks",
+    "featNumber": "Feat #{id}",
+    "canCast": "Ability to cast {name}",
+    "canCastAny": "Ability to cast spells",
+    "abilityShort": {
+      "STR": "Str",
+      "DEX": "Dex",
+      "CON": "Con",
+      "INT": "Int",
+      "WIS": "Wis",
+      "CHA": "Cha",
+      "FUE": "Str",
+      "DES": "Dex",
+      "SAB": "Wis",
+      "CAR": "Cha"
+    },
+    "abilityLong": {
+      "STR": "Strength",
+      "DEX": "Dexterity",
+      "CON": "Constitution",
+      "INT": "Intelligence",
+      "WIS": "Wisdom",
+      "CHA": "Charisma"
+    },
+    "kinds": {
+      "FEAT": "Another feat",
+      "ABILITY_SCORE": "Ability score",
+      "BAB": "Base attack bonus",
+      "CHAR_LEVEL": "Character level",
+      "CLASS_LEVEL": "Class level",
+      "CASTER_LEVEL": "Caster level",
+      "SKILL_RANKS": "Skill ranks",
+      "CAN_CAST": "Ability to cast spells",
+      "KNOWN_SPELL": "Know a spell",
+      "RACE": "Race",
+      "CLASS": "Class",
+      "ALIGNMENT": "Alignment",
+      "SIZE": "Size",
+      "DEITY": "Deity",
+      "TAG": "Other requirement"
+    }
+  },
+  "feats": {
+    "title": "Feats",
+    "feat": "feat",
+    "indexDescription": "Official Pathfinder feats. Filter by type or search by name.",
+    "searchPlaceholder": "Search feats by name…",
+    "searchLabel": "Search feats by name",
+    "filterByType": "Filter by type",
+    "clearFilters": "Clear filters",
+    "noMatch": "No feat matches the filters",
+    "noMatchHint": "Try another name or remove a type.",
+    "count": "{count, plural, one {# feat} other {# feats}}",
+    "notFoundTitle": "We couldn't find that feat",
+    "notFoundDescription": "It may have been deleted, or it may be someone else's homebrew content.",
+    "viewAll": "See feats",
+    "homebrew": "Homebrew",
+    "prerequisites": "Prerequisites",
+    "noPrerequisites": "None.",
+    "benefit": "Benefit",
+    "normal": "Normal",
+    "special": "Special",
+    "createdBy": "Created by {name}"
+  },
+  "featForm": {
+    "newTitle": "New feat",
+    "editTitle": "Edit {name}",
+    "create": "Create feat",
+    "loading": "Loading the feat…",
+    "saveError": "The feat could not be saved.",
+    "searchFeat": "Search feats…",
+    "requiredFeat": "Required feat",
+    "requirementType": "Requirement type",
+    "requirementDetail": "Requirement detail",
+    "detail": "Detail",
+    "value": "Value",
+    "removeRequirement": "Remove requirement",
+    "codePlaceholder": "WEAPON_FOCUS",
+    "prereqHint": "All requirements in a group are needed. If you add several groups, meeting one is enough.",
+    "option": "Option {n}",
+    "requirements": "Requirements",
+    "addRequirement": "Add requirement",
+    "addPrerequisites": "Add prerequisites",
+    "addOption": "Add another option",
+    "sections": {
+      "classification": "Classification",
+      "texts": "Texts"
+    },
+    "fields": {
+      "type": "Type",
+      "code": "Internal code",
+      "name": "Name",
+      "source": "Source",
+      "description": "Short description",
+      "prerequisitesText": "Prerequisites (text)",
+      "benefit": "Benefit",
+      "normal": "Normal",
+      "special": "Special"
+    },
+    "hints": {
+      "code": "Generated from the name if left empty.",
+      "description": "A line that sums up the feat.",
+      "prerequisitesText": "As written in the book. The requirements above are used for links.",
+      "normal": "What happens without the feat. Optional.",
+      "special": "Optional."
+    },
+    "errors": {
+      "name": "Enter a name.",
+      "benefit": "Describe what the feat grants.",
+      "pickFeat": "Choose the required feat in every “Another feat” requirement."
+    },
+    "placeholders": {
+      "es": {
+        "name": "Ej.: Soltura con un arma",
+        "source": "Ej.: Reglas básicas pág. 136"
+      },
+      "en": {
+        "name": "E.g. Weapon Focus",
+        "source": "E.g. Core Rulebook p. 136"
+      }
+    }
+  },
+  "rules": {
+    "title": "Rules",
+    "indexDescription": "Official rules to look up during play.",
+    "searchPlaceholder": "Search name or description…",
+    "searchLabel": "Search rules",
+    "noMatch": "No rule matches “{q}”",
+    "empty": "No official rules loaded yet",
+    "notFoundTitle": "We couldn't find that rule",
+    "notFoundDescription": "It may have been deleted, or it may be someone else's house rule.",
+    "viewAll": "See rules",
+    "homebrewContent": "Homebrew content",
+    "homebrew": "Homebrew",
+    "reference": "Reference: {ref}",
+    "page": "p. {page}",
+    "sectionsLabel": "Filter by section",
+    "otherSection": "Other rules",
+    "clearFilters": "Clear filters",
+    "count": "{count, plural, one {# rule} other {# rules}}"
+  },
+  "ruleForm": {
+    "newTitle": "New rule",
+    "editTitle": "Edit {name}",
+    "create": "Create rule",
+    "saveError": "The rule could not be saved.",
+    "fields": {
+      "name": "Name",
+      "description": "Rule",
+      "books": "Book or section",
+      "pages": "Pages"
+    },
+    "errors": {
+      "name": "Enter a name.",
+      "description": "Write the rule."
+    },
+    "placeholders": {
+      "es": {
+        "name": "Ej.: Flanqueo",
+        "description": "",
+        "books": "Ej.: Reglas básicas",
+        "pages": "Ej.: 197"
+      },
+      "en": {
+        "name": "E.g. Flanking",
+        "description": "",
+        "books": "E.g. Core Rulebook",
+        "pages": "E.g. 197"
+      }
+    }
+  },
+  "contentManager": {
+    "deleted": "“{name}” was deleted.",
+    "noResults": "No results for “{q}”",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "confirmTitle": "Delete “{name}”?",
+    "confirmLabel": "Delete",
+    "rule": {
+      "searchPlaceholder": "Search rules…",
+      "searchLabel": "Search rules",
+      "new": "New rule",
+      "create": "Create rule",
+      "emptyTitle": "No rules yet",
+      "deleteError": "The rule could not be deleted.",
+      "confirmDescription": "It is deleted permanently and is no longer available in the campaigns where it was enabled."
+    },
+    "feat": {
+      "searchPlaceholder": "Search feats…",
+      "searchLabel": "Search feats",
+      "new": "New feat",
+      "create": "Create feat",
+      "emptyTitle": "No feats yet",
+      "deleteError": "The feat could not be deleted.",
+      "confirmDescription": "It is deleted permanently and is no longer available in the campaigns where it was enabled."
+    },
+    "spell": {
+      "searchPlaceholder": "Search spells…",
+      "searchLabel": "Search spells",
+      "new": "New spell",
+      "create": "Create spell",
+      "emptyTitle": "No spells yet",
+      "deleteError": "The spell could not be deleted.",
+      "confirmDescription": "It is deleted permanently and is no longer available in the campaigns where it was enabled."
+    }
+  },
+  "workspace": {
+    "scopeOfficial": "It is published as official content: any visitor can see it.",
+    "scopeHomebrew": "It is homebrew content: only you and the players of the campaigns where you enable it can see it.",
+    "tabsLabel": "Content type",
+    "tabs": {
+      "rules": "Rules",
+      "feats": "Feats",
+      "spells": "Spells"
+    },
+    "openSpellError": "The spell could not be opened.",
+    "created": "“{name}” was created.",
+    "updated": {
+      "rule": "Rule updated.",
+      "feat": "Feat updated.",
+      "spell": "Spell updated."
+    },
+    "empty": {
+      "official": {
+        "rules": "Add the rulebook rules so anyone can look them up.",
+        "feats": "Add the official feats with their prerequisites.",
+        "spells": "Add the official spells with their classes and levels."
+      },
+      "homebrew": {
+        "rules": "Write your table's own rules and enable them in your campaigns.",
+        "feats": "Create your own feats with their prerequisites.",
+        "spells": "Create your own spells and choose which classes cast them."
+      }
+    }
+  },
+  "homebrewPage": {
+    "title": "Homebrew content",
+    "description": "Your table's own rules, feats and spells. To let your players see them, enable them from each campaign."
+  },
+  "adminPage": {
+    "title": "Administration",
+    "description": "Official compendium content. Anything you add here is visible to every visitor."
+  },
+  "home": {
+    "toolsTitle": "Tools",
+    "requiresAccount": "Requires an account",
+    "hero": {
+      "title": "Your Pathfinder table, in order.",
+      "text": "Goblin Master brings together what the game master needs during play: combat order, rules, spells and feats, and campaigns with their players.",
+      "openInitiative": "Open initiative tracker",
+      "register": "Create account",
+      "note": "The initiative tracker and the lookups work without an account. Sign up for campaigns and homebrew content."
+    },
+    "sample": {
+      "round": "Round {n}",
+      "encounter": "Ambush at the bridge",
+      "caption": "Example of the initiative tracker with the goblin boss's turn active.",
+      "seelah": {
+        "name": "Seelah",
+        "detail": "Paladin · PC"
+      },
+      "goblinBoss": {
+        "name": "Goblin boss",
+        "detail": "NPC"
+      },
+      "ezren": {
+        "name": "Ezren",
+        "detail": "Wizard · PC"
+      },
+      "goblinArcher": {
+        "name": "Goblin archer",
+        "detail": "NPC"
+      }
+    },
+    "tools": {
+      "initiative": {
+        "title": "Initiative tracker",
+        "text": "Order players and creatures, advance turns and track hit points without paper."
+      },
+      "spells": {
+        "title": "Spells",
+        "text": "Look up spells by class and level, with components, range and saving throw."
+      },
+      "feats": {
+        "title": "Feats",
+        "text": "Search feats by name or type and check their prerequisites before choosing."
+      },
+      "rules": {
+        "title": "Rules",
+        "text": "Quickly find the rule being argued at the table, with its book reference."
+      },
+      "campaigns": {
+        "title": "Campaigns",
+        "text": "Invite your players with a code, manage characters and log experience."
+      },
+      "homebrew": {
+        "title": "Homebrew content",
+        "text": "Create your own rules, spells and feats and enable them in the campaigns you choose."
+      }
+    }
+  },
+  "campaignHomebrew": {
+    "enabled": "{name} is now enabled in the campaign.",
+    "disabled": "{name} is no longer enabled in the campaign.",
+    "enableDescription": "Choose which of your content the players of this campaign can look up.",
+    "noneCreated": "You haven't created content of this type yet",
+    "allEnabled": "You already enabled all your content of this type",
+    "goToHomebrew": "Go to homebrew content",
+    "enable": "Enable",
+    "intro": "Homebrew rules, feats and spells used in this campaign.",
+    "ownerNote": "Only you can enable or remove them.",
+    "playerNote": "The game master enables them.",
+    "noneEnabled": "None enabled.",
+    "remove": "Remove {name} from the campaign",
+    "kinds": {
+      "rules": {
+        "title": "House rules",
+        "enableTitle": "Enable house rules",
+        "enableOne": "Enable rule"
+      },
+      "feats": {
+        "title": "Homebrew feats",
+        "enableTitle": "Enable homebrew feats",
+        "enableOne": "Enable feat"
+      },
+      "spells": {
+        "title": "Homebrew spells",
+        "enableTitle": "Enable homebrew spells",
+        "enableOne": "Enable spell"
+      }
+    }
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "indexDescription": "The campaigns you run and the ones you play in.",
+    "youRun": "You run it",
+    "archived": "Archived",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "joinWithCode": "Join with a code",
+    "new": "New campaign",
+    "status": "Status",
+    "filters": {
+      "active": "Active",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "searchPlaceholder": "Search by name…",
+    "searchLabel": "Search campaigns",
+    "noMatch": "No campaign matches “{q}”",
+    "noArchived": "You have no archived campaigns",
+    "emptyTitle": "You aren't in any campaign yet",
+    "emptyDescription": "Create one to run it, or join your group's with the invite code.",
+    "created": "Campaign created.",
+    "joined": "You joined {name}.",
+    "inviteCode": "Invite code",
+    "copied": "Copied",
+    "copy": "Copy",
+    "youRunThis": "You run this campaign",
+    "youPlayThis": "You play in this campaign",
+    "edit": "Edit",
+    "archive": "Archive",
+    "reactivate": "Reactivate",
+    "notFoundTitle": "We couldn't find this campaign",
+    "notFoundDescription": "Its game master may have archived it, or you may not be part of it.",
+    "viewMine": "See my campaigns",
+    "noData": "No data.",
+    "tabs": {
+      "characters": "Characters",
+      "experience": "Experience",
+      "homebrew": "Homebrew content",
+      "players": "Players"
+    },
+    "reactivated": "Campaign reactivated.",
+    "archivedToast": "Campaign archived.",
+    "sections": "Campaign sections",
+    "updated": "Campaign updated.",
+    "archiveTitle": "Archive the campaign?",
+    "reactivateTitle": "Reactivate the campaign?",
+    "archiveDescription": "It no longer shows among active campaigns and the invite code stops working. Nothing is deleted: you can reactivate it whenever you want.",
+    "reactivateDescription": "It shows again among your active campaigns and the invite code works again."
+  },
+  "joinCampaign": {
+    "codeRequired": "Enter the code your game master gave you.",
+    "error": "We couldn't add you to the campaign.",
+    "title": "Join a campaign",
+    "description": "Ask your game master for the invite code.",
+    "joining": "Joining…",
+    "join": "Join",
+    "code": "Invite code"
+  },
+  "campaignForm": {
+    "nameLength": "Use between 2 and 60 characters.",
+    "imageFailed": "The campaign was saved, but the cover wasn't: {error}",
+    "saveError": "The campaign could not be saved.",
+    "editTitle": "Edit campaign",
+    "newTitle": "New campaign",
+    "newDescription": "Afterwards you can invite your players with a code.",
+    "create": "Create campaign",
+    "name": "Name",
+    "namePlaceholder": "E.g. Rise of the Runelords",
+    "system": "System",
+    "setting": "Setting",
+    "settingPlaceholder": "E.g. Varisia",
+    "description": "Description",
+    "descriptionHint": "Up to 500 characters.",
+    "cover": "Cover",
+    "changeImage": "Change image",
+    "chooseImage": "Choose image",
+    "imageHint": "Optional. JPG, PNG or WebP, up to 5 MB."
+  },
+  "members": {
+    "you": "(you)",
+    "gameMaster": "Game master",
+    "joinedOn": "Joined on {date}",
+    "transferTo": "Hand the campaign over to {name}",
+    "removeFromCampaign": "Remove {name} from the campaign",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "They stop seeing the campaign. They can join again with the invite code.",
+    "removeConfirm": "Remove player",
+    "removed": "{name} is no longer in the campaign.",
+    "transferTitle": "Hand the campaign over to {name}?",
+    "transferDescription": "They become the game master and you stay as a player. You can't undo it unless they hand it back.",
+    "transferConfirm": "Hand it over",
+    "transferred": "{name} now runs the campaign."
+  },
+  "characters": {
+    "removed": "{name} is no longer part of the campaign.",
+    "removeError": "The character could not be removed.",
+    "npc": "Non-player character",
+    "pc": "Player character",
+    "player": "Player: {name}",
+    "hpAbbr": "HP",
+    "initAbbr": "Init.",
+    "edit": "Edit {name}",
+    "removeFromCampaign": "Remove {name} from the campaign",
+    "new": "New character",
+    "prepareCombat": "Prepare combat",
+    "emptyTitle": "The campaign has no characters yet",
+    "emptyOwner": "Create your players' characters and the important NPCs to take them into combat.",
+    "emptyPlayer": "The game master hasn't added characters yet.",
+    "pcs": "Player characters",
+    "npcs": "Non-player characters",
+    "readOnly": "Read only",
+    "readOnlyNote": "Only the game master edits characters.",
+    "updated": "Character updated.",
+    "created": "Character created.",
+    "removeTitle": "Remove {name} from the campaign?",
+    "removeDescription": "The character no longer appears in this campaign. You can add it back later.",
+    "removeConfirm": "Remove from campaign"
+  },
+  "characterForm": {
+    "errors": {
+      "name": "Enter a name.",
+      "maxHp": "Enter the hit points (1 or more).",
+      "initiative": "Between -100 and 100."
+    },
+    "saveError": "The character could not be saved.",
+    "editTitle": "Edit {name}",
+    "newTitle": "New character",
+    "newDescription": "Assign it to a player or keep it as a non-player character.",
+    "create": "Create character",
+    "name": "Name",
+    "owner": "Belongs to",
+    "ownerNpcHint": "Controlled by the game master.",
+    "ownerPlayerHint": "Controlled by this player.",
+    "nobody": "Nobody: it's a non-player character",
+    "maxHp": "Maximum hit points",
+    "initiative": "Initiative modifier",
+    "initiativeHint": "Dexterity and other bonuses."
+  },
+  "xp": {
+    "errors": {
+      "amount": "Enter how much experience is awarded (a number greater than 0).",
+      "characters": "Choose at least one character."
+    },
+    "created": "Experience logged.",
+    "saveError": "The experience could not be logged.",
+    "register": "Log experience",
+    "formDescription": "Write down the experience the group earned this session.",
+    "registering": "Logging…",
+    "submit": "Log",
+    "amount": "Experience per character",
+    "amountPlaceholder": "E.g. 600",
+    "description": "What happened in the session",
+    "optional": "Optional.",
+    "descriptionPlaceholder": "E.g. They defeated the goblin boss and rescued the caravan.",
+    "participants": "Characters who took part",
+    "noPlayers": "There are no player characters in the campaign.",
+    "emptyTitle": "No experience logged yet",
+    "emptyOwner": "After each session, log the experience the group earned.",
+    "gained": "+{xp, number} XP"
+  },
+  "encounter": {
+    "title": "Prepare combat",
+    "description": "Mark who takes part. You add the enemies later in the tracker.",
+    "go": "{count, plural, one {Go to the tracker with # character} other {Go to the tracker with # characters}}",
+    "npc": "NPC",
+    "pc": "PC",
+    "hpAbbr": "HP",
+    "hpOf": "Hit points of {name}",
+    "initAbbr": "Init.",
+    "initOf": "Initiative modifier of {name}"
+  },
+  "profile": {
+    "title": "My profile",
+    "description": "Your account details and how other players see you.",
+    "usernameLength": "Use between 3 and 50 characters.",
+    "updated": "Profile updated.",
+    "saveError": "The profile could not be saved.",
+    "avatarUpdated": "Profile photo updated.",
+    "avatarError": "The photo could not be uploaded.",
+    "uploading": "Uploading…",
+    "changePhoto": "Change photo",
+    "photoHint": "JPG, PNG or WebP, up to 5 MB.",
+    "account": "Account details",
+    "edit": "Edit",
+    "username": "Username",
+    "email": "Email",
+    "playerCode": "Player code",
+    "role": "Role",
+    "roles": {
+      "ADMIN": "Administrator",
+      "USER": "Player"
+    },
+    "language": "Language",
+    "homebrewTitle": "Homebrew content",
+    "homebrewText": "Your own rules, feats and spells are now on a single screen.",
+    "homebrewLink": "Go to homebrew content"
+  },
+  "initiative": {
+    "title": "Initiative tracker",
+    "description": "Order the combat, follow the turns and track hit points. No account needed.",
+    "add": "Add to combat",
+    "addDescription": "Enemies and allies can be added in groups: they are numbered automatically.",
+    "namePlaceholder": "E.g. Goblin archer",
+    "initiativeHint": "Added to the d20 roll.",
+    "errors": {
+      "name": "Enter a name.",
+      "hp": "Enter the hit points (0 or more).",
+      "initiative": "Enter the modifier (it can be negative).",
+      "quantity": "Between 1 and 30."
+    },
+    "fields": {
+      "name": "Name",
+      "type": "Type",
+      "hp": "Hit points",
+      "initiative": "Initiative modifier",
+      "quantity": "Quantity"
+    },
+    "types": {
+      "pj": "Player character",
+      "npc-enemigo": "Enemy",
+      "npc-aliado": "Ally",
+      "npc-neutral": "Neutral"
+    },
+    "shortTypes": {
+      "pj": "PC",
+      "npc-enemigo": "Enemy",
+      "npc-aliado": "Ally",
+      "npc-neutral": "Neutral"
+    },
+    "hpMinus": "Subtract 1 HP from {name}",
+    "hpPlus": "Add 1 HP to {name}",
+    "hpOf": "Hit points of {name}",
+    "roll": "Roll: {value}",
+    "noRoll": "Not rolled",
+    "mod": "Mod. {value}",
+    "down": "Out of combat",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "revive": "Bring {name} back into combat",
+    "knockOut": "Mark {name} as out of combat",
+    "remove": "Remove {name} from combat",
+    "reroll": "Reroll initiative",
+    "rollInitiative": "Roll initiative",
+    "clear": "Clear combat",
+    "round": "Round",
+    "turnOf": "Turn of",
+    "rollToStart": "Roll initiative to start",
+    "nextTurn": "Next turn",
+    "next": "Next",
+    "emptyTitle": "The combat is empty",
+    "emptyDescription": "Add the characters and creatures taking part; then roll initiative to order them.",
+    "order": "Initiative order",
+    "clearTitle": "Clear the combat?",
+    "clearDescription": "All combatants are removed and the round goes back to 1."
+  },
+  "pages": {
+    "checkingPermissions": "Checking permissions…",
+    "checkingSession": "Checking your session…",
+    "error": {
+      "title": "Something went wrong while showing this page",
+      "description": "Try again. If the problem persists, go back to the home page.",
+      "retry": "Retry",
+      "home": "Go to home"
+    },
+    "notFound": {
+      "title": "This page doesn't exist",
+      "description": "The link may be mistyped, or the content may have been deleted.",
+      "home": "Back to home"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./Icon";
+import { useTranslations } from "next-intl";
 
 export function Spinner({ size = 18, className }: { size?: number; className?: string }) {
   return (
@@ -24,7 +25,9 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 /** Indicador de carga para una sección completa. */
-export function LoadingState({ label = "Cargando…", className }: { label?: string; className?: string }) {
+export function LoadingState({ label, className }: { label?: string; className?: string }) {
+  const t = useTranslations("common");
+  label ??= t("loading");
   return (
     <div role="status" className={cn("flex items-center justify-center gap-3 py-16 text-ink-soft", className)}>
       <Spinner size={20} />
@@ -101,15 +104,16 @@ export function Alert({
 
 /** Error al cargar una sección, con opción de reintentar. */
 export function ErrorState({ message, onRetry, className }: { message: string; onRetry?: () => void; className?: string }) {
+  const t = useTranslations("common");
   return (
     <Alert
       tone="error"
-      title="No pudimos cargar esta sección"
+      title={t("loadError")}
       className={className}
       action={
         onRetry ? (
           <button type="button" onClick={onRetry} className="font-semibold underline underline-offset-2 hover:no-underline">
-            Reintentar
+            {t("retry")}
           </button>
         ) : undefined
       }

@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
+import { useTranslations } from "next-intl";
 
 type ToastTone = "success" | "error" | "info";
 type ToastItem = { id: number; tone: ToastTone; message: string };
@@ -41,6 +42,7 @@ const toneStyles: Record<ToastTone, string> = {
 export function Toaster() {
   const items = useToastStore((s) => s.items);
   const dismiss = useToastStore((s) => s.dismiss);
+  const tc = useTranslations("common");
   return (
     <div
       aria-live="polite"
@@ -60,7 +62,7 @@ export function Toaster() {
           <button
             type="button"
             onClick={() => dismiss(t.id)}
-            aria-label="Cerrar aviso"
+            aria-label={tc("closeNotice")}
             className="-mr-1 rounded p-0.5 text-ink-faint hover:text-ink"
           >
             <Icon name="x" size={16} />

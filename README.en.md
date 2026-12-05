@@ -15,6 +15,7 @@ Combat initiative, a spell and feat compendium, campaigns and homebrew content, 
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-5-433E38?style=for-the-badge)
 ![Axios](https://img.shields.io/badge/Axios-1.12-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
+![next-intl](https://img.shields.io/badge/next--intl-ES_·_EN-2B6CB0?style=for-the-badge)
 
 </div>
 
@@ -39,10 +40,11 @@ Combat initiative, a spell and feat compendium, campaigns and homebrew content, 
 | 🏰 **Campaigns** | Create one or join with a code; tabs for characters, experience, homebrew and players |
 | 🛠️ **Homebrew** | Your own rules, feats and spells, enabled per campaign |
 | 👑 **Admin** | A panel to manage official content |
+| 🌐 **Spanish and English** | The interface in both languages, with the choice saved in the browser and in the profile. Official entries can be read in either one |
 
 The data comes from the API in the **`GoblinMaster`** repository (Spring Boot). This project has no database of its own.
 
-> The user interface is in Spanish, so routes and UI labels are in Spanish.
+> The interface is available in Spanish and English. Routes keep their Spanish names in both languages.
 
 ## 🚀 Getting started
 
@@ -88,7 +90,7 @@ npm run dev
 | `/campanas` | 🔑 | Your campaigns: filters, create, and join with a code |
 | `/campanas/[id]` | 👥 | Detail with tabs: Characters, Experience, Homebrew and Players |
 | `/reglas-caseras` | 🔑 | Your homebrew: rules, feats and spells |
-| `/perfil` | 🔑 | Avatar, username and user code |
+| `/perfil` | 🔑 | Avatar, username, user code and language |
 | `/admin` | 👑 | Official content: rules, feats and spells |
 
 - The old routes (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`) permanently redirect to the new ones. They are defined in `next.config.ts`.
@@ -124,18 +126,32 @@ src
 │   ├── ui/           UI kit, exported from ui/index.ts
 │   ├── layout/       NavBar, Footer, BrandMark and AuthCard
 │   ├── campaigns/    campaign detail panels and modals
-│   ├── content/      content manager shared by /reglas-caseras and /admin
+│   ├── content/      content manager for /reglas-caseras and /admin, ES/EN toggle and language tabs
 │   ├── spells/       spell detail, list and form
 │   ├── feats/        feat tags and form (with a prerequisite editor)
 │   ├── rules/        rule form
 │   └── initiative/   initiative tracker
 ├── hooks/            useAsync (stateful loading) and useDebouncedValue
+├── i18n/             next-intl setup: locales, cookie and message loading
 ├── lib/              HTTP client, error handling, validation and utilities
 ├── store/            zustand: session (useAuthStore) and initiative (useIniciativaStore)
 └── types/            shared domain types
 ```
 
 </details>
+
+## 🌐 Languages
+
+The interface is in **Spanish and English**, using [next-intl](https://next-intl.dev) **without a locale prefix in the routes** (`/conjuros` works for both).
+
+- **Language choice:** the `NEXT_LOCALE` cookie; if missing, the browser's `Accept-Language`; otherwise `es`. `src/i18n/request.ts` resolves it.
+- **Switcher:** `LanguageSwitcher` sits in the navigation bar, in the mobile menu and on `/perfil`. It saves the cookie and, when signed in, the profile too (`PATCH /api/users/me/preferences`). Signing in from another browser adopts the profile's language.
+- **Texts:** `messages/es.json` and `messages/en.json` share the same keys, grouped by screen or component. Client components use `useTranslations` and server components use `getTranslations`. Plurals and variables use ICU format (`{count, plural, one {…} other {…}}`).
+- **API data:** `src/lib/http.ts` sends `Accept-Language` from the cookie, and `useAsync` refetches when the language changes. Dates and numbers use `INTL_TAG` (`es-AR` / `en-US`).
+- **Official entries:** `ContentLanguageToggle` shows **ES / EN** buttons when a spell, feat or rule exists in both languages (it requests the entry with `?lang=`). If it only exists in the other language, it says so.
+- **Content forms:** spells, feats and rules have ES / EN tabs (`LanguageTabs`). Filling in one language is enough.
+
+To add a text: add the key to **both** files in `messages/` and use it with `t("key")`.
 
 ## 🎨 Design system
 

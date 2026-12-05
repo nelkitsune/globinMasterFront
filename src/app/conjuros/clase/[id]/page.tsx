@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { getSpellClasses, getSpellsByClass, type Spell } from "@/api/spellsApi";
 import { useAsync } from "@/hooks/useAsync";
 import { cn } from "@/lib/cn";
@@ -11,6 +12,8 @@ import { SpellList } from "@/components/spells/SpellList";
 const LEVELS = Array.from({ length: 10 }, (_, i) => i);
 
 export default function SpellClassPage() {
+  const t = useTranslations("spells");
+  const locale = useLocale();
   const params = useParams<{ id: string }>();
   const classId = Number(params?.id);
   const validId = Number.isInteger(classId) && classId > 0;
@@ -30,14 +33,14 @@ export default function SpellClassPage() {
     const term = filter.trim().toLowerCase();
     const groups = new Map<number, Spell[]>();
     for (const spell of spells.data ?? []) {
-      if (term && !spell.name.toLowerCase().includes(term)) continue;
+      if (term && ![spell.name, spell.alternateName ?? ""].some((n) => n.toLowerCase().includes(term))) continue;
       const lvl = levelOf(spell);
       if (lvl === undefined || (level !== "all" && lvl !== level)) continue;
       groups.set(lvl, [...(groups.get(lvl) ?? []), spell]);
     }
-    for (const list of groups.values()) list.sort((a, b) => a.name.localeCompare(b.name, "es"));
+    for (const list of groups.values()) list.sort((a, b) => a.name.localeCompare(b.name, locale));
     return [...groups.entries()].sort(([a], [b]) => a - b);
-  }, [spells.data, filter, level, levelOf]);
+  }, [spells.data, filter, level, levelOf, locale]);
 
   const availableLevels = useMemo(
     () => new Set((spells.data ?? []).map((s) => levelOf(s)).filter((l): l is number => l !== undefined)),
@@ -48,8 +51,8 @@ export default function SpellClassPage() {
     return (
       <EmptyState
         icon="sparkles"
-        title="No encontramos esa clase"
-        action={<ButtonLink href="/conjuros">Ver todas las clases</ButtonLink>}
+        title={t("classNotFound")}
+        action={<ButtonLink href="/conjuros">{t("viewAllClasses")}</ButtonLink>}
         className="my-12"
       />
     );
@@ -58,20 +61,20 @@ export default function SpellClassPage() {
   return (
     <>
       <PageHeader
-        back={{ href: "/conjuros", label: "Conjuros" }}
-        title={spellClass ? `Conjuros de ${spellClass.name}` : <Skeleton className="h-10 w-72" />}
-        description="Conjuros oficiales ordenados por nivel."
+        back={{ href: "/conjuros", label: t("title") }}
+        title={spellClass ? t("classTitle", { name: spellClass.name }) : <Skeleton className="h-10 w-72" />}
+        description={t("classDescription")}
       />
 
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <SearchInput
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filtrar por nombre…"
-          aria-label="Filtrar conjuros por nombre"
+          placeholder={t("filterPlaceholder")}
+          aria-label={t("filterLabel")}
           className="w-full lg:max-w-sm"
         />
-        <div role="group" aria-label="Filtrar por nivel" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={t("filterByLevel")} className="flex flex-wrap gap-1.5">
           {(["all", ...LEVELS] as const).map((l) => {
             const active = level === l;
             const disabled = l !== "all" && !availableLevels.has(l);
@@ -87,7 +90,7 @@ export default function SpellClassPage() {
                   active ? "border-moss-600 bg-moss-600 text-vellum" : "border-line-strong bg-paper text-ink-soft hover:border-moss-400"
                 )}
               >
-                {l === "all" ? "Todos" : l}
+                {l === "all" ? t("allLevels") : l}
               </button>
             );
           })}
@@ -103,14 +106,14 @@ export default function SpellClassPage() {
       ) : byLevel.length === 0 ? (
         <EmptyState
           icon="search"
-          title={(spells.data ?? []).length === 0 ? "Esta clase todavía no tiene conjuros cargados" : "Ningún conjuro coincide con el filtro"}
+          title={(spells.data ?? []).length === 0 ? t("classEmpty") : t("noFilterMatch")}
         />
       ) : (
         <div className="flex flex-col gap-8">
           {byLevel.map(([lvl, list]) => (
             <section key={lvl} aria-labelledby={`nivel-${lvl}`}>
               <h2 id={`nivel-${lvl}`} className="mb-3 flex items-baseline gap-3 text-2xl font-semibold">
-                {lvl === 0 ? "Nivel 0 · Trucos y oraciones" : `Nivel ${lvl}`}
+                {lvl === 0 ? t("levelZero") : t("levelN", { level: lvl })}
                 <span className="tabular text-base font-normal text-ink-faint">{list.length}</span>
               </h2>
               <SpellList spells={list} />

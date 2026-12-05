@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { joinCampaignByCode, type Campaign } from "@/api/campaignsApi";
 import { getErrorMessage } from "@/lib/errors";
 import { Button, Field, Input, Modal } from "@/components/ui";
 
 export function JoinCampaignModal({ open, onClose, onJoined }: { open: boolean; onClose: () => void; onJoined: (c: Campaign) => void }) {
+  const t = useTranslations("joinCampaign");
+  const tc = useTranslations("common");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -20,7 +23,7 @@ export function JoinCampaignModal({ open, onClose, onJoined }: { open: boolean; 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!code.trim()) {
-      setError("Ingresá el código que te pasó el director de juego.");
+      setError(t("codeRequired"));
       return;
     }
     setLoading(true);
@@ -29,7 +32,7 @@ export function JoinCampaignModal({ open, onClose, onJoined }: { open: boolean; 
       onJoined(campaign);
       onClose();
     } catch (err) {
-      setError(getErrorMessage(err, "No pudimos unirte a la campaña."));
+      setError(getErrorMessage(err, t("error")));
     } finally {
       setLoading(false);
     }
@@ -41,17 +44,17 @@ export function JoinCampaignModal({ open, onClose, onJoined }: { open: boolean; 
       onClose={onClose}
       busy={loading}
       size="sm"
-      title="Unirme a una campaña"
-      description="Pedile el código de invitación al director de juego."
+      title={t("title")}
+      description={t("description")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={loading}>Cancelar</Button>
-          <Button type="submit" form="form-unirse" loading={loading} loadingText="Uniéndote…">Unirme</Button>
+          <Button variant="secondary" onClick={onClose} disabled={loading}>{tc("cancel")}</Button>
+          <Button type="submit" form="form-unirse" loading={loading} loadingText={t("joining")}>{t("join")}</Button>
         </>
       }
     >
       <form id="form-unirse" onSubmit={onSubmit} noValidate>
-        <Field label="Código de invitación" error={error} required>
+        <Field label={t("code")} error={error} required>
           {(p) => (
             <Input
               id={p.id}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { INTL_TAG, type AppLocale } from "@/i18n/config";
 import { removeMemberFromCampaign, transferCampaignOwnership, type MemberResponse } from "@/api/campaignsApi";
 import { getErrorMessage } from "@/lib/errors";
 import { Badge, ConfirmDialog, IconButton, toast } from "@/components/ui";
 
-const dateFormat = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", year: "numeric" });
 
 type Props = {
   campaignId: number;
@@ -16,11 +17,14 @@ type Props = {
 };
 
 export function MembersPanel({ campaignId, members, isOwner, currentUserId, onChanged }: Props) {
+  const t = useTranslations("members");
+  const locale = useLocale() as AppLocale;
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(INTL_TAG[locale], { day: "numeric", month: "short", year: "numeric" }), [locale]);
   const [removing, setRemoving] = useState<MemberResponse | null>(null);
   const [transferring, setTransferring] = useState<MemberResponse | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const sorted = [...members].sort((a, b) => (a.role === "OWNER" ? -1 : b.role === "OWNER" ? 1 : a.username.localeCompare(b.username, "es")));
+  const sorted = [...members].sort((a, b) => (a.role === "OWNER" ? -1 : b.role === "OWNER" ? 1 : a.username.localeCompare(b.username, locale)));
 
   const run = async (action: () => Promise<void>, success: string, done: () => void) => {
     setBusy(true);
@@ -47,15 +51,15 @@ export function MembersPanel({ campaignId, members, isOwner, currentUserId, onCh
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 <span className="truncate">{m.username}</span>
-                {m.userId === currentUserId ? <span className="text-sm font-normal text-ink-faint">(vos)</span> : null}
-                {m.role === "OWNER" ? <Badge tone="brass">Director de juego</Badge> : null}
+                {m.userId === currentUserId ? <span className="text-sm font-normal text-ink-faint">{t("you")}</span> : null}
+                {m.role === "OWNER" ? <Badge tone="brass">{t("gameMaster")}</Badge> : null}
               </p>
-              {m.joinedAt ? <p className="text-sm text-ink-faint">Se unió el {dateFormat.format(new Date(m.joinedAt))}</p> : null}
+              {m.joinedAt ? <p className="text-sm text-ink-faint">{t("joinedOn", { date: dateFormat.format(new Date(m.joinedAt)) })}</p> : null}
             </div>
             {isOwner && m.role !== "OWNER" ? (
               <div className="flex shrink-0 gap-0.5">
-                <IconButton icon="crown" size="sm" label={`Ceder la dirección a ${m.username}`} onClick={() => setTransferring(m)} />
-                <IconButton icon="trash" size="sm" variant="danger" label={`Quitar a ${m.username} de la campaña`} onClick={() => setRemoving(m)} />
+                <IconButton icon="crown" size="sm" label={t("transferTo", { name: m.username })} onClick={() => setTransferring(m)} />
+                <IconButton icon="trash" size="sm" variant="danger" label={t("removeFromCampaign", { name: m.username })} onClick={() => setRemoving(m)} />
               </div>
             ) : null}
           </li>
@@ -64,22 +68,22 @@ export function MembersPanel({ campaignId, members, isOwner, currentUserId, onCh
 
       <ConfirmDialog
         open={Boolean(removing)}
-        title={`¿Quitar a ${removing?.username}?`}
-        description="Deja de ver la campaña. Puede volver a unirse con el código de invitación."
-        confirmLabel="Quitar jugador"
+        title={t("removeTitle", { name: removing?.username ?? "" })}
+        description={t("removeDescription")}
+        confirmLabel={t("removeConfirm")}
         loading={busy}
         onCancel={() => setRemoving(null)}
-        onConfirm={() => removing && run(() => removeMemberFromCampaign(campaignId, removing.userId), `${removing.username} ya no participa de la campaña.`, () => setRemoving(null))}
+        onConfirm={() => removing && run(() => removeMemberFromCampaign(campaignId, removing.userId), t("removed", { name: removing.username }), () => setRemoving(null))}
       />
       <ConfirmDialog
         open={Boolean(transferring)}
-        title={`¿Ceder la dirección a ${transferring?.username}?`}
-        description="Pasa a ser el director de juego y vos quedás como jugador. No podés deshacerlo sin que te la devuelva."
-        confirmLabel="Ceder la dirección"
+        title={t("transferTitle", { name: transferring?.username ?? "" })}
+        description={t("transferDescription")}
+        confirmLabel={t("transferConfirm")}
         tone="primary"
         loading={busy}
         onCancel={() => setTransferring(null)}
-        onConfirm={() => transferring && run(() => transferCampaignOwnership(campaignId, transferring.userId), `${transferring.username} ahora dirige la campaña.`, () => setTransferring(null))}
+        onConfirm={() => transferring && run(() => transferCampaignOwnership(campaignId, transferring.userId), t("transferred", { name: transferring.username }), () => setTransferring(null))}
       />
     </>
   );

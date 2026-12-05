@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/store/useAuthStore";
 import { validateRegisterForm } from "@/lib/validation";
 import { getFieldErrors } from "@/lib/errors";
@@ -11,14 +12,19 @@ import { AuthCard } from "@/components/layout/AuthCard";
 
 type FormKey = "username" | "email" | "password" | "confirmPassword";
 
-const FIELDS: Array<{ key: FormKey; label: string; type: string; autoComplete: string; hint?: string }> = [
-  { key: "username", label: "Nombre de usuario", type: "text", autoComplete: "username", hint: "Es el nombre que verán tus jugadores." },
-  { key: "email", label: "Email", type: "email", autoComplete: "email" },
-  { key: "password", label: "Contraseña", type: "password", autoComplete: "new-password", hint: "Mínimo 8 caracteres, con mayúsculas, minúsculas y números." },
-  { key: "confirmPassword", label: "Repetir contraseña", type: "password", autoComplete: "new-password" },
+/** Los textos de cada campo están en auth.fields.<key> (label y, si hay, hint). */
+const FIELDS: Array<{ key: FormKey; type: string; autoComplete: string; hint?: boolean }> = [
+  { key: "username", type: "text", autoComplete: "username", hint: true },
+  { key: "email", type: "email", autoComplete: "email" },
+  { key: "password", type: "password", autoComplete: "new-password", hint: true },
+  { key: "confirmPassword", type: "password", autoComplete: "new-password" },
 ];
 
 export default function RegisterPage() {
+  const t = useTranslations("auth");
+  const tv = useTranslations("validation");
+  // Los errores locales son claves de "validation"; los del backend ya vienen traducidos.
+  const message = (value?: string) => (value && tv.has(value) ? tv(value) : value);
   const router = useRouter();
   const { register, isAuthenticated, error, loading, clearError } = useAuthStore();
   const [form, setForm] = useState<Record<FormKey, string>>({ username: "", email: "", password: "", confirmPassword: "" });
@@ -51,11 +57,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthCard title="Crear cuenta" subtitle="Organizá tus campañas y guardá tu contenido casero.">
+    <AuthCard title={t("registerTitle")} subtitle={t("registerSubtitle")}>
       {error ? <Alert tone="error" className="mb-5">{error}</Alert> : null}
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {FIELDS.map((f) => (
-          <Field key={f.key} label={f.label} hint={f.hint} error={errors[f.key]} required>
+          <Field key={f.key} label={t(`fields.${f.key}.label`)} hint={f.hint ? t(`fields.${f.key}.hint`) : undefined} error={message(errors[f.key])} required>
             {(p) => (
               <Input
                 id={p.id}
@@ -69,14 +75,14 @@ export default function RegisterPage() {
             )}
           </Field>
         ))}
-        <Button type="submit" size="lg" loading={loading} loadingText="Creando cuenta…" className="mt-2 w-full">
-          Crear cuenta
+        <Button type="submit" size="lg" loading={loading} loadingText={t("registering")} className="mt-2 w-full">
+          {t("registerTitle")}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-soft">
-        ¿Ya tenés cuenta?{" "}
+        {t("haveAccount")}{" "}
         <Link href="/login" className="font-semibold text-moss-700 underline-offset-2 hover:underline">
-          Iniciá sesión
+          {t("signIn")}
         </Link>
       </p>
     </AuthCard>

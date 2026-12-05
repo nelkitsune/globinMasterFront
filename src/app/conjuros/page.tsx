@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { getSpellClasses, searchSpells } from "@/api/spellsApi";
 import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
 import { EmptyState, ErrorState, Icon, PageHeader, SearchInput, Skeleton } from "@/components/ui";
 import { SpellList } from "@/components/spells/SpellList";
 
 export default function ConjurosPage() {
+  const t = useTranslations("spells");
   const [query, setQuery] = useState("");
   const q = useDebouncedValue(query.trim(), 300);
   const classes = useAsync(getSpellClasses, []);
@@ -16,15 +18,15 @@ export default function ConjurosPage() {
   return (
     <>
       <PageHeader
-        title="Conjuros"
-        description="Elegí una clase lanzadora para ver sus conjuros por nivel, o buscá uno por nombre."
+        title={t("title")}
+        description={t("indexDescription")}
       />
 
       <SearchInput
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Buscar conjuro por nombre…"
-        aria-label="Buscar conjuro por nombre"
+        placeholder={t("searchPlaceholder")}
+        aria-label={t("searchLabel")}
         className="max-w-xl"
       />
 
@@ -37,11 +39,11 @@ export default function ConjurosPage() {
           ) : results.error ? (
             <ErrorState message={results.error} onRetry={results.reload} />
           ) : (results.data ?? []).length === 0 ? (
-            <EmptyState icon="search" title={`Ningún conjuro coincide con “${q}”`} description="Probá con otra palabra o revisá la ortografía." />
+            <EmptyState icon="search" title={t("noMatch", { q })} description={t("noMatchHint")} />
           ) : (
             <>
               <p className="mb-3 text-sm text-ink-faint">
-                {results.data!.length} {results.data!.length === 1 ? "resultado" : "resultados"}
+                {t("results", { count: results.data!.length })}
               </p>
               <SpellList spells={results.data!} />
             </>
@@ -49,7 +51,7 @@ export default function ConjurosPage() {
         ) : (
           <section aria-labelledby="clases">
             <h2 id="clases" className="mb-4 text-2xl font-semibold">
-              Clases lanzadoras
+              {t("casterClasses")}
             </h2>
             {classes.loading ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,7 +60,7 @@ export default function ConjurosPage() {
             ) : classes.error ? (
               <ErrorState message={classes.error} onRetry={classes.reload} />
             ) : (classes.data ?? []).length === 0 ? (
-              <EmptyState icon="sparkles" title="Todavía no hay clases cargadas" />
+              <EmptyState icon="sparkles" title={t("noClasses")} />
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {classes.data!.map((spellClass) => (
