@@ -132,6 +132,9 @@ Proyectos de Playwright:
 | 2026-12-05 (Fase 7) | `npm test` | ✅ **76 tests en 14 archivos, 0 fallos** |
 | 2026-12-05 (Fase 7) | `npm run test:e2e` | ✅ **29 pasan, 1 omitido** (E-09 solo en mobile). E-10 sin violaciones en 16 vistas |
 | 2026-12-05 (Fase 7) | `lint` / `typecheck` / `build` | ✅ Sin errores |
+| 2026-12-05 (Fase 8) | `npm test` | ✅ **77 tests en 14 archivos, 0 fallos** |
+| 2026-12-05 (Fase 8) | `npm run test:e2e` | ✅ **29 pasan, 1 omitido** (E-09 solo en mobile), con `output: "standalone"` y `outputFileTracingIncludes` en `next.config.ts` |
+| 2026-12-05 (Fase 8) | `lint` / `typecheck` / `docker build` | ✅ Sin errores. La imagen standalone (361 MB) incluye `content/legal`; probada detrás de Caddy (ver `GoblinMaster/docs/despliegue.md` §12) |
 | 2026-12-05 (Fase 5) | `npm audit` | ✅ **0 vulnerabilidades** (antes: 1 alta y 7 moderadas) |
 
 | Archivo | Casos |

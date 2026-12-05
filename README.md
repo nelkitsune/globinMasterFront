@@ -217,6 +217,8 @@ BACKEND_URL=http://backend-interno:8080 npm run build
 BACKEND_URL=http://backend-interno:8080 npm start
 ```
 
+**Imagen de Docker:** el `Dockerfile` compila en modo `standalone` (`NEXT_STANDALONE=1`) y corre con el usuario `node`, sin privilegios. `BACKEND_URL` se pasa como argumento del build (`--build-arg BACKEND_URL=http://api:8080`), porque los `rewrites` se fijan al compilar. Los documentos legales se copian a la imagen con `outputFileTracingIncludes`. El despliegue completo, con Caddy y HTTPS, está en [`GoblinMaster/docs/despliegue.md`](../GoblinMaster/docs/despliegue.md).
+
 Las imágenes (`next/image`) no pasan por el optimizador de Next: `src/lib/cloudinaryLoader.ts` le pide a Cloudinary cada portada o avatar con el ancho justo y en AVIF o WebP, y la entrega su CDN.
 
 `package.json` fuerza `postcss@^8.5.34` dentro de `next` (`overrides`), porque Next 15.5 trae una versión con vulnerabilidades conocidas. Al actualizar Next, revisá si sigue haciendo falta.

@@ -219,6 +219,8 @@ BACKEND_URL=http://internal-backend:8080 npm run build
 BACKEND_URL=http://internal-backend:8080 npm start
 ```
 
+**Docker image:** the `Dockerfile` builds in `standalone` mode (`NEXT_STANDALONE=1`) and runs as the unprivileged `node` user. `BACKEND_URL` is passed as a build argument (`--build-arg BACKEND_URL=http://api:8080`), because the `rewrites` are fixed at build time. The legal documents are copied into the image with `outputFileTracingIncludes`. The full deployment, with Caddy and HTTPS, is in [`GoblinMaster/docs/despliegue.md`](../GoblinMaster/docs/despliegue.md) (Spanish).
+
 Images (`next/image`) don't go through Next's optimizer: `src/lib/cloudinaryLoader.ts` asks Cloudinary for each cover or avatar at the right width and in AVIF or WebP, served from its CDN.
 
 `package.json` forces `postcss@^8.5.34` inside `next` (`overrides`), because Next 15.5 ships a version with known vulnerabilities. When upgrading Next, check whether it is still needed.

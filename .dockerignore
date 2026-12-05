@@ -1,0 +1,16 @@
+# Nada de secretos, builds locales ni reportes dentro de la imagen.
+.env
+.env*.local
+node_modules
+.next
+.next-e2e
+coverage
+test-results
+playwright-report
+.next-dev.log
+*.tsbuildinfo
+.git
+.idea
+.vscode
+e2e
+docs

@@ -46,6 +46,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Los E2E compilan en otra carpeta para no pisar el build ni el servidor de desarrollo.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // La imagen de Docker compila en modo standalone (servidor mínimo con solo las dependencias que
+  // usa). En local y en los E2E se sigue usando "next start", que no admite standalone.
+  output: process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
+  // Los documentos legales se leen del disco en cada petición: se copian al build standalone.
+  outputFileTracingIncludes: { "/legal/[doc]": ["./content/legal/**/*"] },
   poweredByHeader: false,
   // Next 15 manda los metadatos (title, description) por streaming al final del HTML, salvo para
   // una lista de bots. Acá salen siempre en el <head>: los genera el servidor con traducciones o
