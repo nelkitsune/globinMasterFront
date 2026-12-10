@@ -8,6 +8,7 @@ import { LOCALES, type AppLocale } from "@/i18n/config";
 import { writeLocaleCookie } from "@/i18n/client";
 import { updatePreferences } from "@/api/profileApi";
 import { useAuthStore } from "@/store/useAuthStore";
+import { announceSession } from "@/lib/sessionChannel";
 
 /**
  * Cambia el idioma de la interfaz. Lo guarda en la cookie NEXT_LOCALE (persiste en este
@@ -28,6 +29,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       // Si falla, el idioma igual queda guardado en este navegador.
       updatePreferences({ locale: next }).catch(() => undefined);
     }
+    // Las otras ventanas (flotantes viven en esta misma página; las independientes, no) también cambian.
+    announceSession("locale");
     startTransition(() => router.refresh());
   };
 

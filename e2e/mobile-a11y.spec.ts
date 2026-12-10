@@ -7,7 +7,7 @@ test("E-09 navegación y formulario de campaña en el celular @mobile", async ({
   await register(page, newUser("mob"));
   await page.goto("/");
   await page.getByRole("button", { name: "Abrir menú" }).click();
-  await page.locator("#menu-movil").getByRole("link", { name: "Campañas", exact: true }).click();
+  await page.locator("#menu-movil").getByRole("link", { name: "Mis campañas", exact: true }).click();
   await expect(page).toHaveURL(/\/campanas$/);
   await page.getByRole("button", { name: "Nueva campaña" }).first().click();
   const dialog = page.getByRole("dialog");
@@ -19,8 +19,9 @@ test("E-09 navegación y formulario de campaña en el celular @mobile", async ({
   expect(overflow, "sin desborde horizontal").toBeLessThanOrEqual(0);
 });
 
-const PUBLIC_PAGES = ["/", "/conjuros", "/conjuros/885", "/dotes", "/reglas", "/iniciativa", "/login", "/register", "/legal", "/legal/privacidad", "/legal/propiedad-intelectual"];
-const PRIVATE_PAGES = ["/campanas", "/perfil", "/reglas-caseras"];
+const PUBLIC_PAGES = ["/", "/biblioteca", "/biblioteca/pathfinder", "/biblioteca/pathfinder/conjuros", "/biblioteca/pathfinder/conjuros/885", "/biblioteca/pathfinder/dotes", "/biblioteca/pathfinder/reglas", "/biblioteca/dnd", "/herramientas", "/herramientas/iniciativa", "/herramientas/tiradas", "/login", "/register", "/legal", "/legal/privacidad", "/legal/propiedad-intelectual"];
+// "/" con sesión es el dashboard.
+const PRIVATE_PAGES = ["/", "/campanas", "/perfil", "/biblioteca/contenido-casero"];
 
 /** E-10: axe con las reglas de WCAG 2.0, 2.1 y 2.2 en los niveles A y AA. */
 test("E-10 accesibilidad (axe, WCAG 2.2 AA)", async ({ page }, testInfo) => {

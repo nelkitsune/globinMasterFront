@@ -1,30 +1,15 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { LEGACY_ROUTES } from "./src/lib/routes";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
- * Las rutas se normalizaron al español. Las direcciones anteriores redirigen a las
- * nuevas para no romper marcadores ni enlaces compartidos.
+ * Las direcciones anteriores (rutas en inglés del front viejo y las de la biblioteca antes de la
+ * reforma) redirigen a las nuevas para no romper marcadores ni enlaces compartidos.
+ * La lista vive en src/lib/routes.ts.
  */
-const legacyRoutes: Array<[string, string]> = [
-  ["/campaing", "/campanas"],
-  ["/campaing/:id", "/campanas/:id"],
-  ["/gestorDeIniciativa", "/iniciativa"],
-  ["/miPerfil", "/perfil"],
-  ["/homerules/rules", "/reglas-caseras"],
-  ["/spells", "/conjuros"],
-  ["/spells/class/:id", "/conjuros/clase/:id"],
-  ["/spells/:id", "/conjuros/:id"],
-  ["/feats", "/dotes"],
-  ["/feats/:id", "/dotes/:id"],
-  ["/rules", "/reglas"],
-  ["/rules/:id", "/reglas/:id"],
-  ["/dashboard", "/campanas"],
-  ["/admin/feats", "/admin"],
-  ["/admin/rules", "/admin"],
-  ["/admin/spells", "/admin"],
-];
+const legacyRoutes = LEGACY_ROUTES;
 
 /** Origen del backend. El navegador le habla a través de Next (rewrites), nunca directo. */
 const backendUrl = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/+$/, "");

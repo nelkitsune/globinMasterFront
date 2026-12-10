@@ -52,6 +52,7 @@ export function EncounterModal({ open, onClose, items, details, onConfirm }: Pro
         const ini = Number.parseInt(d.initiative, 10);
         return {
           id: d.characterId,
+          characterId: d.characterId,
           nombre: d.name,
           hp: Number.isFinite(hp) ? hp : 0,
           hpMax: Number.isFinite(hp) ? hp : 0,

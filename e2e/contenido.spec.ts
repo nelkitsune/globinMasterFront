@@ -2,19 +2,19 @@ import { expect, test } from "@playwright/test";
 import { newUser, register } from "./helpers";
 
 test("E-06 buscar una dote por su nombre en inglés con la interfaz en español", async ({ page }) => {
-  await page.goto("/dotes");
+  await page.goto("/biblioteca/pathfinder/dotes");
   await page.getByRole("searchbox", { name: "Buscar dote por nombre" }).or(page.getByLabel("Buscar dote por nombre")).first().fill("Power Attack");
   await expect(page.getByRole("link", { name: /Ataque poderoso/ }).first()).toBeVisible();
 });
 
 test("E-06 buscar un conjuro por su nombre en inglés", async ({ page }) => {
-  await page.goto("/conjuros");
+  await page.goto("/biblioteca/pathfinder/conjuros");
   await page.getByLabel("Buscar conjuro por nombre").first().fill("Fireball");
   await expect(page.getByRole("link", { name: /Bola de fuego/ }).first()).toBeVisible();
 });
 
 test("E-06 filtrar reglas por apartado", async ({ page }) => {
-  await page.goto("/reglas");
+  await page.goto("/biblioteca/pathfinder/reglas");
   const filtros = page.getByRole("group", { name: "Filtrar por apartado" });
   await filtros.getByRole("button", { name: /^Estados/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: /Estados/ })).toBeVisible();
@@ -24,7 +24,7 @@ test("E-06 filtrar reglas por apartado", async ({ page }) => {
 });
 
 test("E-06 alternar ES/EN en la ficha de un conjuro", async ({ page }) => {
-  await page.goto("/conjuros/885");
+  await page.goto("/biblioteca/pathfinder/conjuros/885");
   await expect(page.getByRole("heading", { level: 1, name: "Bola de fuego" })).toBeVisible();
   await page.getByRole("group", { name: "Leer en" }).getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Fireball" })).toBeVisible();
@@ -38,8 +38,9 @@ test("E-05 el idioma de la interfaz persiste al recargar", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Spells" }).first()).toBeVisible();
-  await page.goto("/dotes");
+  await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("button", { name: /Library/ })).toBeVisible();
+  await expect(page.locator("footer").getByRole("link", { name: "Spells" })).toBeVisible();
+  await page.goto("/biblioteca/pathfinder/dotes");
   await page.getByLabel("Search feats by name").or(page.getByRole("searchbox")).first().fill("Ataque poderoso");
   await expect(page.getByRole("link", { name: /Power Attack/ }).first()).toBeVisible();
 });
@@ -65,7 +66,7 @@ test("E-05 el idioma del perfil se adopta al iniciar sesión en otro navegador",
 });
 
 test("E-07 gestor de iniciativa: agregar, tirar, avanzar y derribar", async ({ page }) => {
-  await page.goto("/iniciativa");
+  await page.goto("/herramientas/iniciativa");
   const add = async (name: string, qty?: number) => {
     await page.getByRole("button", { name: "Agregar al combate" }).first().click();
     const dialog = page.getByRole("dialog");
@@ -105,7 +106,7 @@ test("E-08 regla casera bilingüe habilitada en la campaña la ve el jugador", a
   const a = await ctxA.newPage();
   await register(a, dm);
 
-  await a.goto("/reglas-caseras");
+  await a.goto("/biblioteca/contenido-casero");
   await a.getByRole("button", { name: "Nueva regla" }).first().click();
   const form = a.getByRole("dialog");
   await form.getByRole("textbox", { name: "Nombre" }).fill(ruleName);

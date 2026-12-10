@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Asistente de mesa para Pathfinder: iniciativa, conjuros, dotes, reglas y campañas."
+    "description": "Asistente para directores de juego: campañas, iniciativa, tiradas y una biblioteca de reglas por sistema."
   },
   "language": {
     "label": "Idioma",
@@ -14,7 +14,7 @@
     "feats": "Dotes",
     "rules": "Reglas",
     "campaigns": "Campañas",
-    "homebrew": "Reglas caseras",
+    "homebrew": "Contenido casero",
     "profile": "Mi perfil",
     "admin": "Administración",
     "logout": "Cerrar sesión",
@@ -23,14 +23,27 @@
     "skipToContent": "Saltar al contenido",
     "mainLabel": "Principal",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "myCampaigns": "Mis campañas",
+    "tools": "Herramientas",
+    "initiativeTool": "Gestor de iniciativa",
+    "diceTool": "Gestor de tiradas",
+    "library": "Biblioteca",
+    "pathfinder": "Pathfinder",
+    "dnd": "D&D",
+    "otherSystems": "Otros sistemas",
+    "viewTools": "Ver todas las herramientas",
+    "viewLibrary": "Ver toda la biblioteca",
+    "soon": "Pronto",
+    "account": "Cuenta"
   },
   "footer": {
-    "tagline": "Asistente para partidas de Pathfinder · Proyecto Final UTN",
+    "tagline": "Asistente para directores de juego · Proyecto Final UTN",
     "navLabel": "Secundaria"
   },
   "errors": {
-    "sessionExpired": "Tu sesión venció. Iniciá sesión de nuevo."
+    "sessionExpired": "Tu sesión venció. Iniciá sesión de nuevo.",
+    "loggedOutElsewhere": "Cerraste la sesión en otra ventana."
   },
   "validation": {
     "emailRequired": "Ingresá tu email.",
@@ -491,14 +504,14 @@
     "description": "Contenido oficial del compendio. Lo que cargues acá lo ve cualquier visitante."
   },
   "home": {
-    "toolsTitle": "Herramientas",
+    "toolsTitle": "Todo para tu campaña",
     "requiresAccount": "Requiere cuenta",
     "hero": {
-      "title": "Tu mesa de Pathfinder, en orden.",
-      "text": "Goblin Master reúne lo que el director de juego necesita durante la partida: el orden de combate, las reglas, los conjuros y las dotes, y las campañas con sus jugadores.",
+      "title": "Tu mesa de rol, en orden.",
+      "text": "Goblin Master reúne lo que el director de juego necesita para llevar sus campañas: los jugadores y sus personajes, la experiencia, el orden de combate y una biblioteca de reglas a mano.",
       "openInitiative": "Abrir gestor de iniciativa",
       "register": "Crear cuenta",
-      "note": "El gestor de iniciativa y las consultas funcionan sin cuenta. Para campañas y contenido casero, registrate."
+      "note": "El gestor de iniciativa y la biblioteca funcionan sin cuenta. Para llevar campañas, registrate."
     },
     "sample": {
       "round": "Ronda {n}",
@@ -522,25 +535,21 @@
       }
     },
     "tools": {
+      "campaigns": {
+        "title": "Campañas",
+        "text": "Invitá a tus jugadores con un código, administrá personajes y registrá la experiencia de cada sesión."
+      },
       "initiative": {
         "title": "Gestor de iniciativa",
         "text": "Ordená a jugadores y criaturas, avanzá turnos y llevá los puntos de golpe sin papel."
       },
-      "spells": {
-        "title": "Conjuros",
-        "text": "Consultá conjuros por clase y nivel, con componentes, alcance y salvación."
+      "dice": {
+        "title": "Gestor de tiradas",
+        "text": "Tiradas generales y de campaña, con tiradas secretas para el director."
       },
-      "feats": {
-        "title": "Dotes",
-        "text": "Buscá dotes por nombre o tipo y revisá sus prerrequisitos antes de elegir."
-      },
-      "rules": {
-        "title": "Reglas",
-        "text": "Encontrá rápido la regla que se discute en la mesa, con su referencia al libro."
-      },
-      "campaigns": {
-        "title": "Campañas",
-        "text": "Invitá a tus jugadores con un código, administrá personajes y registrá la experiencia."
+      "library": {
+        "title": "Biblioteca",
+        "text": "Reglas, dotes y conjuros de Pathfinder para consultar en la mesa. Más sistemas en camino."
       },
       "homebrew": {
         "title": "Contenido casero",
@@ -580,7 +589,7 @@
     }
   },
   "campaigns": {
-    "title": "Campañas",
+    "title": "Mis campañas",
     "indexDescription": "Las campañas que dirigís y en las que jugás.",
     "youRun": "Dirigís",
     "archived": "Archivada",
@@ -635,7 +644,12 @@
     "leaveTitle": "¿Dejar la campaña?",
     "leaveDescription": "Dejás de verla. Para volver, el director te tiene que pasar el código de nuevo.",
     "left": "Dejaste {name}.",
-    "copyFailed": "No se pudo copiar. Seleccioná el código y copialo a mano."
+    "copyFailed": "No se pudo copiar. Seleccioná el código y copialo a mano.",
+    "participants": "Participantes",
+    "participantsAria": "Participantes de {name}",
+    "toolsTitle": "Herramientas de la campaña",
+    "toolsNote": "El combate queda guardado en la campaña. Las tiradas son de toda la mesa; las secretas solo las ves vos.",
+    "toolsNotePlayer": "Tirá con tu personaje: las tiradas las ve toda la mesa."
   },
   "joinCampaign": {
     "codeRequired": "Ingresá el código que te pasó el director de juego.",
@@ -698,19 +712,23 @@
     "emptyPlayer": "El director de juego todavía no cargó personajes.",
     "pcs": "Personajes jugadores",
     "npcs": "Personajes no jugadores",
-    "readOnly": "Solo lectura",
-    "readOnlyNote": "Solo el director de juego edita los personajes.",
     "updated": "Personaje actualizado.",
     "created": "Personaje creado.",
     "removeTitle": "¿Quitar a {name} de la campaña?",
     "removeDescription": "El personaje deja de aparecer en esta campaña. Podés volver a agregarlo más adelante.",
-    "removeConfirm": "Quitar de la campaña"
+    "removeConfirm": "Quitar de la campaña",
+    "hidden": "Oculto para los jugadores",
+    "yours": "Tuyo",
+    "level": "nivel {level}",
+    "newOwn": "Crear mi personaje",
+    "playerNote": "Ves los personajes jugadores y los PNJ que el director muestra. Tus personajes los editás desde su ficha."
   },
   "characterForm": {
     "errors": {
       "name": "Escribí un nombre.",
       "maxHp": "Indicá los puntos de golpe (1 o más).",
-      "initiative": "Entre -100 y 100."
+      "initiative": "Entre -100 y 100.",
+      "level": "Entre 0 y 100."
     },
     "saveError": "No se pudo guardar el personaje.",
     "editTitle": "Editar a {name}",
@@ -724,7 +742,16 @@
     "nobody": "Nadie: es un personaje no jugador",
     "maxHp": "Puntos de golpe máximos",
     "initiative": "Modificador de iniciativa",
-    "initiativeHint": "Destreza y otros bonificadores."
+    "initiativeHint": "Destreza y otros bonificadores.",
+    "newOwnDescription": "Va a ser tuyo: lo vas a poder editar y llevar a otras campañas.",
+    "race": "Raza",
+    "characterClass": "Clase",
+    "level": "Nivel",
+    "affiliation": "Afiliación",
+    "location": "Ubicación",
+    "description": "Descripción",
+    "extraInfo": "Información adicional",
+    "extraInfoHint": "Lo que no entra en otro lado. Para datos con nombre, usá los atributos de la ficha."
   },
   "xp": {
     "errors": {
@@ -757,7 +784,10 @@
     "hpAbbr": "PG",
     "hpOf": "Puntos de golpe de {name}",
     "initAbbr": "Inic.",
-    "initOf": "Modificador de iniciativa de {name}"
+    "initOf": "Modificador de iniciativa de {name}",
+    "replaceTitle": "¿Reemplazar el combate guardado?",
+    "replaceDescription": "{count, plural, one {La campaña ya tiene un combate a medias, con # combatiente.} other {La campaña ya tiene un combate a medias, con # combatientes.}} Si seguís, se reemplaza por el nuevo.",
+    "replace": "Reemplazar"
   },
   "profile": {
     "title": "Mi perfil",
@@ -855,7 +885,24 @@
     "emptyDescription": "Agregá a los personajes y criaturas que participan; después tirá iniciativa para ordenarlos.",
     "order": "Orden de iniciativa",
     "clearTitle": "¿Vaciar el combate?",
-    "clearDescription": "Se quitan todos los combatientes y la ronda vuelve a 1."
+    "clearDescription": "Se quitan todos los combatientes y la ronda vuelve a 1.",
+    "campaignCombat": "Combate de {name}",
+    "localNote": "Este combate no está vinculado a ninguna campaña: queda en esta pestaña (y en las ventanas que abras desde acá) y se mantiene si recargás la página.",
+    "campaignNote": "El combate se guarda en la campaña: podés seguirlo en otra sesión o desde otro dispositivo.",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "saveError": "No se pudo guardar el combate.",
+    "retry": "Reintentar",
+    "startOver": "Empezar de cero",
+    "startOverTitle": "¿Empezar un combate nuevo?",
+    "startOverDescription": "Se borra el combate guardado de la campaña, también en las otras ventanas y dispositivos.",
+    "startOverDone": "Combate borrado. Podés armar uno nuevo.",
+    "archivedReadOnly": "La campaña está archivada: el combate se puede ver, pero no cambiar.",
+    "onlyDirector": "Solo el director de la campaña puede usar el gestor de iniciativa de la campaña.",
+    "loginRequired": "Iniciá sesión para abrir el combate de una campaña.",
+    "login": "Iniciar sesión",
+    "loadError": "No se pudo cargar el combate de la campaña.",
+    "goToCampaign": "Ir a la campaña"
   },
   "pages": {
     "checkingPermissions": "Verificando permisos…",
@@ -907,6 +954,306 @@
     "footer": {
       "navLabel": "Legal",
       "contact": "Contacto"
+    },
+    "verbatimLabel": "Texto literal",
+    "reviewLabel": "Nota para la revisión legal"
+  },
+  "dashboard": {
+    "greeting": "Hola, {name}",
+    "description": "Tus campañas y herramientas para la próxima sesión.",
+    "recentTitle": "Seguí donde quedaste",
+    "recentEmpty": "Cuando abras una campaña, va a aparecer acá para volver rápido.",
+    "openedAt": "Abierta el {date}",
+    "activeTitle": "Campañas activas",
+    "viewAll": "Ver todas",
+    "activeEmptyTitle": "No tenés campañas activas",
+    "activeEmptyDescription": "Creá una para dirigirla o unite a la de tu grupo con el código de invitación.",
+    "toolsTitle": "Herramientas de la mesa",
+    "libraryLine": "Biblioteca de consulta:",
+    "archived": "Archivada"
+  },
+  "toolsPage": {
+    "title": "Herramientas",
+    "description": "Lo que usás durante la partida. Funcionan solas o desde cada campaña.",
+    "initiative": {
+      "title": "Gestor de iniciativa",
+      "text": "Ordená a jugadores y criaturas, avanzá turnos y llevá los puntos de golpe."
+    },
+    "dice": {
+      "title": "Gestor de tiradas",
+      "text": "Tiradas con fórmula (1d20, 2d6+3), historial y tiradas secretas para el director."
+    },
+    "openModes": "Cada herramienta se puede abrir en la página, en una ventana flotante dentro de Goblin Master o en otra ventana del navegador (por ejemplo, en un segundo monitor)."
+  },
+  "libraryPage": {
+    "title": "Biblioteca",
+    "description": "Material de consulta organizado por sistema de rol.",
+    "systems": "Sistemas",
+    "yours": "Tu contenido",
+    "pathfinder": {
+      "title": "Pathfinder",
+      "edition": "1.ª edición",
+      "text": "Reglas, dotes y conjuros oficiales, en español e inglés."
+    },
+    "dnd": {
+      "title": "D&D",
+      "text": "Todavía no hay contenido de Dungeons & Dragons."
+    },
+    "others": {
+      "title": "Otros sistemas",
+      "text": "Espacio para sumar más sistemas de rol."
+    },
+    "homebrew": {
+      "title": "Contenido casero",
+      "text": "Tus reglas, dotes y conjuros propios, para habilitar en tus campañas."
+    },
+    "pfTitle": "Pathfinder",
+    "pfDescription": "Contenido oficial de Pathfinder (1.ª edición) para consultar durante la partida.",
+    "rules": {
+      "title": "Reglas",
+      "text": "Estados, habilidades y aptitudes de armas y armaduras, con su referencia al libro."
+    },
+    "feats": {
+      "title": "Dotes",
+      "text": "Buscá dotes por nombre o tipo y revisá sus prerrequisitos."
+    },
+    "spells": {
+      "title": "Conjuros",
+      "text": "Conjuros por clase y nivel, con componentes, alcance y salvación."
     }
+  },
+  "comingSoon": {
+    "badge": "Próximamente",
+    "backToLibrary": "Volver a la biblioteca",
+    "dnd": {
+      "title": "Todavía no hay contenido de D&D",
+      "text": "La biblioteca está organizada por sistema para sumar Dungeons & Dragons más adelante. Mientras tanto, tus campañas de D&D funcionan igual."
+    },
+    "others": {
+      "title": "Más sistemas, más adelante",
+      "text": "Las campañas y las herramientas no dependen del sistema de rol. El material de consulta de otros sistemas se va a sumar acá."
+    }
+  },
+  "windows": {
+    "minimize": "Minimizar {title}",
+    "restore": "Restaurar {title}",
+    "close": "Cerrar {title}",
+    "popOut": "Abrir {title} en otra ventana",
+    "move": "Mover {title}. Con las flechas se mueve; con Mayús y las flechas cambia el tamaño.",
+    "resize": "Cambiar el tamaño de {title}",
+    "minimizedBar": "Ventanas minimizadas",
+    "openHere": "En la página",
+    "openFloating": "Ventana flotante",
+    "openWindow": "Otra ventana",
+    "launchLabel": "Abrir {title}",
+    "popupBlocked": "El navegador bloqueó la ventana nueva. Permití las ventanas emergentes de este sitio o usá el link.",
+    "popupLink": "Abrir {title} en una pestaña nueva",
+    "withCampaign": "{tool} · {campaign}",
+    "dismiss": "Cerrar aviso"
+  },
+  "characterSheet": {
+    "backToCampaign": "Volver a la campaña",
+    "notFoundTitle": "No encontramos el personaje",
+    "notFoundDescription": "No existe, ya no está en la campaña o el director no lo muestra a los jugadores.",
+    "loadError": "No se pudo cargar la ficha.",
+    "edit": "Editar ficha",
+    "addImage": "Agregar imagen",
+    "changeImage": "Cambiar imagen",
+    "imageInput": "Imagen del personaje",
+    "imageUpdated": "Imagen actualizada.",
+    "imageError": "No se pudo subir la imagen.",
+    "show": "Mostrar a los jugadores",
+    "hide": "Ocultar a los jugadores",
+    "visible": "Visible para los jugadores",
+    "nowVisible": "Los jugadores ya pueden ver este personaje.",
+    "nowHidden": "Los jugadores ya no ven este personaje.",
+    "visibilityError": "No se pudo cambiar la visibilidad.",
+    "archived": "Campaña archivada: solo lectura",
+    "sections": "Secciones de la ficha",
+    "tabs": {
+      "sheet": "Ficha",
+      "attributes": "Atributos",
+      "notes": "Notas"
+    },
+    "description": "Descripción",
+    "extraInfo": "Información adicional",
+    "race": "Raza",
+    "characterClass": "Clase",
+    "level": "Nivel",
+    "maxHp": "Puntos de golpe",
+    "initiative": "Iniciativa",
+    "affiliation": "Afiliación",
+    "location": "Ubicación",
+    "noData": "Sin datos",
+    "attributes": {
+      "intro": "Datos propios del personaje, como \"CA: 18\" o \"Lealtad: alta\". Viajan con él a todas sus campañas.",
+      "introDm": "Los atributos públicos viajan con el personaje a todas sus campañas. Los secretos son solo tuyos y solo de esta campaña.",
+      "add": "Agregar atributo",
+      "listLabel": "Atributos",
+      "emptyTitle": "Sin atributos",
+      "empty": "Todavía no tiene atributos.",
+      "emptyEditable": "Sumá los datos que necesites: números, textos o sí/no.",
+      "dmOnlyBadge": "Solo director",
+      "edit": "Editar {name}",
+      "remove": "Quitar {name}",
+      "removed": "Se quitó {name}.",
+      "removeError": "No se pudo quitar el atributo.",
+      "removeTitle": "¿Quitar {name}?",
+      "removeDescription": "El atributo se borra del personaje.",
+      "removeConfirm": "Quitar",
+      "newTitle": "Nuevo atributo",
+      "editTitle": "Editar {name}",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: CA",
+      "type": "Tipo",
+      "value": "Valor",
+      "types": {
+        "TEXT": "Texto",
+        "NUMBER": "Número",
+        "BOOLEAN": "Sí / No"
+      },
+      "yes": "Sí",
+      "no": "No",
+      "dmOnly": "Solo para el director",
+      "dmOnlyHint": "Los jugadores no lo ven. Queda guardado solo en esta campaña.",
+      "created": "Atributo agregado.",
+      "updated": "Atributo actualizado.",
+      "saveError": "No se pudo guardar el atributo.",
+      "errors": {
+        "name": "Escribí un nombre.",
+        "value": "Escribí un valor.",
+        "number": "Escribí un número (por ejemplo, 18 o 2,5)."
+      }
+    },
+    "notes": {
+      "intro": "Tus notas sobre este personaje en esta campaña. Elegí quién las lee.",
+      "introDm": "Tus notas sobre este personaje en esta campaña. Las personales de los jugadores y las que son solo entre jugadores no te llegan.",
+      "add": "Nueva nota",
+      "listLabel": "Notas",
+      "emptyTitle": "Sin notas",
+      "empty": "Todavía no hay notas que puedas leer.",
+      "byline": "{author} · {date}",
+      "deletedAuthor": "Cuenta eliminada",
+      "edited": "editada",
+      "edit": "Editar la nota {title}",
+      "remove": "Borrar la nota {title}",
+      "removed": "Nota borrada.",
+      "removeError": "No se pudo borrar la nota.",
+      "removeTitle": "¿Borrar la nota «{title}»?",
+      "removeDescription": "La nota se borra para todos los que la leían.",
+      "removeConfirm": "Borrar",
+      "newTitle": "Nueva nota",
+      "editTitle": "Editar nota",
+      "save": "Guardar nota",
+      "title": "Título",
+      "content": "Contenido",
+      "whoReads": "Quién la lee",
+      "created": "Nota guardada.",
+      "updated": "Nota actualizada.",
+      "saveError": "No se pudo guardar la nota.",
+      "errors": {
+        "title": "Escribí un título.",
+        "content": "Escribí el contenido."
+      },
+      "visibility": {
+        "DM_PRIVATE": "Solo el director",
+        "SHARED": "Toda la mesa",
+        "PERSONAL": "Solo yo",
+        "PLAYERS": "Solo jugadores",
+        "PLAYER_DM": "Jugador y director"
+      },
+      "visibilityHint": {
+        "DM_PRIVATE": "Nadie más la ve.",
+        "SHARED": "La ven el director y todos los jugadores de la campaña.",
+        "PERSONAL": "Solo vos. Ni el director la ve.",
+        "PLAYERS": "La ven los jugadores de la campaña. El director no.",
+        "PLAYER_DM": "La ven quien la escribe, el director y el jugador de este personaje. Los demás jugadores no."
+      }
+    }
+  },
+  "dice": {
+    "description": "Tirá con fórmulas (1d20+5, 2d6+3) y sumá modificadores con nombre. El servidor calcula cada tirada.",
+    "formula": "Fórmula",
+    "formulaHint": "Dados y números con + o −: 1d20+5, 2d6+1d4−1. Opcional: 2d20kh1 (el mayor) o 4d6kl1 (el menor).",
+    "formulaRequired": "Escribí una fórmula, por ejemplo 1d20+5.",
+    "quickDice": "Sumar un dado",
+    "addDie": "Sumar un d{sides}",
+    "label": "Situación",
+    "labelHint": "Opcional. Por ejemplo: Percepción, Trepar el muro.",
+    "labelPlaceholder": "Percepción",
+    "character": "Personaje",
+    "noCharacter": "Sin personaje",
+    "modifiers": "Modificadores",
+    "modifiersOf": "Modificadores de {name}",
+    "modifiersHint": "Sumas y restas con nombre, como −5 distraído o +4 mascota atenta.",
+    "modifierValue": "Valor del modificador {n}",
+    "modifierLabel": "Nombre del modificador {n}",
+    "modifierLabelPlaceholder": "distraído",
+    "removeModifier": "Quitar el modificador {n}",
+    "addModifier": "Agregar modificador",
+    "modifiersCount": "{n, plural, one {# modificador} other {# modificadores}}",
+    "modifierInvalid": "Los modificadores tienen que ser números enteros, como +2 o −5.",
+    "inCombat": "Durante el combate",
+    "inCombatHint": "Guarda la ronda del combate actual de la campaña.",
+    "secret": "Tirada secreta",
+    "secretHint": "Solo la ves vos. Los jugadores no la reciben.",
+    "roll": "Tirar",
+    "rollSecret": "Tirar en secreto",
+    "rollGroup": "{n, plural, =0 {Tirar para el grupo} one {Tirar para # objetivo} other {Tirar para # objetivos}}",
+    "secretDone": "Tirada secreta guardada. Solo la ves vos.",
+    "history": "Historial",
+    "emptyTitle": "Todavía no hay tiradas",
+    "emptyText": "Las tiradas que hagas aparecen acá.",
+    "loadMore": "Cargar más",
+    "clear": "Vaciar historial",
+    "clearTitle": "¿Vaciar el historial?",
+    "clearDescription": "Se borran tus tiradas generales. Las de las campañas no se tocan.",
+    "clearLocalDescription": "Se borran las tiradas de esta pestaña.",
+    "personalNote": "Tus tiradas generales quedan guardadas en tu cuenta.",
+    "localNote": "Sin sesión, el historial queda solo en esta pestaña.",
+    "dmNote": "Ves todas las tiradas de la mesa, también las secretas.",
+    "playerNote": "Ves las tiradas públicas de la mesa. Se actualiza solo.",
+    "filterLabel": "Mostrar",
+    "filters": {
+      "all": "Todas",
+      "public": "Públicas",
+      "secret": "Secretas",
+      "mine": "Mías"
+    },
+    "visibility": {
+      "PERSONAL": "General",
+      "PUBLIC": "Pública",
+      "SECRET": "Secreta"
+    },
+    "groupRoll": "Tirada grupal",
+    "groupBadge": "Grupal · {n}",
+    "roundBadge": "Combate · ronda {n}",
+    "hiddenCharacter": "Personaje oculto",
+    "attributeMissing": "No tiene ese atributo: se sumó 0.",
+    "discarded": "descartado",
+    "total": "Total",
+    "loginRequired": "Iniciá sesión para tirar en esta campaña.",
+    "campaignError": "No pudimos abrir la campaña.",
+    "campaignRolls": "Tiradas de {name}",
+    "archivedReadOnly": "La campaña está archivada: podés ver el historial, pero no tirar.",
+    "modeLabel": "Tipo de tirada",
+    "modeSingle": "Individual",
+    "modeGroup": "Grupal",
+    "baseFormula": "Fórmula base",
+    "groupLabelPlaceholder": "Percepción del grupo",
+    "attribute": "Atributo de la ficha",
+    "attributeHint": "Opcional. Se suma el atributo numérico con ese nombre de cada personaje.",
+    "attributePlaceholder": "Percepción",
+    "everyone": "todos",
+    "targets": "Objetivos ({n} de {max})",
+    "noCharacters": "La campaña no tiene personajes. Podés sumar nombres libres.",
+    "freeTarget": "Nombre de otro objetivo",
+    "freeTargetPlaceholder": "Goblin 3",
+    "addTarget": "Agregar",
+    "selectedTargets": "Objetivos elegidos",
+    "removeTarget": "Quitar a {name}",
+    "targetsRequired": "Elegí al menos un objetivo.",
+    "dmOnlyAttributeNote": "En una tirada pública no se usan los atributos marcados como solo para el director: así no se revelan.",
+    "forTarget": "de {name}"
   }
 }

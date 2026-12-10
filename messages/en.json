@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Table assistant for Pathfinder: initiative, spells, feats, rules and campaigns."
+    "description": "Assistant for game masters: campaigns, initiative, dice and a rules library by game system."
   },
   "language": {
     "label": "Language",
@@ -14,7 +14,7 @@
     "feats": "Feats",
     "rules": "Rules",
     "campaigns": "Campaigns",
-    "homebrew": "House rules",
+    "homebrew": "Homebrew",
     "profile": "My profile",
     "admin": "Administration",
     "logout": "Sign out",
@@ -23,14 +23,27 @@
     "skipToContent": "Skip to content",
     "mainLabel": "Main",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "myCampaigns": "My campaigns",
+    "tools": "Tools",
+    "initiativeTool": "Initiative tracker",
+    "diceTool": "Dice roller",
+    "library": "Library",
+    "pathfinder": "Pathfinder",
+    "dnd": "D&D",
+    "otherSystems": "Other systems",
+    "viewTools": "See all tools",
+    "viewLibrary": "Browse the whole library",
+    "soon": "Soon",
+    "account": "Account"
   },
   "footer": {
-    "tagline": "Pathfinder game assistant · UTN Final Project",
+    "tagline": "Game master assistant · UTN Final Project",
     "navLabel": "Secondary"
   },
   "errors": {
-    "sessionExpired": "Your session expired. Sign in again."
+    "sessionExpired": "Your session expired. Sign in again.",
+    "loggedOutElsewhere": "You signed out in another window."
   },
   "validation": {
     "emailRequired": "Enter your email.",
@@ -491,14 +504,14 @@
     "description": "Official compendium content. Anything you add here is visible to every visitor."
   },
   "home": {
-    "toolsTitle": "Tools",
+    "toolsTitle": "Everything for your campaign",
     "requiresAccount": "Requires an account",
     "hero": {
-      "title": "Your Pathfinder table, in order.",
-      "text": "Goblin Master brings together what the game master needs during play: combat order, rules, spells and feats, and campaigns with their players.",
+      "title": "Your tabletop, in order.",
+      "text": "Goblin Master brings together what a game master needs to run campaigns: players and their characters, experience, combat order and a rules library at hand.",
       "openInitiative": "Open initiative tracker",
       "register": "Create account",
-      "note": "The initiative tracker and the lookups work without an account. Sign up for campaigns and homebrew content."
+      "note": "The initiative tracker and the library work without an account. Sign up to run campaigns."
     },
     "sample": {
       "round": "Round {n}",
@@ -522,28 +535,24 @@
       }
     },
     "tools": {
+      "campaigns": {
+        "title": "Campaigns",
+        "text": "Invite your players with a code, manage characters and log the experience of each session."
+      },
       "initiative": {
         "title": "Initiative tracker",
         "text": "Order players and creatures, advance turns and track hit points without paper."
       },
-      "spells": {
-        "title": "Spells",
-        "text": "Look up spells by class and level, with components, range and saving throw."
+      "dice": {
+        "title": "Dice roller",
+        "text": "General and campaign rolls, with secret rolls for the game master."
       },
-      "feats": {
-        "title": "Feats",
-        "text": "Search feats by name or type and check their prerequisites before choosing."
-      },
-      "rules": {
-        "title": "Rules",
-        "text": "Quickly find the rule being argued at the table, with its book reference."
-      },
-      "campaigns": {
-        "title": "Campaigns",
-        "text": "Invite your players with a code, manage characters and log experience."
+      "library": {
+        "title": "Library",
+        "text": "Pathfinder rules, feats and spells to look up at the table. More systems on the way."
       },
       "homebrew": {
-        "title": "Homebrew content",
+        "title": "Homebrew",
         "text": "Create your own rules, spells and feats and enable them in the campaigns you choose."
       }
     }
@@ -580,7 +589,7 @@
     }
   },
   "campaigns": {
-    "title": "Campaigns",
+    "title": "My campaigns",
     "indexDescription": "The campaigns you run and the ones you play in.",
     "youRun": "You run it",
     "archived": "Archived",
@@ -635,7 +644,12 @@
     "leaveTitle": "Leave the campaign?",
     "leaveDescription": "You will stop seeing it. To come back, the GM has to share the code with you again.",
     "left": "You left {name}.",
-    "copyFailed": "Could not copy. Select the code and copy it manually."
+    "copyFailed": "Could not copy. Select the code and copy it manually.",
+    "participants": "Participants",
+    "participantsAria": "Participants of {name}",
+    "toolsTitle": "Campaign tools",
+    "toolsNote": "The combat is saved in the campaign. Rolls are shared with the whole table; only you see the secret ones.",
+    "toolsNotePlayer": "Roll with your character: the whole table sees the rolls."
   },
   "joinCampaign": {
     "codeRequired": "Enter the code your game master gave you.",
@@ -698,19 +712,23 @@
     "emptyPlayer": "The game master hasn't added characters yet.",
     "pcs": "Player characters",
     "npcs": "Non-player characters",
-    "readOnly": "Read only",
-    "readOnlyNote": "Only the game master edits characters.",
     "updated": "Character updated.",
     "created": "Character created.",
     "removeTitle": "Remove {name} from the campaign?",
     "removeDescription": "The character no longer appears in this campaign. You can add it back later.",
-    "removeConfirm": "Remove from campaign"
+    "removeConfirm": "Remove from campaign",
+    "hidden": "Hidden from players",
+    "yours": "Yours",
+    "level": "level {level}",
+    "newOwn": "Create my character",
+    "playerNote": "You see the player characters and the NPCs the game master shows. Edit your characters from their sheet."
   },
   "characterForm": {
     "errors": {
       "name": "Enter a name.",
       "maxHp": "Enter the hit points (1 or more).",
-      "initiative": "Between -100 and 100."
+      "initiative": "Between -100 and 100.",
+      "level": "Between 0 and 100."
     },
     "saveError": "The character could not be saved.",
     "editTitle": "Edit {name}",
@@ -724,7 +742,16 @@
     "nobody": "Nobody: it's a non-player character",
     "maxHp": "Maximum hit points",
     "initiative": "Initiative modifier",
-    "initiativeHint": "Dexterity and other bonuses."
+    "initiativeHint": "Dexterity and other bonuses.",
+    "newOwnDescription": "It will be yours: you can edit it and bring it to other campaigns.",
+    "race": "Race",
+    "characterClass": "Class",
+    "level": "Level",
+    "affiliation": "Affiliation",
+    "location": "Location",
+    "description": "Description",
+    "extraInfo": "Additional information",
+    "extraInfoHint": "Anything that doesn't fit elsewhere. For named data, use the sheet's attributes."
   },
   "xp": {
     "errors": {
@@ -757,7 +784,10 @@
     "hpAbbr": "HP",
     "hpOf": "Hit points of {name}",
     "initAbbr": "Init.",
-    "initOf": "Initiative modifier of {name}"
+    "initOf": "Initiative modifier of {name}",
+    "replaceTitle": "Replace the saved combat?",
+    "replaceDescription": "{count, plural, one {The campaign already has a combat in progress, with # combatant.} other {The campaign already has a combat in progress, with # combatants.}} If you continue, it's replaced by the new one.",
+    "replace": "Replace"
   },
   "profile": {
     "title": "My profile",
@@ -855,7 +885,24 @@
     "emptyDescription": "Add the characters and creatures taking part; then roll initiative to order them.",
     "order": "Initiative order",
     "clearTitle": "Clear the combat?",
-    "clearDescription": "All combatants are removed and the round goes back to 1."
+    "clearDescription": "All combatants are removed and the round goes back to 1.",
+    "campaignCombat": "{name} combat",
+    "localNote": "This combat isn't linked to any campaign: it stays in this tab (and in the windows you open from here) and survives a page reload.",
+    "campaignNote": "The combat is saved in the campaign: you can continue it in another session or from another device.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveError": "The combat couldn't be saved.",
+    "retry": "Retry",
+    "startOver": "Start over",
+    "startOverTitle": "Start a new combat?",
+    "startOverDescription": "The campaign's saved combat is deleted, in other windows and devices too.",
+    "startOverDone": "Combat deleted. You can set up a new one.",
+    "archivedReadOnly": "The campaign is archived: you can view the combat, but not change it.",
+    "onlyDirector": "Only the campaign's game master can use the campaign's initiative tracker.",
+    "loginRequired": "Sign in to open a campaign's combat.",
+    "login": "Sign in",
+    "loadError": "The campaign's combat couldn't be loaded.",
+    "goToCampaign": "Go to the campaign"
   },
   "pages": {
     "checkingPermissions": "Checking permissions…",
@@ -907,6 +954,306 @@
     "footer": {
       "navLabel": "Legal",
       "contact": "Contact"
+    },
+    "verbatimLabel": "Verbatim text",
+    "reviewLabel": "Note for legal review"
+  },
+  "dashboard": {
+    "greeting": "Hi, {name}",
+    "description": "Your campaigns and tools for the next session.",
+    "recentTitle": "Pick up where you left off",
+    "recentEmpty": "When you open a campaign, it will show up here so you can get back quickly.",
+    "openedAt": "Opened on {date}",
+    "activeTitle": "Active campaigns",
+    "viewAll": "See all",
+    "activeEmptyTitle": "You have no active campaigns",
+    "activeEmptyDescription": "Create one to run it or join your group's with the invite code.",
+    "toolsTitle": "Table tools",
+    "libraryLine": "Reference library:",
+    "archived": "Archived"
+  },
+  "toolsPage": {
+    "title": "Tools",
+    "description": "What you use during play. They work on their own or from each campaign.",
+    "initiative": {
+      "title": "Initiative tracker",
+      "text": "Order players and creatures, advance turns and track hit points."
+    },
+    "dice": {
+      "title": "Dice roller",
+      "text": "Formula rolls (1d20, 2d6+3), history and secret rolls for the game master."
+    },
+    "openModes": "Each tool can open on the page, in a floating window inside Goblin Master or in another browser window (for example, on a second monitor)."
+  },
+  "libraryPage": {
+    "title": "Library",
+    "description": "Reference material organized by game system.",
+    "systems": "Systems",
+    "yours": "Your content",
+    "pathfinder": {
+      "title": "Pathfinder",
+      "edition": "1st edition",
+      "text": "Official rules, feats and spells, in Spanish and English."
+    },
+    "dnd": {
+      "title": "D&D",
+      "text": "There is no Dungeons & Dragons content yet."
+    },
+    "others": {
+      "title": "Other systems",
+      "text": "Room to add more game systems."
+    },
+    "homebrew": {
+      "title": "Homebrew",
+      "text": "Your own rules, feats and spells, to enable in your campaigns."
+    },
+    "pfTitle": "Pathfinder",
+    "pfDescription": "Official Pathfinder (1st edition) content to look up during play.",
+    "rules": {
+      "title": "Rules",
+      "text": "Conditions, skills and weapon and armor qualities, with their book reference."
+    },
+    "feats": {
+      "title": "Feats",
+      "text": "Search feats by name or type and check their prerequisites."
+    },
+    "spells": {
+      "title": "Spells",
+      "text": "Spells by class and level, with components, range and saving throw."
     }
+  },
+  "comingSoon": {
+    "badge": "Coming soon",
+    "backToLibrary": "Back to the library",
+    "dnd": {
+      "title": "There is no D&D content yet",
+      "text": "The library is organized by system so Dungeons & Dragons can be added later. Meanwhile, your D&D campaigns work just the same."
+    },
+    "others": {
+      "title": "More systems, later on",
+      "text": "Campaigns and tools don't depend on the game system. Reference material for other systems will be added here."
+    }
+  },
+  "windows": {
+    "minimize": "Minimize {title}",
+    "restore": "Restore {title}",
+    "close": "Close {title}",
+    "popOut": "Open {title} in another window",
+    "move": "Move {title}. Arrow keys move it; Shift and the arrow keys resize it.",
+    "resize": "Resize {title}",
+    "minimizedBar": "Minimized windows",
+    "openHere": "On the page",
+    "openFloating": "Floating window",
+    "openWindow": "New window",
+    "launchLabel": "Open {title}",
+    "popupBlocked": "The browser blocked the new window. Allow pop-ups for this site or use the link.",
+    "popupLink": "Open {title} in a new tab",
+    "withCampaign": "{tool} · {campaign}",
+    "dismiss": "Dismiss"
+  },
+  "characterSheet": {
+    "backToCampaign": "Back to the campaign",
+    "notFoundTitle": "We couldn't find the character",
+    "notFoundDescription": "It doesn't exist, it's no longer in the campaign, or the game master doesn't show it to players.",
+    "loadError": "The sheet couldn't be loaded.",
+    "edit": "Edit sheet",
+    "addImage": "Add image",
+    "changeImage": "Change image",
+    "imageInput": "Character image",
+    "imageUpdated": "Image updated.",
+    "imageError": "The image couldn't be uploaded.",
+    "show": "Show to players",
+    "hide": "Hide from players",
+    "visible": "Visible to players",
+    "nowVisible": "Players can now see this character.",
+    "nowHidden": "Players no longer see this character.",
+    "visibilityError": "The visibility couldn't be changed.",
+    "archived": "Archived campaign: read-only",
+    "sections": "Sheet sections",
+    "tabs": {
+      "sheet": "Sheet",
+      "attributes": "Attributes",
+      "notes": "Notes"
+    },
+    "description": "Description",
+    "extraInfo": "Additional information",
+    "race": "Race",
+    "characterClass": "Class",
+    "level": "Level",
+    "maxHp": "Hit points",
+    "initiative": "Initiative",
+    "affiliation": "Affiliation",
+    "location": "Location",
+    "noData": "No data",
+    "attributes": {
+      "intro": "The character's own data, such as \"AC: 18\" or \"Loyalty: high\". They travel with it to all its campaigns.",
+      "introDm": "Public attributes travel with the character to all its campaigns. Secret ones are only yours and only for this campaign.",
+      "add": "Add attribute",
+      "listLabel": "Attributes",
+      "emptyTitle": "No attributes",
+      "empty": "It has no attributes yet.",
+      "emptyEditable": "Add the data you need: numbers, text or yes/no.",
+      "dmOnlyBadge": "GM only",
+      "edit": "Edit {name}",
+      "remove": "Remove {name}",
+      "removed": "{name} was removed.",
+      "removeError": "The attribute couldn't be removed.",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "The attribute is deleted from the character.",
+      "removeConfirm": "Remove",
+      "newTitle": "New attribute",
+      "editTitle": "Edit {name}",
+      "name": "Name",
+      "namePlaceholder": "E.g.: AC",
+      "type": "Type",
+      "value": "Value",
+      "types": {
+        "TEXT": "Text",
+        "NUMBER": "Number",
+        "BOOLEAN": "Yes / No"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "dmOnly": "Game master only",
+      "dmOnlyHint": "Players don't see it. It's saved only in this campaign.",
+      "created": "Attribute added.",
+      "updated": "Attribute updated.",
+      "saveError": "The attribute couldn't be saved.",
+      "errors": {
+        "name": "Enter a name.",
+        "value": "Enter a value.",
+        "number": "Enter a number (for example, 18 or 2.5)."
+      }
+    },
+    "notes": {
+      "intro": "Your notes about this character in this campaign. Choose who reads them.",
+      "introDm": "Your notes about this character in this campaign. Players' personal notes and players-only notes don't reach you.",
+      "add": "New note",
+      "listLabel": "Notes",
+      "emptyTitle": "No notes",
+      "empty": "There are no notes you can read yet.",
+      "byline": "{author} · {date}",
+      "deletedAuthor": "Deleted account",
+      "edited": "edited",
+      "edit": "Edit the note {title}",
+      "remove": "Delete the note {title}",
+      "removed": "Note deleted.",
+      "removeError": "The note couldn't be deleted.",
+      "removeTitle": "Delete the note “{title}”?",
+      "removeDescription": "The note is deleted for everyone who could read it.",
+      "removeConfirm": "Delete",
+      "newTitle": "New note",
+      "editTitle": "Edit note",
+      "save": "Save note",
+      "title": "Title",
+      "content": "Content",
+      "whoReads": "Who reads it",
+      "created": "Note saved.",
+      "updated": "Note updated.",
+      "saveError": "The note couldn't be saved.",
+      "errors": {
+        "title": "Enter a title.",
+        "content": "Write the content."
+      },
+      "visibility": {
+        "DM_PRIVATE": "Game master only",
+        "SHARED": "Whole table",
+        "PERSONAL": "Only me",
+        "PLAYERS": "Players only",
+        "PLAYER_DM": "Player and GM"
+      },
+      "visibilityHint": {
+        "DM_PRIVATE": "Nobody else sees it.",
+        "SHARED": "The game master and every player in the campaign see it.",
+        "PERSONAL": "Only you. Not even the game master sees it.",
+        "PLAYERS": "The campaign's players see it. The game master doesn't.",
+        "PLAYER_DM": "The author, the game master and this character's player see it. Other players don't."
+      }
+    }
+  },
+  "dice": {
+    "description": "Roll formulas (1d20+5, 2d6+3) and add named modifiers. The server computes every roll.",
+    "formula": "Formula",
+    "formulaHint": "Dice and numbers with + or −: 1d20+5, 2d6+1d4−1. Optional: 2d20kh1 (highest) or 4d6kl1 (lowest).",
+    "formulaRequired": "Enter a formula, for example 1d20+5.",
+    "quickDice": "Add a die",
+    "addDie": "Add a d{sides}",
+    "label": "Situation",
+    "labelHint": "Optional. For example: Perception, Climb the wall.",
+    "labelPlaceholder": "Perception",
+    "character": "Character",
+    "noCharacter": "No character",
+    "modifiers": "Modifiers",
+    "modifiersOf": "Modifiers for {name}",
+    "modifiersHint": "Named bonuses and penalties, like −5 distracted or +4 alert pet.",
+    "modifierValue": "Value of modifier {n}",
+    "modifierLabel": "Name of modifier {n}",
+    "modifierLabelPlaceholder": "distracted",
+    "removeModifier": "Remove modifier {n}",
+    "addModifier": "Add modifier",
+    "modifiersCount": "{n, plural, one {# modifier} other {# modifiers}}",
+    "modifierInvalid": "Modifiers must be whole numbers, like +2 or −5.",
+    "inCombat": "During combat",
+    "inCombatHint": "Stores the round of the campaign's current combat.",
+    "secret": "Secret roll",
+    "secretHint": "Only you see it. Players don't receive it.",
+    "roll": "Roll",
+    "rollSecret": "Roll secretly",
+    "rollGroup": "{n, plural, =0 {Roll for the group} one {Roll for # target} other {Roll for # targets}}",
+    "secretDone": "Secret roll saved. Only you see it.",
+    "history": "History",
+    "emptyTitle": "No rolls yet",
+    "emptyText": "The rolls you make show up here.",
+    "loadMore": "Load more",
+    "clear": "Clear history",
+    "clearTitle": "Clear the history?",
+    "clearDescription": "Your general rolls are deleted. Campaign rolls are not affected.",
+    "clearLocalDescription": "The rolls in this tab are deleted.",
+    "personalNote": "Your general rolls are saved to your account.",
+    "localNote": "Without signing in, the history stays in this tab only.",
+    "dmNote": "You see every roll at the table, including the secret ones.",
+    "playerNote": "You see the table's public rolls. It updates on its own.",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All",
+      "public": "Public",
+      "secret": "Secret",
+      "mine": "Mine"
+    },
+    "visibility": {
+      "PERSONAL": "General",
+      "PUBLIC": "Public",
+      "SECRET": "Secret"
+    },
+    "groupRoll": "Group roll",
+    "groupBadge": "Group · {n}",
+    "roundBadge": "Combat · round {n}",
+    "hiddenCharacter": "Hidden character",
+    "attributeMissing": "Doesn't have that attribute: 0 was added.",
+    "discarded": "discarded",
+    "total": "Total",
+    "loginRequired": "Sign in to roll in this campaign.",
+    "campaignError": "We couldn't open the campaign.",
+    "campaignRolls": "{name} rolls",
+    "archivedReadOnly": "The campaign is archived: you can see the history, but not roll.",
+    "modeLabel": "Roll type",
+    "modeSingle": "Single",
+    "modeGroup": "Group",
+    "baseFormula": "Base formula",
+    "groupLabelPlaceholder": "Party Perception",
+    "attribute": "Sheet attribute",
+    "attributeHint": "Optional. Each character's numeric attribute with that name is added.",
+    "attributePlaceholder": "Perception",
+    "everyone": "everyone",
+    "targets": "Targets ({n} of {max})",
+    "noCharacters": "The campaign has no characters. You can add free names.",
+    "freeTarget": "Name of another target",
+    "freeTargetPlaceholder": "Goblin 3",
+    "addTarget": "Add",
+    "selectedTargets": "Chosen targets",
+    "removeTarget": "Remove {name}",
+    "targetsRequired": "Choose at least one target.",
+    "dmOnlyAttributeNote": "A public roll doesn't use attributes marked as game master only, so they aren't revealed.",
+    "forTarget": "for {name}"
   }
 }

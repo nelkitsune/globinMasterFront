@@ -47,3 +47,11 @@ export async function uploadCampaignImage(campaignId: number, file: File): Promi
   if (!data?.imageUrl) throw new Error(translateError("imageMissing"));
   return { imageUrl: data.imageUrl };
 }
+
+/** Sube la imagen de un personaje (quien lo creó, su jugador o el director). */
+export async function uploadCharacterImage(characterId: number, file: File): Promise<{ imageUrl: string }> {
+  validateImageFile(file);
+  const { data } = await http.post(`/api/characters/${characterId}/image`, toFormData(file), multipart);
+  if (!data?.imageUrl) throw new Error(translateError("imageMissing"));
+  return { imageUrl: data.imageUrl };
+}

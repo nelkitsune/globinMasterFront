@@ -18,15 +18,16 @@ import { listMyRules } from "@/api/rulesApi";
 import { useAsync } from "@/hooks/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import { Button, EmptyState, ErrorState, IconButton, Modal, Skeleton, toast } from "@/components/ui";
+import { ROUTES } from "@/lib/routes";
 
 type Kind = "rules" | "feats" | "spells";
 type Item = { id: number; name: string };
 
 /** Los textos de cada tipo están en campaignHomebrew.kinds.<kind>. */
 const KINDS: Record<Kind, { href: (id: number) => string }> = {
-  rules: { href: (id) => `/reglas/${id}` },
-  feats: { href: (id) => `/dotes/${id}` },
-  spells: { href: (id) => `/conjuros/${id}` },
+  rules: { href: (id) => ROUTES.pf.rule(id) },
+  feats: { href: (id) => ROUTES.pf.feat(id) },
+  spells: { href: (id) => ROUTES.pf.spell(id) },
 };
 
 const actions = {
@@ -69,7 +70,7 @@ function AddModal({ kind, enabledIds, campaignId, onClose, onChanged }: { kind: 
         <EmptyState
           icon="scroll"
           title={(mine.data ?? []).length === 0 ? t("noneCreated") : t("allEnabled")}
-          action={<Link href="/reglas-caseras" className="font-semibold text-moss-700 hover:underline">{t("goToHomebrew")}</Link>}
+          action={<Link href={ROUTES.library.homebrew} className="font-semibold text-moss-700 hover:underline">{t("goToHomebrew")}</Link>}
         />
       ) : (
         <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line">

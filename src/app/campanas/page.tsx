@@ -1,62 +1,20 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { getMyCampaignsFiltered, type Campaign, type CampaignFilterStatus } from "@/api/campaignsApi";
+import { getMyCampaignsFiltered, type CampaignFilterStatus } from "@/api/campaignsApi";
 import { useAsync, useDebouncedValue } from "@/hooks/useAsync";
 import { useAuthStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/cn";
-import { Badge, Button, EmptyState, ErrorState, Icon, PageHeader, SearchInput, Skeleton, toast } from "@/components/ui";
-import { BrandMark } from "@/components/layout/BrandMark";
+import { Button, EmptyState, ErrorState, PageHeader, SearchInput, Skeleton, toast } from "@/components/ui";
+import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import { CampaignFormModal } from "@/components/campaigns/CampaignFormModal";
 import { JoinCampaignModal } from "@/components/campaigns/JoinCampaignModal";
+import { ROUTES } from "@/lib/routes";
 
 const FILTERS: CampaignFilterStatus[] = ["active", "archived", "all"];
-
-function CampaignCard({ c, isOwner }: { c: Campaign; isOwner: boolean }) {
-  const t = useTranslations("campaigns");
-  return (
-    <Link
-      href={`/campanas/${c.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper transition-colors hover:border-moss-400"
-    >
-      <div className="relative aspect-[16/7] overflow-hidden bg-moss-800">
-        {c.imageUrl ? (
-          <Image
-            src={c.imageUrl}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-moss-300/60">
-            <BrandMark size={56} />
-          </div>
-        )}
-        <div className="absolute left-3 top-3 flex gap-1.5">
-          {isOwner ? <Badge tone="brass">{t("youRun")}</Badge> : null}
-          {!c.active ? <Badge>{t("archived")}</Badge> : null}
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-5">
-        <h2 className="font-display text-xl font-bold group-hover:text-moss-700">{c.name}</h2>
-        {c.game_system || c.setting ? (
-          <p className="text-sm italic text-ink-faint">{[c.game_system, c.setting].filter(Boolean).join(" · ")}</p>
-        ) : null}
-        {c.description ? <p className="line-clamp-2 text-ink-soft">{c.description}</p> : null}
-        <p className="mt-auto flex items-center gap-1.5 pt-2 text-sm text-ink-faint">
-          <Icon name="users" size={16} />
-          {t("members", { count: c.membersCount ?? 0 })}
-        </p>
-      </div>
-    </Link>
-  );
-}
 
 function CampanasContent() {
   const t = useTranslations("campaigns");
@@ -68,8 +26,19 @@ function CampanasContent() {
   const [createOpen, setCreateOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
 
-  const campaigns = useAsync(() => getMyCampaignsFiltered(status, name), [status, name]);
-  const list = campaigns.data ?? [];
+  // Se traen todas una vez (la búsqueda por nombre sigue en el servidor) y el estado se filtra
+  // acá, para mostrar el total de cada pestaña. En "Todas", las archivadas van al final.
+  const campaigns = useAsync(() => getMyCampaignsFiltered("all", name), [name]);
+  const all = campaigns.data ?? [];
+  const counts: Record<CampaignFilterStatus, number> = {
+    active: all.filter((c) => c.active).length,
+    archived: all.filter((c) => !c.active).length,
+    all: all.length,
+  };
+  const list =
+    status === "all"
+      ? [...all.filter((c) => c.active), ...all.filter((c) => !c.active)]
+      : all.filter((c) => c.active === (status === "active"));
 
   return (
     <>
@@ -98,6 +67,7 @@ function CampanasContent() {
               )}
             >
               {t(`filters.${f}`)}
+              {campaigns.data ? <span className="tabular">{` (${counts[f]})`}</span> : null}
             </button>
           ))}
         </div>
@@ -143,7 +113,7 @@ function CampanasContent() {
         onClose={() => setCreateOpen(false)}
         onSaved={(c) => {
           toast.success(t("created"));
-          router.push(`/campanas/${c.id}`);
+          router.push(ROUTES.campaign(c.id));
         }}
       />
       <JoinCampaignModal
@@ -151,7 +121,7 @@ function CampanasContent() {
         onClose={() => setJoinOpen(false)}
         onJoined={(c) => {
           toast.success(t("joined", { name: c.name }));
-          router.push(`/campanas/${c.id}`);
+          router.push(ROUTES.campaign(c.id));
         }}
       />
     </>

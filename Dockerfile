@@ -15,7 +15,8 @@ ENV BACKEND_URL=$BACKEND_URL \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# public/ puede no existir (git no guarda carpetas vacías): se crea para que el COPY de abajo no falle.
+RUN mkdir -p public && npm run build
 
 FROM node:24-alpine AS run
 WORKDIR /app

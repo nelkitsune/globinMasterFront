@@ -5,7 +5,11 @@ import { authApi, type LoginPayload, type RegisterPayload, type AuthResponse } f
 import { hasSessionHint } from "@/lib/http";
 import { getErrorMessage, translateError } from "@/lib/errors";
 import { fromAuthDto, normalizeRole, type SessionUser } from "@/types/user";
-import { useIniciativaStore } from "@/store/useIniciativaStore";
+import { clearLocalCombat } from "@/lib/iniciativa/localCombat";
+import { clearLocalRolls } from "@/lib/dice/localHistory";
+import { resetCampaignCombats } from "@/lib/iniciativa/campaignCombat";
+import { announceSession } from "@/lib/sessionChannel";
+import { useWorkspaceStore } from "@/store/useWorkspaceStore";
 
 interface AuthState {
   user: SessionUser | null;
@@ -19,8 +23,45 @@ interface AuthState {
   login: (payload: LoginPayload) => Promise<SessionUser>;
   register: (payload: RegisterPayload) => Promise<SessionUser>;
   logout: () => Promise<void>;
+  /** Otra ventana cerró la sesión: se cierra acá sin volver a llamar al backend. */
+  endSessionFromOtherWindow: () => void;
+  /** Otra ventana inició sesión: se vuelve a preguntar al backend quién es el usuario. */
+  refreshSession: () => Promise<void>;
   clearError: () => void;
   setUser: (user: SessionUser | null) => void;
+}
+
+/** Último usuario con sesión en este navegador: las ventanas de campaña guardadas son suyas. */
+export const DEVICE_OWNER_KEY = "gm:sesion:usuario";
+
+/**
+ * Si la sesión anterior terminó sin cerrarse (venció, o se borraron las cookies) y ahora entra
+ * otro usuario o nadie, se borra lo que quedó del anterior: sus ventanas de campaña, su combate
+ * y sus tiradas locales. Sin esto, la disposición guardada en localStorage le mostraría a otra
+ * persona las ventanas (y el nombre) de campañas ajenas.
+ */
+export async function claimDevice(userId: number | null): Promise<void> {
+  let previous: string | null = null;
+  try {
+    previous = localStorage.getItem(DEVICE_OWNER_KEY);
+  } catch {
+    return;
+  }
+  const current = userId === null ? null : String(userId);
+  if (previous !== null && previous !== current) {
+    clearLocalCombat();
+    clearLocalRolls();
+    resetCampaignCombats();
+    // Si la disposición todavía no se leyó, se lee primero: si no, se perderían las ventanas locales.
+    if (!useWorkspaceStore.persist.hasHydrated()) await useWorkspaceStore.persist.rehydrate();
+    useWorkspaceStore.getState().closeCampaignWindows();
+  }
+  try {
+    if (current === null) localStorage.removeItem(DEVICE_OWNER_KEY);
+    else localStorage.setItem(DEVICE_OWNER_KEY, current);
+  } catch {
+    // Sin localStorage no hay disposición guardada que limpiar.
+  }
 }
 
 /**
@@ -36,12 +77,23 @@ export const useAuthStore = create<AuthState>((set, get) => {
       throw new Error(translateError("invalidSession"));
     }
     const user = fromAuthDto(response.user);
+    void claimDevice(user.id);
     set({ user, isAuthenticated: true, hydrated: true, loading: false, error: null });
+    announceSession("login");
     return user;
   };
 
+  /** Borra lo que dependía de la sesión: combates y ventanas de campañas, y el combate y las tiradas locales. */
   const clearSession = () => {
-    useIniciativaStore.getState().resetStore();
+    clearLocalCombat();
+    clearLocalRolls();
+    resetCampaignCombats();
+    useWorkspaceStore.getState().closeCampaignWindows();
+    try {
+      localStorage.removeItem(DEVICE_OWNER_KEY);
+    } catch {
+      // Sin localStorage no hay nada guardado.
+    }
     set({ user: null, isAuthenticated: false, error: null, loading: false, hydrated: true });
   };
 
@@ -55,14 +107,17 @@ export const useAuthStore = create<AuthState>((set, get) => {
     hydrate: async () => {
       if (typeof window === "undefined" || get().hydrated) return;
       if (!hasSessionHint()) {
+        await claimDevice(null);
         set({ hydrated: true });
         return;
       }
       try {
         const user = fromAuthDto(await authApi.me());
+        await claimDevice(user.id);
         set({ user, isAuthenticated: true, hydrated: true });
       } catch {
-        // Sesión vencida o revocada: se sigue como visitante.
+        // Sesión vencida o revocada: se sigue como visitante, sin lo que dejó el usuario anterior.
+        await claimDevice(null);
         set({ user: null, isAuthenticated: false, hydrated: true });
       }
     },
@@ -91,8 +146,18 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     logout: async () => {
       clearSession();
+      announceSession("logout");
       // El backend invalida la sesión y borra las cookies. Si falla, la sesión local ya se cerró.
       await authApi.logout().catch(() => undefined);
+    },
+
+    endSessionFromOtherWindow: () => {
+      if (get().isAuthenticated) clearSession();
+    },
+
+    refreshSession: async () => {
+      set({ hydrated: false });
+      await get().hydrate();
     },
 
     clearError: () => set({ error: null }),

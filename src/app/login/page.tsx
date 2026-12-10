@@ -9,9 +9,10 @@ import { navigateAfterAuth } from "@/lib/afterAuth";
 import { validateLoginForm } from "@/lib/validation";
 import { Alert, Button, Field, Input, LoadingState } from "@/components/ui";
 import { AuthCard } from "@/components/layout/AuthCard";
+import { ROUTES } from "@/lib/routes";
 
 /** Solo se permiten destinos internos para evitar redirecciones abiertas. */
-const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : "/campanas");
+const safeNext = (value: string | null) => (value && value.startsWith("/") && !value.startsWith("//") ? value : ROUTES.home);
 
 function LoginForm() {
   const t = useTranslations("auth");

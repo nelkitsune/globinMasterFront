@@ -1,5 +1,6 @@
 import { http } from "@/lib/http";
 import type { Localizable, ReadOptions, Translations } from "@/types/content";
+import { ROUTES } from "@/lib/routes";
 
 // ==== Tipos de respuesta paginada ====
 export interface PaginatedResponse<T> {
@@ -117,7 +118,7 @@ export interface FeatText {
   source?: string | null;
 }
 
-const buildFeatHref = (id: number) => `/dotes/${id}`;
+const buildFeatHref = (id: number) => ROUTES.pf.feat(id);
 
 const mapConditionToUI = (c: ApiPrereqCondition): PrereqUI => {
   switch (c.kind) {

@@ -1,38 +1,95 @@
 "use client";
 
-import Image from "next/image";
+import { CloudImage } from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ButtonLink, Icon, IconButton } from "@/components/ui";
+import { Badge, ButtonLink, Icon, IconButton } from "@/components/ui";
+import { ROUTES } from "@/lib/routes";
 import { BrandMark } from "./BrandMark";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NavDropdown, isActivePath, type NavLinkItem, type NavSection } from "./NavDropdown";
 
-type NavKey = "home" | "initiative" | "spells" | "feats" | "rules" | "campaigns" | "homebrew";
-type NavItem = { href: string; key: NavKey; auth?: boolean };
+type NavGroup = { key: "tools" | "library"; label: string; sections: NavSection[]; footer: NavLinkItem };
 
-const NAV_ITEMS: NavItem[] = [
-  { href: "/iniciativa", key: "initiative" },
-  { href: "/conjuros", key: "spells" },
-  { href: "/dotes", key: "feats" },
-  { href: "/reglas", key: "rules" },
-  { href: "/campanas", key: "campaigns", auth: true },
-  { href: "/reglas-caseras", key: "homebrew", auth: true },
-];
+/**
+ * Organización de la navegación: campañas primero, después las herramientas de mesa y, al final,
+ * la biblioteca de consulta por sistema de rol. Un sistema nuevo se suma en la sección de la
+ * biblioteca (y su ruta en src/lib/routes.ts).
+ */
+function useNavGroups(isAuthenticated: boolean): NavGroup[] {
+  const t = useTranslations("nav");
+  return [
+    {
+      key: "tools",
+      label: t("tools"),
+      sections: [
+        {
+          links: [
+            { href: ROUTES.tools.initiative, label: t("initiativeTool") },
+            { href: ROUTES.tools.dice, label: t("diceTool") },
+          ],
+        },
+      ],
+      footer: { href: ROUTES.tools.index, label: t("viewTools") },
+    },
+    {
+      key: "library",
+      label: t("library"),
+      sections: [
+        {
+          heading: t("pathfinder"),
+          links: [
+            { href: ROUTES.pf.rules, label: t("rules") },
+            { href: ROUTES.pf.feats, label: t("feats") },
+            { href: ROUTES.pf.spells, label: t("spells") },
+          ],
+        },
+        {
+          links: [
+            { href: ROUTES.library.dnd, label: t("dnd"), badge: t("soon") },
+            { href: ROUTES.library.others, label: t("otherSystems"), badge: t("soon") },
+            ...(isAuthenticated ? [{ href: ROUTES.library.homebrew, label: t("homebrew") }] : []),
+          ],
+        },
+      ],
+      footer: { href: ROUTES.library.index, label: t("viewLibrary") },
+    },
+  ];
+}
 
-const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+const isActive = isActivePath;
 
 function Avatar({ name, url }: { name: string; url?: string | null }) {
   if (url) {
-    return <Image src={url} alt="" width={32} height={32} className="h-8 w-8 rounded-full border border-line object-cover" />;
+    return <CloudImage src={url} alt="" width={32} height={32} className="h-8 w-8 rounded-full border border-line object-cover" />;
   }
   return (
     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-moss-600 text-sm font-bold text-vellum">
       {name.charAt(0).toUpperCase()}
     </span>
+  );
+}
+
+function MobileLink({ href, label, badge, active }: { href: string; label: string; badge?: string; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center justify-between gap-2 border-b border-line py-3 font-display text-xl",
+        active ? "font-bold text-moss-800" : "text-ink"
+      )}
+    >
+      <span className="flex items-center gap-2">
+        {label}
+        {badge ? <Badge tone="brass">{badge}</Badge> : null}
+      </span>
+      {active ? <span className="h-2 w-2 rounded-full bg-moss-600" /> : null}
+    </Link>
   );
 }
 
@@ -86,11 +143,11 @@ function UserMenu() {
             <p className="truncate text-xs text-ink-faint">{user.email}</p>
           </div>
           <div className="pt-1.5">
-            <Link role="menuitem" href="/perfil" className={itemClass} onClick={() => setOpen(false)}>
+            <Link role="menuitem" href={ROUTES.profile} className={itemClass} onClick={() => setOpen(false)}>
               <Icon name="user" size={16} /> {t("profile")}
             </Link>
             {user.role === "ADMIN" ? (
-              <Link role="menuitem" href="/admin" className={itemClass} onClick={() => setOpen(false)}>
+              <Link role="menuitem" href={ROUTES.admin} className={itemClass} onClick={() => setOpen(false)}>
                 <Icon name="key" size={16} /> {t("admin")}
               </Link>
             ) : null}
@@ -101,7 +158,7 @@ function UserMenu() {
               onClick={() => {
                 setOpen(false);
                 logout();
-                router.push("/login");
+                router.push(ROUTES.login);
               }}
             >
               <Icon name="logout" size={16} /> {t("logout")}
@@ -137,7 +194,11 @@ export default function NavBar() {
     };
   }, [mobileOpen]);
 
-  const items = NAV_ITEMS.filter((item) => !item.auth || isAuthenticated);
+  const groups = useNavGroups(isAuthenticated);
+  const topLinks = [
+    { href: ROUTES.home, label: t("home") },
+    ...(isAuthenticated ? [{ href: ROUTES.campaigns, label: t("myCampaigns") }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-line">
@@ -158,7 +219,7 @@ export default function NavBar() {
 
         <nav aria-label={t("mainLabel")} className="hidden flex-1 lg:block">
           <ul className="flex items-center gap-1">
-            {items.map((item) => {
+            {topLinks.map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <li key={item.href}>
@@ -170,12 +231,17 @@ export default function NavBar() {
                       active ? "text-moss-800" : "text-ink-soft hover:bg-moss-50 hover:text-ink"
                     )}
                   >
-                    {t(item.key)}
+                    {item.label}
                     {active ? <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-moss-600" /> : null}
                   </Link>
                 </li>
               );
             })}
+            {groups.map((group) => (
+              <li key={group.key}>
+                <NavDropdown label={group.label} sections={group.sections} footer={group.footer} />
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -185,10 +251,10 @@ export default function NavBar() {
             <UserMenu />
           ) : (
             <>
-              <ButtonLink href="/login" variant="ghost" size="sm">
+              <ButtonLink href={ROUTES.login} variant="ghost" size="sm">
                 {t("login")}
               </ButtonLink>
-              <ButtonLink href="/register" size="sm">
+              <ButtonLink href={ROUTES.register} size="sm">
                 {t("register")}
               </ButtonLink>
             </>
@@ -209,25 +275,35 @@ export default function NavBar() {
         <div id="menu-movil" className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-y-auto border-t border-line bg-paper lg:hidden">
           <nav aria-label={t("mainLabel")} className="mx-auto max-w-6xl px-4 py-4">
             <ul className="flex flex-col">
-              {[{ href: "/", key: "home" as NavKey }, ...items].map((item) => {
-                const active = item.href === "/" ? pathname === "/" : isActive(pathname, item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex items-center justify-between border-b border-line py-3.5 font-display text-xl",
-                        active ? "font-bold text-moss-800" : "text-ink"
-                      )}
-                    >
-                      {t(item.key)}
-                      {active ? <span className="h-2 w-2 rounded-full bg-moss-600" /> : null}
-                    </Link>
-                  </li>
-                );
-              })}
+              {topLinks.map((item) => (
+                <li key={item.href}>
+                  <MobileLink href={item.href} label={item.label} active={isActive(pathname, item.href)} />
+                </li>
+              ))}
             </ul>
+            {groups.map((group) => (
+              <section key={group.key} aria-labelledby={`movil-${group.key}`} className="mt-5">
+                <h2 id={`movil-${group.key}`} className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+                  {group.label}
+                </h2>
+                {group.sections.map((section, i) => (
+                  <div key={section.heading ?? i}>
+                    {section.heading ? <p className="mt-3 text-sm font-semibold text-ink-soft">{section.heading}</p> : null}
+                    <ul className="flex flex-col">
+                      {section.links.map((link) => (
+                        <li key={link.href}>
+                          <MobileLink href={link.href} label={link.label} badge={link.badge} active={isActive(pathname, link.href)} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                <Link href={group.footer.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-moss-700 hover:underline">
+                  {group.footer.label}
+                  <Icon name="chevronRight" size={14} />
+                </Link>
+              </section>
+            ))}
             <div className="mt-6 flex flex-col gap-2">
               <LanguageSwitcher className="mb-2 self-start" />
               {isAuthenticated && user ? (
@@ -239,11 +315,11 @@ export default function NavBar() {
                       <p className="truncate text-sm text-ink-faint">{user.email}</p>
                     </div>
                   </div>
-                  <ButtonLink href="/perfil" variant="secondary" icon="user">
+                  <ButtonLink href={ROUTES.profile} variant="secondary" icon="user">
                     {t("profile")}
                   </ButtonLink>
                   {user.role === "ADMIN" ? (
-                    <ButtonLink href="/admin" variant="secondary" icon="key">
+                    <ButtonLink href={ROUTES.admin} variant="secondary" icon="key">
                       {t("admin")}
                     </ButtonLink>
                   ) : null}
@@ -252,7 +328,7 @@ export default function NavBar() {
                     className="mt-2 inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold text-blood hover:bg-blood-soft"
                     onClick={() => {
                       logout();
-                      router.push("/login");
+                      router.push(ROUTES.login);
                     }}
                   >
                     <Icon name="logout" /> {t("logout")}
@@ -260,10 +336,10 @@ export default function NavBar() {
                 </>
               ) : (
                 <>
-                  <ButtonLink href="/login" variant="secondary">
+                  <ButtonLink href={ROUTES.login} variant="secondary">
                     {t("login")}
                   </ButtonLink>
-                  <ButtonLink href="/register">{t("register")}</ButtonLink>
+                  <ButtonLink href={ROUTES.register}>{t("register")}</ButtonLink>
                 </>
               )}
             </div>

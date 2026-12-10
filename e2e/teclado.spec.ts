@@ -19,7 +19,7 @@ async function tabUntil(page: Page, match: (text: string) => boolean, max = 40) 
 
 // A11Y-01
 test("A11Y-01 el primer Tab ofrece saltar al contenido y lleva al main", async ({ page }) => {
-  await page.goto("/conjuros");
+  await page.goto("/biblioteca/pathfinder/conjuros");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Saltar al contenido" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -73,7 +73,7 @@ test("A11Y-03 modal con teclado: foco adentro, Tab no se escapa, Esc cierra y de
 
 // A11Y-04
 test("A11Y-04 buscar un conjuro y abrir la ficha con el teclado", async ({ page }) => {
-  await page.goto("/conjuros");
+  await page.goto("/biblioteca/pathfinder/conjuros");
   await page.getByLabel("Buscar conjuro por nombre").first().focus();
   await page.keyboard.type("Bola de fuego");
   await expect(page.getByRole("link", { name: /Bola de fuego/ }).first()).toBeVisible();

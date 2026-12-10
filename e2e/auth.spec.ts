@@ -50,7 +50,8 @@ test("E-03b cerrar sesión invalida la sesión también en otros navegadores", a
   const p2 = await c2.newPage();
   await p2.goto("/login");
   await login(p2, user);
-  await expect(p2).toHaveURL(/\/campanas$/);
+  // Sin "next", el login lleva al inicio (el dashboard).
+  await expect(p2).toHaveURL(/\/$/);
 
   await p1.getByRole("button", { name: user.username }).first().click();
   await p1.getByRole("menuitem", { name: "Cerrar sesión" }).click();

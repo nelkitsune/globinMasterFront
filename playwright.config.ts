@@ -7,7 +7,10 @@ import { defineConfig, devices } from "@playwright/test";
  * Requisitos: MySQL de Docker levantado, gm_test creada e importada, y el jar compilado
  * (`./mvnw -DskipTests package` en GoblinMaster). Ver docs/testing.md.
  */
-const API = "http://localhost:8081";
+// E2E_API_PORT permite mover el backend si el 8081 está ocupado por otro programa
+// (reuseExistingServer tomaría a ese programa por el backend).
+const API_PORT = process.env.E2E_API_PORT ?? "8081";
+const API = `http://localhost:${API_PORT}`;
 const WEB = "http://localhost:3001";
 
 export default defineConfig({
@@ -31,12 +34,13 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 120_000,
       env: {
-        SERVER_PORT: "8081",
+        SERVER_PORT: API_PORT,
         DB_URL: "jdbc:mysql://localhost:3307/gm_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
         CORS_ALLOWED_ORIGINS: WEB,
         // Todos los escenarios registran usuarios desde la misma IP: el límite real se prueba en el backend (SE-05).
         RATE_LIMIT_REGISTER_PER_IP: "100000",
         RATE_LIMIT_LOGIN_PER_IP: "100000",
+        RATE_LIMIT_DICE_PER_MINUTE: "100000",
       },
     },
     {

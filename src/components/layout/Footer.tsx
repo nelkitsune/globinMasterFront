@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { ROUTES } from "@/lib/routes";
 import { BrandMark } from "./BrandMark";
+
+/** Accesos del pie, en el mismo orden que la barra principal. Los textos salen de nav.<clave>. */
+const FOOTER_LINKS = [
+  [ROUTES.campaigns, "myCampaigns"],
+  [ROUTES.tools.initiative, "initiativeTool"],
+  [ROUTES.tools.index, "tools"],
+  [ROUTES.library.index, "library"],
+  [ROUTES.pf.rules, "rules"],
+  [ROUTES.pf.feats, "feats"],
+  [ROUTES.pf.spells, "spells"],
+] as const;
 
 /** Enlaces legales del pie. Los nombres salen de legal.docs.<slug>.name. */
 const LEGAL_LINKS = ["terminos", "privacidad", "cookies", "propiedad-intelectual", "normas-comunidad"] as const;
@@ -21,10 +33,9 @@ export default async function Footer() {
         </div>
         <nav aria-label={t("navLabel")}>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
-            <li><Link className="hover:text-moss-700" href="/iniciativa">{nav("initiative")}</Link></li>
-            <li><Link className="hover:text-moss-700" href="/conjuros">{nav("spells")}</Link></li>
-            <li><Link className="hover:text-moss-700" href="/dotes">{nav("feats")}</Link></li>
-            <li><Link className="hover:text-moss-700" href="/reglas">{nav("rules")}</Link></li>
+            {FOOTER_LINKS.map(([href, key]) => (
+              <li key={href}><Link className="hover:text-moss-700" href={href}>{nav(key)}</Link></li>
+            ))}
           </ul>
         </nav>
       </div>

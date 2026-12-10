@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/store/useAuthStore";
+import { ROUTES } from "@/lib/routes";
 import { LoadingState } from "@/components/ui";
 
 /** Muestra el contenido solo con sesión iniciada; si no, lleva al login. */
@@ -16,7 +17,8 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (hydrated && !isAuthenticated) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      // Con la query: ?campana= y los filtros tienen que sobrevivir al login.
+      router.replace(`${ROUTES.login}?next=${encodeURIComponent(pathname + window.location.search)}`);
     }
   }, [hydrated, isAuthenticated, router, pathname]);
 

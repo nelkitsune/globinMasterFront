@@ -16,6 +16,24 @@ describe("middleware", () => {
     expect(location.searchParams.get("next")).toBe("/campanas/4?tab=pjs");
   });
 
+  it("RT-04 el contenido casero es privado; la biblioteca, las herramientas y el inicio no", () => {
+    expect(middleware(req("/biblioteca/contenido-casero")).status).toBe(307);
+    for (const path of ["/", "/biblioteca", "/biblioteca/pathfinder/conjuros/885", "/herramientas/iniciativa", "/herramientas/tiradas"]) {
+      expect(middleware(req(path)).headers.get("location"), path).toBeNull();
+    }
+  });
+
+  it("RT-06 las herramientas y sus ventanas son públicas, pero con ?campana= piden sesión", () => {
+    for (const path of ["/ventana/iniciativa", "/ventana/tiradas", "/herramientas/iniciativa"]) {
+      expect(middleware(req(path)).headers.get("location"), path).toBeNull();
+    }
+    const res = middleware(req("/ventana/iniciativa?campana=4"));
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).searchParams.get("next")).toBe("/ventana/iniciativa?campana=4");
+    expect(middleware(req("/herramientas/iniciativa?campana=4")).status).toBe(307);
+    expect(middleware(req("/ventana/iniciativa?campana=4", "gm_session=x")).headers.get("location")).toBeNull();
+  });
+
   it("una ruta privada con la cookie de sesión sigue y lleva CSP", () => {
     const res = middleware(req("/perfil", "gm_session=x"));
     expect(res.headers.get("location")).toBeNull();
@@ -32,8 +50,8 @@ describe("middleware", () => {
   });
 
   it("cada respuesta lleva un nonce distinto y se lo pasa a Next en la petición", () => {
-    const a = middleware(req("/conjuros"));
-    const b = middleware(req("/conjuros"));
+    const a = middleware(req("/biblioteca/pathfinder/conjuros"));
+    const b = middleware(req("/biblioteca/pathfinder/conjuros"));
     const nonce = (r: Response) => r.headers.get("content-security-policy")!.match(/'nonce-([^']+)'/)![1];
     expect(nonce(a)).not.toBe(nonce(b));
     expect(a.headers.get("x-middleware-request-x-nonce")).toBe(nonce(a));

@@ -15,6 +15,8 @@ export type Campaign = {
   updatedAt?: string;
   deletedAt?: string | null;
   membersCount: number;
+  /** Solo en getRecentCampaigns: cuándo la abrió el usuario por última vez. */
+  lastOpenedAt?: string | null;
 };
 
 export type CampaignFilterStatus = "all" | "active" | "archived";
@@ -50,6 +52,15 @@ export const getMyCampaignsFiltered = async (status: CampaignFilterStatus = "all
   const params: Record<string, string> = { status };
   if (name?.trim()) params.name = name.trim();
   return (await http.get<Campaign[]>(CAMPAIGNS_API, { params })).data;
+};
+
+/** Últimas campañas que abrió el usuario (acceso rápido del dashboard). */
+export const getRecentCampaigns = async (limit = 4): Promise<Campaign[]> =>
+  (await http.get<Campaign[]>(`${CAMPAIGNS_API}/recent`, { params: { limit } })).data;
+
+/** Registra que el usuario abrió la campaña, para "últimas usadas". */
+export const markCampaignOpened = async (id: number): Promise<void> => {
+  await http.post(`${CAMPAIGNS_API}/${id}/opened`);
 };
 
 export const getCampaignById = async (id: number): Promise<Campaign> =>

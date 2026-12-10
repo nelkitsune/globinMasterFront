@@ -79,7 +79,11 @@ export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
 const splitRow = (line: string) =>
   line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 
-export function parseLegalMarkdown(source: string): ParsedLegalDoc {
+/** Nombres accesibles de los bloques especiales (llegan traducidos desde la página). */
+export type LegalLabels = { verbatim: string; review: string };
+const DEFAULT_LABELS: LegalLabels = { verbatim: "Texto literal", review: "Nota para la revisión legal" };
+
+export function parseLegalMarkdown(source: string, labels: LegalLabels = DEFAULT_LABELS): ParsedLegalDoc {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   const headings: LegalHeading[] = [];
@@ -129,7 +133,7 @@ export function parseLegalMarkdown(source: string): ParsedLegalDoc {
       // Tiene scroll propio: con tabIndex se puede enfocar y desplazar con el teclado (axe:
       // scrollable-region-focusable).
       blocks.push(
-        <pre key={key()} className="legal-verbatim" tabIndex={0} role="region" aria-label="Texto literal">
+        <pre key={key()} className="legal-verbatim" tabIndex={0} role="region" aria-label={labels.verbatim}>
           {code.join("\n")}
         </pre>,
       );
@@ -150,7 +154,7 @@ export function parseLegalMarkdown(source: string): ParsedLegalDoc {
       const inner = parseLegalMarkdown(quote.join("\n")).body;
       blocks.push(
         review ? (
-          <aside key={key()} className="legal-review" aria-label="Nota para la revisión legal">
+          <aside key={key()} className="legal-review" aria-label={labels.review}>
             <p className="legal-review-label">Revisar con un abogado</p>
             {inner}
           </aside>

@@ -58,9 +58,10 @@ http.interceptors.response.use(
       return http(config);
     }
 
-    // Sesión vencida o revocada: avisamos a la app para que cierre la sesión.
+    // Sesión vencida o revocada: avisamos a la app, que la cierra si estaba iniciada. No se mira
+    // la cookie gm_auth: si la sesión se cerró en otra ventana, el backend ya la borró.
     const url = config?.url ?? "";
-    if (status === 401 && !url.includes("/auth/login") && !url.includes("/auth/register") && hasSessionHint()) {
+    if (status === 401 && typeof window !== "undefined" && !url.includes("/auth/login") && !url.includes("/auth/register")) {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
 

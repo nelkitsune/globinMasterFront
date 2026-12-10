@@ -5,8 +5,9 @@ vi.mock("@/api/authApi", () => ({
 }));
 
 import { authApi } from "@/api/authApi";
-import { useAuthStore } from "./useAuthStore";
+import { DEVICE_OWNER_KEY, useAuthStore } from "./useAuthStore";
 import { useIniciativaStore } from "./useIniciativaStore";
+import { useWorkspaceStore } from "./useWorkspaceStore";
 
 const dto = { id: 7, username: "ana", email: "ana@example.com", role: "USER", userCode: "GM-1", locale: "es" };
 const initial = useAuthStore.getState();
@@ -31,10 +32,41 @@ describe("useAuthStore", () => {
     expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: true, hydrated: true });
   });
 
-  it("no guarda nada de la sesión en localStorage", async () => {
+  it("no guarda la sesión en localStorage: solo el id del último usuario del dispositivo", async () => {
+    localStorage.clear();
     vi.mocked(authApi.login).mockResolvedValue({ user: dto } as never);
     await useAuthStore.getState().login({ email: "a@b.co", password: "x" });
-    expect(window.localStorage.length).toBe(0);
+    await Promise.resolve();
+    expect(Object.keys(localStorage)).toEqual([DEVICE_OWNER_KEY]);
+    expect(localStorage.getItem(DEVICE_OWNER_KEY)).toBe("7");
+  });
+
+  // WS-09 (Etapa 5): la sesión venció sin cerrarse y entra otra persona en el mismo navegador.
+  it("WS-09: si entra otro usuario se borran las ventanas de campaña, el combate y las tiradas del anterior", async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem(DEVICE_OWNER_KEY, "99");
+    useWorkspaceStore.setState({ windows: [], topZ: 0 });
+    useWorkspaceStore.getState().open("initiative");
+    useWorkspaceStore.getState().open("dice", 12, "Campaña ajena");
+    sessionStorage.setItem("gm:tiradas:local", "[1]");
+    setSessionHint();
+    vi.mocked(authApi.me).mockResolvedValue(dto as never);
+    await useAuthStore.getState().hydrate();
+    expect(useWorkspaceStore.getState().windows.map((w) => w.id)).toEqual(["initiative:local"]);
+    expect(sessionStorage.getItem("gm:tiradas:local")).toBeNull();
+    expect(localStorage.getItem(DEVICE_OWNER_KEY)).toBe("7");
+  });
+
+  it("WS-10: el mismo usuario que vuelve conserva sus ventanas de campaña", async () => {
+    localStorage.clear();
+    localStorage.setItem(DEVICE_OWNER_KEY, "7");
+    useWorkspaceStore.setState({ windows: [], topZ: 0 });
+    useWorkspaceStore.getState().open("dice", 12, "Mi campaña");
+    setSessionHint();
+    vi.mocked(authApi.me).mockResolvedValue(dto as never);
+    await useAuthStore.getState().hydrate();
+    expect(useWorkspaceStore.getState().windows.map((w) => w.id)).toEqual(["dice:12"]);
   });
 
   it("un login fallido guarda el error y no abre la sesión", async () => {

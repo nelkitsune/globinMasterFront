@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CloudImage } from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,7 @@ import { fromProfileDto } from "@/types/user";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Badge, Button, Card, DataItem, Field, Icon, Input, PageHeader, Section, Skeleton, toast } from "@/components/ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { ROUTES } from "@/lib/routes";
 
 function CopyCode({ code }: { code: string }) {
   const t = useTranslations("campaigns");
@@ -112,7 +113,7 @@ function ProfileContent() {
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <div className="relative">
             {user.avatar_url ? (
-              <Image src={user.avatar_url} alt="" width={128} height={128} className="h-32 w-32 rounded-full border border-line object-cover" />
+              <CloudImage src={user.avatar_url} alt="" width={128} height={128} className="h-32 w-32 rounded-full border border-line object-cover" />
             ) : (
               <span className="flex h-32 w-32 items-center justify-center rounded-full bg-moss-600 font-display text-5xl font-bold text-vellum">
                 {user.username.charAt(0).toUpperCase()}
@@ -191,7 +192,7 @@ function ProfileContent() {
               </div>
             </div>
             <Link
-              href="/reglas-caseras"
+              href={ROUTES.library.homebrew}
               className="shrink-0 font-semibold text-moss-700 underline-offset-2 hover:underline"
             >
               {t("homebrewLink")}

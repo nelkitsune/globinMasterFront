@@ -30,6 +30,14 @@ describe("ProtectedRoute", () => {
     expect(screen.queryByText("privado")).toBeNull();
   });
 
+  it("FC-05b: conserva la query en la ruta de vuelta (Etapa 5)", () => {
+    window.history.replaceState(null, "", "/campanas/3?pestana=personajes");
+    useAuthStore.setState({ hydrated: true, isAuthenticated: false });
+    renderWithIntl(<ProtectedRoute><p>privado</p></ProtectedRoute>);
+    expect(replace).toHaveBeenCalledWith("/login?next=%2Fcampanas%2F3%3Fpestana%3Dpersonajes");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("con sesión muestra el contenido", () => {
     useAuthStore.setState({ hydrated: true, isAuthenticated: true });
     renderWithIntl(<ProtectedRoute><p>privado</p></ProtectedRoute>);

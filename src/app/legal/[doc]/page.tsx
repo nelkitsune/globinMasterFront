@@ -13,7 +13,8 @@ export const generateStaticParams = () => LEGAL_DOCS.map((doc) => ({ doc }));
 const load = cache(async (doc: string) => {
   if (!isLegalDoc(doc)) return undefined;
   const source = await readLegalDoc(doc);
-  return { source, parsed: parseLegalMarkdown(source) };
+  const t = await getTranslations("legal");
+  return { source, parsed: parseLegalMarkdown(source, { verbatim: t("verbatimLabel"), review: t("reviewLabel") }) };
 });
 
 type Props = { params: Promise<{ doc: string }> };

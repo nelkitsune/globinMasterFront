@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import { create, createStore, type StateCreator, type StoreApi } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export type TipoCombatiente = "pj" | "npc-enemigo" | "npc-aliado" | "npc-neutral";
 
@@ -17,9 +18,14 @@ export interface Combatiente {
   actualmenteTurno?: boolean;
   /** Fuera de combate (muerto o inconsciente): se salta al avanzar turnos. */
   derribado?: boolean;
+  /** Personaje de la campaña del que salió (para guardarlo vinculado). */
+  characterId?: number;
 }
 
-type IniciativaState = {
+/** Lo que se guarda y se sincroniza entre ventanas. */
+export type IniciativaData = { lista: Combatiente[]; asalto: number };
+
+export type IniciativaState = {
   lista: Combatiente[];
   asalto: number;
   agregarALista: (personaje: Combatiente) => void;
@@ -47,7 +53,7 @@ const mover = (lista: Combatiente[], id: number, delta: -1 | 1) => {
   return nueva;
 };
 
-export const useIniciativaStore = create<IniciativaState>((set) => ({
+const slice: StateCreator<IniciativaState> = (set) => ({
   lista: [],
   asalto: 1,
 
@@ -115,4 +121,26 @@ export const useIniciativaStore = create<IniciativaState>((set) => ({
   moverAbajo: (id) => set((s) => ({ lista: mover(s.lista, id, 1) })),
 
   resetStore: () => set({ lista: [], asalto: 1 }),
-}));
+});
+
+export type IniciativaStore = StoreApi<IniciativaState>;
+
+/** Un combate independiente (por ejemplo, el de una campaña). */
+export const createIniciativaStore = (): IniciativaStore => createStore<IniciativaState>()(slice);
+
+export const LOCAL_COMBAT_STORAGE_KEY = "gm:iniciativa:local";
+
+/**
+ * Combate sin campaña. Se guarda en sessionStorage: sobrevive a una recarga accidental de la
+ * pestaña (y la ventana que se abre desde ella arranca con una copia), pero no queda guardado en
+ * el navegador ni en el backend. skipHydration: lo restaura IniciativaTool al montarse, para que
+ * el HTML del servidor (lista vacía) coincida con el primer render.
+ */
+export const useIniciativaStore = create<IniciativaState>()(
+  persist(slice, {
+    name: LOCAL_COMBAT_STORAGE_KEY,
+    storage: createJSONStorage(() => sessionStorage),
+    partialize: (s) => ({ lista: s.lista, asalto: s.asalto }),
+    skipHydration: true,
+  })
+);

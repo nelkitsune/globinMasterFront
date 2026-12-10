@@ -24,7 +24,7 @@
 
 | Servicio | Puerto | Detalle |
 |---|---|---|
-| Backend | 8081 | El jar de `../GoblinMaster/target`, sobre la base **`gm_test`**, separada de la de desarrollo |
+| Backend | 8081 (o `E2E_API_PORT`) | El jar de `../GoblinMaster/target`, sobre la base **`gm_test`**, separada de la de desarrollo. Si otro programa ocupa el 8081, Playwright lo tomaría por el backend (`reuseExistingServer`): corré con `E2E_API_PORT=8082 npm run test:e2e` |
 | Frontend | 3001 | Compilado en `.next-e2e`, para no pisar el build ni el servidor de desarrollo |
 
 Proyectos de Playwright:
@@ -63,6 +63,17 @@ Proyectos de Playwright:
 | FU-04 | `useIniciativaStore`: tirada ordenada con desempate por modificador, avanzar turno salteando derribados, nueva ronda, mover y eliminar al combatiente activo | U |
 | FU-05 | `i18n/client`: lectura y escritura de la cookie `NEXT_LOCALE` | U |
 | FU-06 | `featDisplay` / `spellDisplay`: etiquetas en es y en | U |
+| RT-05..06 | `lib/routes` y `middleware`: la campaña de una herramienta va solo como `?campana=` (nunca un token); las herramientas y sus ventanas (`/ventana/*`) son públicas, pero con `?campana=` piden sesión | U |
+| CB-01..02 | Canal del combate entre ventanas (`BroadcastChannel`): publica los cambios propios, aplica los ajenos sin volver a publicarlos, ignora otros combates y responde el saludo de una ventana nueva | U |
+| CB-03..07 | Combate de campaña: conversión con el formato del backend (y acotado de valores), carga y guardado agrupado con la versión, 409 que recarga el del backend, "Empezar de cero", sin guardado si está archivada, 403 como prohibido | U |
+| CB-08 | Combate sin campaña: se restaura de `sessionStorage` (no de `localStorage`) y se borra al cerrar sesión | U |
+| RT-07 | `lib/routes`: la ficha de un personaje cuelga de su campaña y queda bajo un prefijo privado | U |
+| NT-01..03 | `lib/characters/noteVisibility`: el director no ofrece las visibilidades de jugadores y solo comparte "con el jugador" si el PJ tiene uno; el jugador elige entre las cuatro suyas; se propone la más reservada | U |
+| CS-F1..F2 | `AttributesPanel`: valores por tipo (número, sí/no), distintivo de los secretos, sin botones sin permiso ni con la campaña archivada | U |
+| CS-F3..F4 | `NotesPanel`: el director solo ve las opciones que le corresponden y puede borrar lo que lee sin editarlo; un jugador escribe una nota personal por defecto y aparece arriba | U |
+| WS-01..04 | `useWorkspaceStore`: varias ventanas (una por herramienta y contexto), reabrir trae adelante, enfocar, minimizar y restaurar sin perder la posición, límites de pantalla y de la barra, disposición en `localStorage` y cierre de las ventanas de campañas al cerrar sesión | U |
+| SS-01..03 | Sesión entre ventanas: el logout avisa a las otras y borra combates y ventanas de campañas; un aviso de otra ventana cierra la sesión sin llamar al backend; un 401 avisa aunque `gm_auth` ya no exista | U |
+| RT-01..04 | `lib/routes`: cada redirección vieja apunta a una página que existe y no encadena; ninguna ruta vieja conserva su página; las rutas de la navegación tienen página; el contenido casero es privado y la biblioteca, las herramientas y el inicio no (middleware) | U |
 | SH-01 | `lib/csp`: en producción los scripts solo corren con el nonce (`'strict-dynamic'`, sin `unsafe-eval` ni `unsafe-inline`); `frame-ancestors`, `object-src` y `connect-src` cerrados; imágenes de Cloudinary y `blob:`; en desarrollo suma `unsafe-eval` y `ws:`; nonce de 128 bits distinto en cada llamada | U |
 | LG-01 | `parseLegalMarkdown`: títulos con id estable, `[COMPLETAR]` resaltado, notas `[!REVISAR]`, tablas, listas y bloques literales; no genera HTML ni enlaces `javascript:` | U |
 | LG-02 | Los seis documentos legales existen, tienen versión y nombre en los dos idiomas, sus enlaces internos llevan a páginas reales, la versión coincide con `app.legal.terms-version` del backend y el aviso de la Community Use Policy de Paizo está textual (documento y pie) | U |
@@ -79,9 +90,18 @@ Proyectos de Playwright:
 | FC-03 | `ContentLanguageToggle`: muestra ES/EN solo si hay dos idiomas, y un aviso si el contenido está en otro idioma | C |
 | FC-04 | `LanguageSwitcher`: escribe la cookie y llama a `updatePreferences` solo con sesión | C |
 | FC-05 | `ProtectedRoute` / `AdminGuard`: redirigen sin sesión o sin rol | C |
+| FC-05b | Etapa 5: `ProtectedRoute` conserva la query (`?campana=`, pestañas) en el `next` del login | C |
 | FC-06 | Formularios de login y registro: validan antes de enviar y muestran el error del backend | C |
 | FC-07 | `GestorIniciativa`: agregar combatientes en grupo (numerados), tirar iniciativa y vaciar con confirmación | C |
+| NV-01..05 | `NavBar`: sin sesión no aparecen Mis campañas ni Contenido casero; con sesión el orden es Inicio · Mis campañas · Herramientas · Biblioteca; el desplegable abre y cierra con Escape devolviendo el foco; el grupo se marca activo según la ruta; el menú móvil tiene las mismas secciones | C |
+| DS-01..03 | `Dashboard`: sin sesión muestra la portada; con sesión, las recientes y las activas antes que las herramientas, con el acceso a Participantes; estado vacío | C |
+| WS-05..07 | `FloatingWindow`: diálogo no modal con nombre; abrir en otra ventana, minimizar (oculta sin desmontar) y cerrar; mover con las flechas y redimensionar con Mayús + flechas; tocarla la pasa adelante | C |
 | FC-08 | Estados de `useAsync`: carga, error con reintento, recarga al cambiar el idioma y dato inicial del servidor sin repetir la primera carga | C |
+| WS-08 | Etapa 5: dejar una campaña cierra solo sus ventanas flotantes | U |
+| WS-09..10 | Etapa 5: si la sesión anterior no se cerró y entra otro usuario (o nadie), se borran las ventanas de campaña, el combate y las tiradas locales del anterior; el mismo usuario las conserva. En `localStorage` queda solo el id del último usuario (`gm:sesion:usuario`), nunca el token | U |
+| SC-01 | Etapa 5: el canal `gm:sesion` entrega `login`, `logout` y `locale` (cambio de idioma en las otras ventanas) e ignora lo demás | U |
+| NV-03 | Etapa 5: el link a Tiradas ya no lleva "Pronto" | C |
+| DT-01..05 | Gestor de tiradas (Etapa 4): `RollCard` (total, dados descartados tachados, modificadores con nombre, distintivos), PNJ oculto anónimo y grupal por objetivo; `RollForm` y `GroupRollForm` arman el cuerpo del pedido (dados rápidos, modificadores, personaje, secreta solo para el director, objetivos con sus modificadores); utilidades e historial local (máximo 50, se vacía) | C |
 
 ### 2.3 E2E
 
@@ -96,7 +116,7 @@ Proyectos de Playwright:
 | E-07 | Gestor de iniciativa: agregar, tirar, avanzar turnos y derribar | E |
 | E-08 | Contenido casero: crear una regla con las dos pestañas, habilitarla en la campaña y que el jugador la vea | E |
 | E-09 | Responsive (`@mobile`): menú móvil, navegación y formulario de campaña en Pixel 7 | E |
-| E-10 | Accesibilidad: axe (WCAG 2.2 AA) en 16 vistas: las 8 públicas, `/legal`, `/legal/privacidad`, `/legal/propiedad-intelectual`, `/campanas`, `/perfil`, `/reglas-caseras`, el formulario de campaña abierto y el detalle de una campaña. Espera a que terminen las animaciones antes de analizar | E |
+| E-10 | Accesibilidad: axe (WCAG 2.2 AA) en 22 vistas: las 16 públicas (inicio, biblioteca, herramientas, fichas, D&D, login, registro y legales), y con sesión el dashboard, `/campanas`, `/perfil`, `/biblioteca/contenido-casero`, el formulario de campaña abierto y el detalle de una campaña. Espera a que terminen las animaciones antes de analizar | E |
 | LG-03 | Los documentos legales se abren desde el pie, muestran el aviso de borrador y el de Paizo; "Contacto" lleva a la sección; un documento inexistente da 404 | E |
 | LG-04 | El registro no avanza sin aceptar los términos: error en la casilla (`aria-invalid`), enlaces en otra pestaña; al marcarla, se crea la cuenta | E |
 | A11Y-01 | Teclado: el primer Tab ofrece "Saltar al contenido" y lleva al `main` | E |
@@ -106,7 +126,27 @@ Proyectos de Playwright:
 | E-11 | Consola sin errores durante E-01 | E |
 | E-03b | Cerrar sesión invalida la sesión también en otro navegador | E |
 | E-12 | Baja de cuenta: contraseña incorrecta, baja, redirección y login imposible después | E |
-| SH-07 | La CSP no rompe nada: recorre 9 páginas con sesión, sin violaciones de CSP en la consola y sin `<script>` sin nonce; la navegación del lado del cliente funciona | E |
+| RF1-01 | Dashboard: después del registro se llega a `/`, la campaña creada aparece en "Campañas activas" y, al abrirla, en "Seguí donde quedaste"; "Participantes" abre `?tab=jugadores` | E |
+| RF1-02 | "Mis campañas": pestañas Activas / Archivadas con sus totales | E |
+| RF1-03 | Las rutas viejas (`/conjuros/885`, `/reglas-caseras`, `/iniciativa`, `/spells/885`, `/dashboard`…) responden 308 directo a la nueva | E |
+| RF1-04 | Desplegables de la barra con el teclado: Enter abre, Tab entra, Escape cierra y devuelve el foco, y al navegar se cierran | E |
+| RF1-05 | D&D, Otros sistemas y el gestor de tiradas responden 200 con el aviso "Próximamente" | E |
+| RF2-01 | Dos ventanas flotantes: arrastrar, redimensionar, pasar adelante, minimizar y restaurar; siguen abiertas, en el mismo lugar y con el mismo combate al navegar y al recargar | E |
+| RF2-02 | Ventana independiente (`/ventana/iniciativa`, sin barra): comparte el combate en las dos direcciones y sigue funcionando al cerrar la principal | E |
+| RF2-03 | Combate de campaña: se guarda, otro navegador lo abre por `/ventana/...?campana=` (pasando por el login), "Empezar de cero" lo borra y el primer navegador, con la versión vieja, recibe 409 y carga el del backend | E |
+| RF2-04 | Un jugador no ve las herramientas de la campaña ni puede usar su combate aunque abra la URL; la API le da 403 sin filtrar datos | E |
+| RF2-05 | Cerrar sesión en una ventana la cierra en las otras sin recargar (y cierra las flotantes de la campaña); axe sin violaciones con una ventana flotante abierta y en `/ventana/iniciativa` | E |
+| RF3-01 | Director y jugador en dos navegadores: el PNJ entra oculto (el jugador no lo ve ni abriendo su URL), el jugador crea su PJ sin elegir dueño, el director muestra el PNJ y el jugador lo ve sin poder editarlo | E |
+| RF3-02 | El jugador suma un atributo y una nota personal; el director suma un atributo secreto y una nota privada y no ve la personal; el jugador no recibe el secreto ni la nota del director (tampoco en la API); axe sin violaciones en la ficha, como director y como jugador | E |
+| RF4-01 | Sin sesión: tirada con dado rápido y modificador; la ventana independiente y la flotante comparten el historial y lo que tira cada una aparece en las otras | E |
+| RF4-02 | Director y jugador: el jugador ve "Herramientas de la campaña" solo con tiradas; el director tira una secreta, una pública y una grupal (atributo, modificador propio y nombre libre); el jugador ve la pública y la grupal con el PNJ oculto anónimo, nunca la secreta ni las opciones del director (tampoco en la API); la tirada del jugador le llega al director con el refresco; axe sin violaciones | E |
+| RF4-03 | Fórmula inválida: el mensaje del servidor con la posición, y no se tira | E |
+| RF5-01 | Etapa 5, partida completa: director y jugador en contextos separados; PJ, PNJ oculto con atributo secreto, nota privada y personal; combate en una ventana independiente; tirada secreta y pública desde la ventana flotante (con la ronda); el jugador no ve la secreta, la nota privada ni el PNJ; al archivar todo queda de solo lectura (también el 409 por API); axe en las dos vistas | E |
+| RF5-02 | Rutas independientes sin sesión piden login con `next`; un usuario ajeno con `?campana=`, la URL de la campaña o la de la ficha no ve el nombre de la campaña ni del PNJ; axe | E |
+| RF5-03 | La sesión vence sin cerrarse y entra otra persona en el mismo navegador: no ve las ventanas de campaña ni el nombre de la campaña del anterior | E |
+| RF5-04 | Código nuevo (el viejo deja de servir), quitar a un jugador (pierde el acceso y su gestor de tiradas también), dejar la campaña cierra sus ventanas flotantes, archivar y reactivar desde la interfaz; axe | E |
+| RF5-05 | Compatibilidad de la biblioteca: listas y fichas de dotes, reglas y conjuros, y conjuros por clase | E |
+| SH-07 | La CSP no rompe nada: recorre 12 páginas con sesión, sin violaciones de CSP en la consola y sin `<script>` sin nonce; la navegación del lado del cliente funciona | E |
 | SH-08 | El sitio no se puede embeber (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) y no manda `X-Powered-By` | E |
 
 ## 3. Resultados
@@ -135,13 +175,33 @@ Proyectos de Playwright:
 | 2026-12-05 (Fase 8) | `npm test` | ✅ **77 tests en 14 archivos, 0 fallos** |
 | 2026-12-05 (Fase 8) | `npm run test:e2e` | ✅ **29 pasan, 1 omitido** (E-09 solo en mobile), con `output: "standalone"` y `outputFileTracingIncludes` en `next.config.ts` |
 | 2026-12-05 (Fase 8) | `lint` / `typecheck` / `docker build` | ✅ Sin errores. La imagen standalone (361 MB) incluye `content/legal`; probada detrás de Caddy (ver `GoblinMaster/docs/despliegue.md` §12) |
+| 2026-12-05 (Fase 9, final) | `npm run test:coverage` | ✅ **77 tests en 14 archivos, 0 fallos**; 19,4 % de líneas y 14,9 % de ramas |
+| 2026-12-05 (Fase 9, final) | `npm run test:e2e` | ✅ **29 pasan, 1 omitido** (E-09 solo en mobile), E-10 sin violaciones |
+| 2026-12-05 (Fase 9, final) | `lint` / `typecheck` / `build` / `npm audit` / `docker build` | ✅ Sin errores; 0 vulnerabilidades. El Dockerfile ahora crea `public/` si no existe |
+| 2026-12-05 (Fase 9, final) | Lighthouse (8 mediciones) | ✅ 100 · 100 · 100 · 100 en todas (ver `rendimiento-accesibilidad.md`) |
 | 2026-12-05 (Fase 5) | `npm audit` | ✅ **0 vulnerabilidades** (antes: 1 alta y 7 moderadas) |
+| 2026-12-08 (Reforma, Etapa 1) | `npm test` | ✅ **90 tests en 17 archivos, 0 fallos** (RT, NV y DS nuevos) |
+| 2026-12-08 (Reforma, Etapa 1) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **34 pasan, 1 omitido** (E-09 solo en mobile), RF1-01..05 incluidos. La primera corrida falló en E-10 (contraste del total en las pestañas de `/campanas`) y RF1-02 (faltaba el espacio en "Activas (n)"): corregidos |
+| 2026-12-08 (Reforma, Etapa 1) | `lint` / `typecheck` / `build` | ✅ Sin errores |
+| 2026-12-08 (Reforma, Etapa 2) | `npm test` | ✅ **110 tests en 22 archivos, 0 fallos** (RT-05..06, CB, WS y SS nuevos) |
+| 2026-12-08 (Reforma, Etapa 2) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **39 pasan, 1 omitido** (E-09 solo en mobile), RF2-01..05 incluidos. La primera corrida de RF2-05 encontró un fallo real (ver 3.2), corregido |
+| 2026-12-08 (Reforma, Etapa 2) | `lint` / `typecheck` / `build` | ✅ Sin errores. El build se corrió con `NEXT_DIST_DIR=.next-build`: con `next dev` levantado, compilar sobre la misma `.next` rompe el servidor de desarrollo |
+| 2026-12-08 (Reforma, Etapa 3) | `npm test` | ✅ **118 tests en 24 archivos, 0 fallos** (RT-07, NT-01..03 y CS-F1..F4 nuevos) |
+| 2026-12-08 (Reforma, Etapa 3) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **41 pasan, 1 omitido** (E-09 solo en mobile), RF3-01..02 incluidos |
+| 2026-12-08 (Reforma, Etapa 3) | `lint` / `typecheck` / `build` | ✅ Sin errores. `.next-build` pasó a los `ignores` de ESLint: sin eso, el lint leía la salida del build |
+| 2026-12-08 (Reforma, Etapa 4) | `npm test` | ✅ **123 tests en 25 archivos, 0 fallos** (DT-01..05 nuevos) |
+| 2026-12-08 (Reforma, Etapa 4) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **44 pasan, 1 omitido** (E-09 solo en mobile), RF4-01..03 incluidos. RF1-05 y RF2-03..05 se adaptaron: ya no hay "Próximamente" en tiradas y los jugadores ven las herramientas de la campaña. La primera corrida encontró un fallo de axe real (ver 3.2), corregido |
+| 2026-12-08 (Reforma, Etapa 4) | `lint` / `typecheck` / `build` | ✅ Sin errores |
+| 2026-12-08 (Reforma, Etapa 5) | `npm test` | ✅ **128 tests en 26 archivos, 0 fallos** (WS-08..10, SC-01, FC-05b y NV-03 ampliado) |
+| 2026-12-08 (Reforma, Etapa 5) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **49 pasan, 1 omitido** (E-09 solo en mobile), RF5-01..05 incluidos. La primera corrida tuvo 3 fallos del spec nuevo (no de la app), corregidos: PJ sin `userId`, notas sin abrir la pestaña, ventana que tapaba un botón y clic antes de la hidratación |
+| 2026-12-08 (Reforma, Etapa 5) | `lint` / `typecheck` / `build` | ✅ Sin errores |
+| 2026-12-08 (Reforma, Etapa 5, prueba manual) | Imagen de Cloudinary en `next dev` | ❌ → ✅ "missing loader prop": Turbopack en desarrollo no aplicaba `images.loaderFile`. Se agregó `CloudImage` (loader explícito) en los 5 usos; PF-01b en Vitest (129 tests) y comprobado en el navegador con `/campanas` y `/campanas/2` |
 
 | Archivo | Casos |
 |---|---|
 | `lib/validation.test.ts` | FU-01 |
 | `lib/errors.test.ts` | FU-02 |
-| `store/useAuthStore.test.ts` | FU-03 |
+| `store/useAuthStore.test.ts` | FU-03, WS-09..10 |
 | `hooks/useAsync.test.tsx` | FC-08 |
 | `store/useIniciativaStore.test.ts` | FU-04 |
 | `i18n/client.test.ts` | FU-05 |
@@ -153,6 +213,22 @@ Proyectos de Playwright:
 | `lib/cloudinaryLoader.test.ts` | PF-01 |
 | `lib/legalMarkdown.test.tsx` | LG-01, LG-02 |
 | `middleware.test.ts` | SH-02, LG-05 (entorno `node`) |
+| `lib/routes.test.ts` | RT-01..03, RT-05, RT-07 |
+| `lib/iniciativa/channel.test.ts` | CB-01..02 |
+| `lib/iniciativa/campaignCombat.test.ts` | CB-03..08 |
+| `lib/sessionSync.test.ts` | SS-01..03 |
+| `store/useWorkspaceStore.test.ts` | WS-01..04, WS-08 |
+| `components/workspace/FloatingWindow.test.tsx` | WS-05..07 |
+| `lib/characters/noteVisibility.test.ts` | NT-01..03 |
+| `components/characters/CharacterSheet.test.tsx` | CS-F1..F4 |
+| `components/dice/Dice.test.tsx` | DT-01..05 |
+| `lib/sessionChannel.test.ts` | SC-01 |
+| `components/ui/CloudImage.test.tsx` | PF-01b |
+| `e2e/navegacion.spec.ts` | RF1-01..05 |
+| `e2e/ventanas.spec.ts` | RF2-01..05 |
+| `e2e/personajes.spec.ts` | RF3-01..02 |
+| `e2e/tiradas.spec.ts` | RF4-01..03 |
+| `e2e/integracion.spec.ts` | RF5-01..05 |
 | `e2e/auth.spec.ts` | E-03, E-03b, E-04, E-12 |
 | `e2e/flujo-campana.spec.ts` | E-01, E-02, E-11 |
 | `e2e/contenido.spec.ts` | E-05, E-06, E-07, E-08 |
@@ -173,6 +249,9 @@ Estado después de la Fase 4: **F9, F7 y F8 corregidos**. Después de la Fase 6:
 | E-05 | **F7: el idioma del perfil no se aplica al iniciar sesión** | Medio | En un navegador nuevo, el login escribe la cookie con el idioma del perfil (`NEXT_LOCALE=en`), pero la pantalla sigue en español hasta recargar. El `router.refresh()` de `AuthHydration` compite con el `router.replace()` del login |
 | E-10 | **F2: contraste** | Medio | axe (WCAG 2.2 AA) marca 10 elementos en `/`, `/dotes`, `/reglas` y `/reglas-caseras`: `ink-faint #6c725f` sobre `#ede8d3` da **4,05:1** (y 3,97:1 sobre `#f1e5c5`), y `vellum` sobre `brass #a8822f` da **3,37:1**. El mínimo es 4,5:1 |
 | E-10 | **F8: control sin etiqueta** | Medio | En `/perfil`, el `<input type="file">` del avatar (`sr-only`, `tabindex=-1`) no tiene etiqueta (axe `label`, crítico) |
+| RF4-02 | **Etapa 4: nombre accesible distinto del texto visible** | Bajo | En la tirada grupal, el botón que despliega los modificadores de un objetivo mostraba "1 modificador" pero se llamaba "Modificadores de Centinela" (axe `label-content-name-mismatch`, WCAG 2.5.3). Ahora el nombre empieza con el texto visible y suma el objetivo en un texto solo para lectores de pantalla |
+
+**Etapa 2 de la reforma:** RF2-05 encontró que una ventana flotante (entonces en `z-[45]`) tapaba el menú de la cuenta y los desplegables de la barra, que viven dentro del header (`z-30`): con una ventana abierta arriba a la derecha no se podía cerrar sesión. Corregido: la capa de ventanas pasó a `z-[25]` (debajo del header y sus menús, encima del contenido) y las ventanas ya no pueden subir por encima de la barra.
 
 Sin hallazgos en `/conjuros`, la ficha de un conjuro, `/iniciativa`, `/login`, `/register` y `/campanas`.
 

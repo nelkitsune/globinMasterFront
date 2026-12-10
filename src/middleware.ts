@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, createNonce } from "@/lib/csp";
 import { isLegalDoc } from "@/lib/legalDocList";
+import { PRIVATE_PREFIXES } from "@/lib/routes";
 
-/** Rutas que necesitan sesión. Las demás (compendio, iniciativa, login) son públicas. */
-const PRIVATE_PREFIXES = ["/campanas", "/perfil", "/reglas-caseras", "/admin"];
+/** Las rutas que necesitan sesión están en PRIVATE_PREFIXES; las demás (biblioteca, herramientas, login) son públicas. */
 
 /**
  * Corre en cada página (no en /api, /auth ni en los archivos estáticos):
@@ -17,7 +17,9 @@ const PRIVATE_PREFIXES = ["/campanas", "/perfil", "/reglas-caseras", "/admin"];
  */
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const isPrivate = PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  // Las herramientas son públicas, pero con ?campana= muestran datos de la campaña: piden sesión.
+  const isCampaignTool = /^\/(herramientas|ventana)\//.test(pathname) && request.nextUrl.searchParams.has("campana");
+  const isPrivate = isCampaignTool || PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (isPrivate && !request.cookies.has("gm_session")) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -9,17 +10,28 @@ import type { MemberResponse } from "@/api/campaignsApi";
 import type { CharacterResponse } from "@/types/characters";
 import { useAsync } from "@/hooks/useAsync";
 import { getErrorMessage } from "@/lib/errors";
-import { useIniciativaStore } from "@/store/useIniciativaStore";
+import { getCampaignCombat } from "@/lib/iniciativa/campaignCombat";
+import type { Combatiente } from "@/store/useIniciativaStore";
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Skeleton, toast } from "@/components/ui";
 import { CharacterFormModal } from "./CharacterFormModal";
 import { EncounterModal } from "./EncounterModal";
+import { ROUTES } from "@/lib/routes";
+import { CharacterAvatar, characterSummary } from "@/components/characters/CharacterAvatar";
 
-type Props = { campaignId: number; isOwner: boolean; members: MemberResponse[] };
+type Props = {
+  campaignId: number;
+  /** Director de una campaña activa: crea, edita y quita personajes. */
+  isOwner: boolean;
+  /** Campaña activa: los jugadores pueden crear su propio PJ. */
+  active: boolean;
+  userId?: number | null;
+  members: MemberResponse[];
+};
 
-export function CharactersPanel({ campaignId, isOwner, members }: Props) {
+export function CharactersPanel({ campaignId, isOwner, active: campaignActive, userId, members }: Props) {
   const t = useTranslations("characters");
   const router = useRouter();
-  const setLista = useIniciativaStore((s) => s.setLista);
+  const te = useTranslations("encounter");
   const links = useAsync(() => listCampaignCharacters(campaignId), [campaignId]);
   // Datos completos (PG, iniciativa, jugador) de los personajes que el usuario puede gestionar.
   const mine = useAsync(listCharacters, [campaignId]);
@@ -29,9 +41,26 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
   const [encounterOpen, setEncounterOpen] = useState(false);
   const [removing, setRemoving] = useState<{ id: number; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Combate armado que espera confirmación porque la campaña ya tiene uno a medias.
+  const [pendingCombat, setPendingCombat] = useState<{ list: Combatiente[]; current: number } | null>(null);
+
+  /** Carga el combate en la campaña (se guarda en el backend) y abre el gestor. */
+  const startCombat = (list: Combatiente[]) => {
+    getCampaignCombat(campaignId).store.getState().setLista(list);
+    setPendingCombat(null);
+    router.push(ROUTES.tools.page("initiative", campaignId));
+  };
+
+  const prepareCombat = async (list: Combatiente[]) => {
+    setEncounterOpen(false);
+    const combat = getCampaignCombat(campaignId);
+    await combat.load();
+    const current = combat.store.getState().lista.length;
+    if (current > 0) setPendingCombat({ list, current });
+    else startCombat(list);
+  };
 
   const details = useMemo(() => Object.fromEntries((mine.data ?? []).map((c) => [c.id, c])), [mine.data]);
-  const usernames = useMemo(() => Object.fromEntries(members.map((m) => [m.userId, m.username])), [members]);
   const active = (links.data ?? []).filter((l) => !l.isDeleted);
   const pcs = active.filter((l) => !l.isNpc);
   const npcs = active.filter((l) => l.isNpc);
@@ -65,10 +94,18 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
             const d = details[l.characterId];
             return (
               <li key={l.id} className="flex items-center gap-4 px-4 py-3">
+                <CharacterAvatar name={l.characterName} imageUrl={l.imageUrl} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-lg font-bold">{l.characterName}</p>
+                  <p className="flex flex-wrap items-center gap-2">
+                    <Link href={ROUTES.campaignCharacter(campaignId, l.characterId)} className="truncate font-display text-lg font-bold text-ink underline-offset-2 hover:text-moss-800 hover:underline">
+                      {l.characterName}
+                    </Link>
+                    {isOwner && l.isNpc && !l.visibleToPlayers ? <Badge>{t("hidden")}</Badge> : null}
+                    {l.userId != null && l.userId === userId ? <Badge tone="moss">{t("yours")}</Badge> : null}
+                  </p>
                   <p className="text-sm text-ink-faint">
-                    {l.isNpc ? t("npc") : d?.userId ? t("player", { name: usernames[d.userId] ?? "—" }) : t("pc")}
+                    {[l.isNpc ? t("npc") : l.playerUsername ? t("player", { name: l.playerUsername }) : t("pc"),
+                      characterSummary(l, (n) => t("level", { level: n }))].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 {d ? (
@@ -99,6 +136,10 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
             {t("prepareCombat")}
           </Button>
         </div>
+      ) : campaignActive ? (
+        <div className="mb-5">
+          <Button icon="plus" onClick={() => { setEditing(null); setFormOpen(true); }}>{t("newOwn")}</Button>
+        </div>
       ) : null}
 
       {links.loading ? (
@@ -115,21 +156,35 @@ export function CharactersPanel({ campaignId, isOwner, members }: Props) {
         <div className="flex flex-col gap-6">
           {renderGroup(t("pcs"), pcs)}
           {renderGroup(t("npcs"), npcs)}
-          {!isOwner ? <p className="text-sm text-ink-faint"><Badge>{t("readOnly")}</Badge> {t("readOnlyNote")}</p> : null}
+          {!isOwner ? <p className="text-sm text-ink-faint">{t("playerNote")}</p> : null}
         </div>
       )}
 
-      <CharacterFormModal open={formOpen} onClose={() => setFormOpen(false)} campaignId={campaignId} members={members} character={editing} onSaved={() => { toast.success(editing ? t("updated") : t("created")); reload(); }} />
+      <CharacterFormModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        campaignId={campaignId}
+        members={members}
+        character={editing}
+        canAssign={isOwner}
+        selfUserId={userId}
+        onSaved={() => { toast.success(editing ? t("updated") : t("created")); reload(); }}
+      />
       <EncounterModal
         open={encounterOpen}
         onClose={() => setEncounterOpen(false)}
         items={active}
         details={details}
-        onConfirm={(participantes) => {
-          setLista(participantes);
-          setEncounterOpen(false);
-          router.push("/iniciativa");
-        }}
+        onConfirm={(participantes) => void prepareCombat(participantes)}
+      />
+      <ConfirmDialog
+        open={pendingCombat !== null}
+        title={te("replaceTitle")}
+        description={te("replaceDescription", { count: pendingCombat?.current ?? 0 })}
+        confirmLabel={te("replace")}
+        tone="danger"
+        onCancel={() => setPendingCombat(null)}
+        onConfirm={() => pendingCombat && startCombat(pendingCombat.list)}
       />
       <ConfirmDialog
         open={Boolean(removing)}

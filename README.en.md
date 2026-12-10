@@ -34,6 +34,7 @@ Combat initiative, a spell and feat compendium, campaigns and homebrew content, 
 | | |
 |---|---|
 | ⚔️ **Initiative tracker** | Combatants, rolls, turns, rounds and hit points, all on screen during combat |
+| 🎲 **Dice roller** | Formulas (`1d20+5`, `4d6kh3`) with named modifiers, history, group rolls and secret game master rolls. The backend computes them |
 | 📖 **Spell compendium** | Search by name, and each class's spells grouped by level, with filters |
 | 🎯 **Feats** | Search, type filter, pagination and detail pages with prerequisites |
 | 📜 **Rules** | Official rules with their details |
@@ -75,29 +76,43 @@ npm run dev
 | `npm test` / `npm run test:coverage` | Vitest (unit and component tests), optionally with coverage |
 | `npm run test:e2e` | Playwright against the real backend; setup is in [`docs/testing.md`](docs/testing.md) (Spanish) |
 
+Final audit results (2026-12-05): 77 Vitest tests, 29 E2E tests with no axe violations, and Lighthouse 100 in all four categories. The report is in [`GoblinMaster/docs/auditoria/informe-final.md`](../GoblinMaster/docs/auditoria/informe-final.md) (Spanish).
+
 ## 🗺️ Routes
 
 🌐 public · 🔑 signed in · 👥 campaign member · 👑 ADMIN
 
 | Route | Access | Content |
 |---|:---:|---|
-| `/` | 🌐 | Landing page with links to the tools |
-| `/iniciativa` | 🌐 | Initiative tracker |
-| `/conjuros` | 🌐 | Search by name and list of caster classes |
-| `/conjuros/clase/[id]` | 🌐 | A class's spells grouped by level, with filters |
-| `/conjuros/[id]` | 🌐 | Spell detail |
-| `/dotes`, `/dotes/[id]` | 🌐 | Feats with search, type filter and pagination; detail with prerequisites |
-| `/reglas`, `/reglas/[id]` | 🌐 | Official rules and their details |
+| `/` | 🌐 / 🔑 | Without a session, the landing page. With a session, the **dashboard**: recently opened campaigns, active campaigns and the tools |
+| `/herramientas` | 🌐 | Table tools index |
+| `/herramientas/iniciativa` | 🌐 / 🔑 | Initiative tracker. With `?campana=<id>` it shows that campaign's saved combat (requires a session and only the game master can use it) |
+| `/herramientas/tiradas` | 🌐 | Dice roller. With `?campana=` (🔑) it rolls in the campaign: players roll public rolls; the game master also secret and group rolls |
+| `/ventana/iniciativa`, `/ventana/tiradas` | 🌐 / 🔑 | The tool alone, with no bar or footer, to use it in a separate browser window. They accept `?campana=` like the ones above |
+| `/biblioteca` | 🌐 | Reference library by game system |
+| `/biblioteca/pathfinder` | 🌐 | Pathfinder index: rules, feats and spells |
+| `/biblioteca/pathfinder/conjuros` | 🌐 | Search by name and list of caster classes |
+| `/biblioteca/pathfinder/conjuros/clase/[id]` | 🌐 | A class's spells grouped by level, with filters |
+| `/biblioteca/pathfinder/conjuros/[id]` | 🌐 | Spell detail |
+| `/biblioteca/pathfinder/dotes`, `…/dotes/[id]` | 🌐 | Feats with search, type filter and pagination; detail with prerequisites |
+| `/biblioteca/pathfinder/reglas`, `…/reglas/[id]` | 🌐 | Official rules and their details |
+| `/biblioteca/dnd`, `/biblioteca/otros-sistemas` | 🌐 | Systems with no content yet (coming soon) |
 | `/login`, `/register` | 🌐 | Sign in and sign up. Accept `?next=` to return to the original page. Sign-up requires accepting the terms and the privacy policy |
 | `/legal`, `/legal/[doc]` | 🌐 | Terms, privacy, cookies, intellectual property, community guidelines and account deletion (drafts, Spanish only) |
-| `/campanas` | 🔑 | Your campaigns: filters, create, and join with a code |
-| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Experience, Homebrew and Players |
-| `/reglas-caseras` | 🔑 | Your homebrew: rules, feats and spells |
+| `/campanas` | 🔑 | "My campaigns": active, archived and all (with their totals), search, create, and join with a code |
+| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Experience, Homebrew and Players. The tab goes in `?tab=` (`personajes`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]/personajes/[characterId]` | 👥 | The character's sheet as seen from the campaign: data and image, attributes and notes. What can be seen and done is decided by the backend according to the role; a hidden NPC doesn't exist for players |
+| `/biblioteca/contenido-casero` | 🔑 | Your homebrew: rules, feats and spells |
 | `/perfil` | 🔑 | Avatar, username, user code and language |
 | `/admin` | 👑 | Official content: rules, feats and spells |
 
-- The old routes (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`) permanently redirect to the new ones. They are defined in `next.config.ts`.
-- The initiative tracker keeps its state in memory only: reloading the page clears the combat. From a campaign you can build an encounter with its characters and open it in the tracker.
+- Navigation is organized as **Home · My campaigns · Tools · Library** (the last two are dropdowns), plus the account menu. Every internal route comes from `src/lib/routes.ts`: a new game system is added there and in the Library section of `NavBar.tsx`.
+- Old routes redirect permanently (308) and straight to the new one, with no chains: the library routes from before the redesign (`/conjuros…`, `/dotes…`, `/reglas…`, `/reglas-caseras`, `/iniciativa`) and the original front end's (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`). The list is `LEGACY_ROUTES` in `src/lib/routes.ts`.
+- **Tools in windows:** each tool opens on the page, in a **floating window** inside the app (it can be moved, resized and minimized, and stays open while navigating; the layout is saved in `localStorage`) or in a **separate browser window** (`/ventana/...`), which shares the session through the cookie and syncs with the others through `BroadcastChannel`. Details are in `GoblinMaster/docs/reforma/02-etapa-2.md`.
+- **Initiative tracker combat:** the one not linked to a campaign is kept in `sessionStorage` (it survives a reload, not closing the tab). A campaign's combat is stored by the backend (only the last one, `/api/campaigns/{id}/encounter`) and can be continued from another device or started over. "Prepare combat", in the campaign, builds it with its characters.
+- **Roll history:** without a session it stays in `sessionStorage` (`gm:tiradas:local`, last 50) and is cleared on sign-out; with a session, in the account. A campaign's history refreshes every 10 s, and the user's own windows notify each other instantly through `BroadcastChannel("gm:tiradas")`. Secret rolls never reach a player: the backend filters them.
+- **Characters:** the GM creates PCs (for a player) and NPCs, which start hidden until the GM shows them. Each player creates their own PCs, can have several, and can bring them to other campaigns. The sheet adds custom attributes (text, number or yes/no; the GM's can be secret) and notes with five visibilities: GM only, whole table, personal, players only, and player with GM. Details are in `GoblinMaster/docs/reforma/03-etapa-3.md`.
+- **User switch and windows:** the browser remembers the id of the last signed-in user (`gm:sesion:usuario`, no token or email). If the previous session ended without signing out and someone else signs in, the campaign windows close and the previous user's local combat and rolls are cleared. Leaving a campaign closes its windows, and a language change reaches all of them through `gm:sesion`. Integration report: `GoblinMaster/docs/reforma/05-informe-final.md`.
 
 ## 🏗️ Architecture
 
@@ -113,8 +128,8 @@ flowchart LR
 
 - **Single client** (`src/lib/http.ts`): sends the cookies, copies `XSRF-TOKEN` into the `X-XSRF-TOKEN` header on writes, retries GET requests on network failures and, on a `401` with an open session, signs the user out and redirects to `/login`.
 - **Errors** (`src/lib/errors.ts`): parses the backend error format. `getErrorMessage` returns the message to display and `getFieldErrors` the per-field errors shown next to each input.
-- **Session:** the JWT lives in the `HttpOnly` cookie `gm_session`, which JavaScript cannot read. Nothing is stored in `localStorage`. When the app loads, `/auth/me` is requested if the `gm_auth` cookie exists. The admin role comes only from the backend response. `src/middleware.ts` sends anyone without a session who opens `/campanas`, `/perfil`, `/reglas-caseras` or `/admin` to the login page, server-side.
-- **Server-rendered detail pages:** `/conjuros/[id]`, `/dotes/[id]` and `/reglas/[id]` fetch their data on the server with `src/lib/serverApi.ts` (which forwards the language and the session cookie) and generate their own `<title>` and description. The interactive part lives in the `*View.tsx` next to each page, which receives the initial data; if the server couldn't fetch it, the browser loads it as before.
+- **Session:** the JWT lives in the `HttpOnly` cookie `gm_session`, which JavaScript cannot read. Nothing is stored in `localStorage`. When the app loads, `/auth/me` is requested if the `gm_auth` cookie exists. The admin role comes only from the backend response. `src/middleware.ts` sends anyone without a session who opens `/campanas`, `/perfil`, `/biblioteca/contenido-casero` or `/admin` to the login page, server-side.
+- **Server-rendered detail pages:** the spell, feat and rule detail pages (`/biblioteca/pathfinder/*/[id]`) fetch their data on the server with `src/lib/serverApi.ts` (which forwards the language and the session cookie) and generate their own `<title>` and description. The interactive part lives in the `*View.tsx` next to each page, which receives the initial data; if the server couldn't fetch it, the browser loads it as before.
 - **Legal documents:** the text lives in `content/legal/es/<slug>.md` and the list in `src/lib/legalDocList.ts`. `src/lib/legalMarkdown.tsx` turns them into React elements, with no raw HTML. Missing data is written as `[COMPLETAR: …]` and notes for the lawyer as `> [!REVISAR]`. When you publish a new version, change the **Versión** date and `LEGAL_TERMS_VERSION` in the backend (a test checks that they match). The research and blockers are in `GoblinMaster/docs/legal.md` (Spanish).
 - **Accessibility:** WCAG 2.2 AA checked with axe and with the keyboard (see [`docs/rendimiento-accesibilidad.md`](docs/rendimiento-accesibilidad.md), Spanish). While a modal is open, the rest of the page is `inert`. If you add a text color, check that it reaches 4.5:1 on the palette's surfaces.
 - **Account:** `/perfil` has a "Danger zone" to delete the account (it asks for the password). In a campaign, a player can leave and the GM can generate a new invite code.
@@ -134,15 +149,17 @@ src
 │   ├── ui/           UI kit, exported from ui/index.ts
 │   ├── layout/       NavBar, Footer, BrandMark and AuthCard
 │   ├── campaigns/    campaign detail panels and modals
-│   ├── content/      content manager for /reglas-caseras and /admin, ES/EN toggle and language tabs
+│   ├── characters/   character sheet: attributes, notes and avatar
+│   ├── content/      content manager for /biblioteca/contenido-casero and /admin, ES/EN toggle and language tabs
 │   ├── spells/       spell detail, list and form
 │   ├── feats/        feat tags and form (with a prerequisite editor)
 │   ├── rules/        rule form
-│   └── initiative/   initiative tracker
+│   ├── initiative/   initiative tracker
+│   └── dice/         dice roller: forms, card and history
 ├── hooks/            useAsync (stateful loading), useDebouncedValue and useCopyToClipboard
 ├── i18n/             next-intl setup: locales, cookie and message loading
 ├── lib/              HTTP client, error handling, validation and utilities
-├── store/            zustand: session (useAuthStore) and initiative (useIniciativaStore)
+├── store/            zustand: session (useAuthStore), initiative (useIniciativaStore) and floating windows (useWorkspaceStore)
 └── types/            shared domain types
 ```
 
@@ -150,7 +167,7 @@ src
 
 ## 🌐 Languages
 
-The interface is in **Spanish and English**, using [next-intl](https://next-intl.dev) **without a locale prefix in the routes** (`/conjuros` works for both).
+The interface is in **Spanish and English**, using [next-intl](https://next-intl.dev) **without a locale prefix in the routes** (`/biblioteca` works for both).
 
 - **Language choice:** the `NEXT_LOCALE` cookie; if missing, the browser's `Accept-Language`; otherwise `es`. `src/i18n/request.ts` resolves it.
 - **Switcher:** `LanguageSwitcher` sits in the navigation bar, in the mobile menu and on `/perfil`. It saves the cookie and, when signed in, the profile too (`PATCH /api/users/me/preferences`). Signing in from another browser adopts the profile's language.

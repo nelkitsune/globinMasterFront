@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { CloudImage } from "@/components/ui/CloudImage";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useWorkspaceStore } from "@/store/useWorkspaceStore";
 import { useTranslations } from "next-intl";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { getCampaignById, getCampaignMembers, leaveCampaign, regenerateJoinCode, updateCampaign, type Campaign } from "@/api/campaignsApi";
+import { getCampaignById, getCampaignMembers, leaveCampaign, markCampaignOpened, regenerateJoinCode, updateCampaign, type Campaign } from "@/api/campaignsApi";
 import { useAsync } from "@/hooks/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -13,12 +14,16 @@ import { BackLink, Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorSt
 import { BrandMark } from "@/components/layout/BrandMark";
 import { CampaignFormModal } from "@/components/campaigns/CampaignFormModal";
 import { CharactersPanel } from "@/components/campaigns/CharactersPanel";
+import { CampaignTools } from "@/components/campaigns/CampaignTools";
 import { HomebrewPanel } from "@/components/campaigns/HomebrewPanel";
 import { MembersPanel } from "@/components/campaigns/MembersPanel";
 import { XpPanel } from "@/components/campaigns/XpPanel";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { ROUTES, type CampaignTab } from "@/lib/routes";
 
-type TabId = "personajes" | "experiencia" | "contenido" | "jugadores";
+type TabId = CampaignTab;
+const TAB_IDS: TabId[] = ["personajes", "experiencia", "contenido", "jugadores"];
+const isTabId = (v: string | null): v is TabId => v !== null && (TAB_IDS as string[]).includes(v);
 
 function InviteCode({ code, onRegenerate }: { code: string; onRegenerate: () => void }) {
   const t = useTranslations("campaigns");
@@ -59,7 +64,7 @@ function CampaignHeader({ c, isOwner, onEdit, onToggleArchive, onRegenerate, onL
     <header className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
       <div className="relative h-40 bg-moss-800 sm:h-56">
         {c.imageUrl ? (
-          <Image src={c.imageUrl} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+          <CloudImage src={c.imageUrl} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-moss-300/50"><BrandMark size={72} /></div>
         )}
@@ -104,16 +109,33 @@ function DetailContent() {
   const id = Number(params?.id);
   const validId = Number.isInteger(id) && id > 0;
   const userId = useAuthStore((s) => s.user?.id);
+  const router = useRouter();
 
   const campaign = useAsync(() => getCampaignById(id), [id], { enabled: validId });
   const members = useAsync(() => getCampaignMembers(id), [id], { enabled: validId });
-  const [tab, setTab] = useState<TabId>("personajes");
+  // La pestaña vive en ?tab= para poder enlazar directo a una sección (por ejemplo, Participantes).
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const tabParam = searchParams.get("tab");
+  const tab: TabId = isTabId(tabParam) ? tabParam : "personajes";
+  const setTab = (next: TabId) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "personajes") params.delete("tab");
+    else params.set("tab", next);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [confirm, setConfirm] = useState<"leave" | "regenerate" | null>(null);
   const [busy, setBusy] = useState(false);
-  const router = useRouter();
+
+  // Registra la apertura para "últimas campañas usadas" del dashboard. Si falla, no molesta.
+  const loaded = Boolean(campaign.data);
+  useEffect(() => {
+    if (loaded && validId) markCampaignOpened(id).catch(() => undefined);
+  }, [loaded, validId, id]);
 
   if (!validId || campaign.status === 404 || campaign.status === 403) {
     return (
@@ -121,7 +143,7 @@ function DetailContent() {
         icon="flag"
         title={t("notFoundTitle")}
         description={t("notFoundDescription")}
-        action={<ButtonLink href="/campanas">{t("viewMine")}</ButtonLink>}
+        action={<ButtonLink href={ROUTES.campaigns}>{t("viewMine")}</ButtonLink>}
         className="my-12"
       />
     );
@@ -170,8 +192,9 @@ function DetailContent() {
     try {
       if (confirm === "leave") {
         await leaveCampaign(c.id);
+        useWorkspaceStore.getState().closeCampaignWindows(c.id);
         toast.success(t("left", { name: c.name }));
-        router.replace("/campanas");
+        router.replace(ROUTES.campaigns);
       } else if (confirm === "regenerate") {
         campaign.setData(await regenerateJoinCode(c.id));
         toast.success(t("codeRegenerated"));
@@ -186,7 +209,7 @@ function DetailContent() {
 
   return (
     <>
-      <BackLink href="/campanas" label={t("title")} />
+      <BackLink href={ROUTES.campaigns} label={t("title")} />
       <CampaignHeader
         c={c}
         isOwner={isOwner}
@@ -195,6 +218,7 @@ function DetailContent() {
         onRegenerate={() => setConfirm("regenerate")}
         onLeave={() => setConfirm("leave")}
       />
+      <CampaignTools campaignId={c.id} campaignName={c.name} isOwner={isOwner} />
       <ConfirmDialog
         open={confirm !== null}
         title={confirm === "leave" ? t("leaveTitle") : t("newCodeTitle")}
@@ -208,7 +232,7 @@ function DetailContent() {
 
       <Tabs items={tabs} value={tab} onChange={setTab} label={t("sections")} />
       <TabPanel id="personajes" active={tab === "personajes"}>
-        <CharactersPanel campaignId={c.id} isOwner={canEdit} members={memberList} />
+        <CharactersPanel campaignId={c.id} isOwner={canEdit} active={c.active} userId={userId} members={memberList} />
       </TabPanel>
       <TabPanel id="experiencia" active={tab === "experiencia"}>
         <XpPanel campaignId={c.id} isOwner={canEdit} />
@@ -263,7 +287,9 @@ function DetailContent() {
 export default function CampaignDetailPage() {
   return (
     <ProtectedRoute>
-      <DetailContent />
+      <Suspense>
+        <DetailContent />
+      </Suspense>
     </ProtectedRoute>
   );
 }

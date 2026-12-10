@@ -34,6 +34,7 @@ Iniciativa en combate, compendio de conjuros y dotes, campañas y contenido case
 | | |
 |---|---|
 | ⚔️ **Gestor de iniciativa** | Combatientes, tirada, turnos, rondas y puntos de golpe, todo en pantalla durante el combate |
+| 🎲 **Gestor de tiradas** | Fórmulas (`1d20+5`, `4d6kh3`) con modificadores con nombre, historial, tiradas grupales y secretas del director. Las calcula el backend |
 | 📖 **Compendio de conjuros** | Búsqueda por nombre y conjuros de cada clase agrupados por nivel, con filtros |
 | 🎯 **Dotes** | Búsqueda, filtro por tipo, paginación y fichas con sus prerrequisitos |
 | 📜 **Reglas** | Reglas oficiales con su detalle |
@@ -73,29 +74,43 @@ npm run dev
 | `npm test` / `npm run test:coverage` | Vitest (unitarios y componentes), con cobertura opcional |
 | `npm run test:e2e` | Playwright contra el backend real; la preparación está en [`docs/testing.md`](docs/testing.md) |
 
+Resultados finales de la auditoría (2026-12-05): 77 tests de Vitest, 29 E2E con axe sin violaciones y Lighthouse 100 en las cuatro categorías. El informe está en [`GoblinMaster/docs/auditoria/informe-final.md`](../GoblinMaster/docs/auditoria/informe-final.md).
+
 ## 🗺️ Rutas
 
 🌐 público · 🔑 con sesión · 👥 miembro de la campaña · 👑 ADMIN
 
 | Ruta | Acceso | Contenido |
 |---|:---:|---|
-| `/` | 🌐 | Presentación y accesos a las herramientas |
-| `/iniciativa` | 🌐 | Gestor de iniciativa |
-| `/conjuros` | 🌐 | Búsqueda por nombre y listado de clases lanzadoras |
-| `/conjuros/clase/[id]` | 🌐 | Conjuros de una clase agrupados por nivel, con filtros |
-| `/conjuros/[id]` | 🌐 | Ficha del conjuro |
-| `/dotes`, `/dotes/[id]` | 🌐 | Dotes con búsqueda, filtro por tipo y paginación; ficha con prerrequisitos |
-| `/reglas`, `/reglas/[id]` | 🌐 | Reglas oficiales y su detalle |
+| `/` | 🌐 / 🔑 | Sin sesión, la portada. Con sesión, el **dashboard**: las últimas campañas abiertas, las campañas activas y las herramientas |
+| `/herramientas` | 🌐 | Índice de herramientas de mesa |
+| `/herramientas/iniciativa` | 🌐 / 🔑 | Gestor de iniciativa. Con `?campana=<id>` muestra el combate guardado de esa campaña (pide sesión y solo lo usa el director) |
+| `/herramientas/tiradas` | 🌐 | Gestor de tiradas. Con `?campana=` (🔑) tira en la campaña: los jugadores, públicas; el director, también secretas y grupales |
+| `/ventana/iniciativa`, `/ventana/tiradas` | 🌐 / 🔑 | La herramienta sola, sin barra ni pie, para usarla en una ventana independiente del navegador. Aceptan `?campana=` igual que las anteriores |
+| `/biblioteca` | 🌐 | Biblioteca de consulta por sistema de rol |
+| `/biblioteca/pathfinder` | 🌐 | Índice de Pathfinder: reglas, dotes y conjuros |
+| `/biblioteca/pathfinder/conjuros` | 🌐 | Búsqueda por nombre y listado de clases lanzadoras |
+| `/biblioteca/pathfinder/conjuros/clase/[id]` | 🌐 | Conjuros de una clase agrupados por nivel, con filtros |
+| `/biblioteca/pathfinder/conjuros/[id]` | 🌐 | Ficha del conjuro |
+| `/biblioteca/pathfinder/dotes`, `…/dotes/[id]` | 🌐 | Dotes con búsqueda, filtro por tipo y paginación; ficha con prerrequisitos |
+| `/biblioteca/pathfinder/reglas`, `…/reglas/[id]` | 🌐 | Reglas oficiales y su detalle |
+| `/biblioteca/dnd`, `/biblioteca/otros-sistemas` | 🌐 | Sistemas todavía sin contenido (próximamente) |
 | `/login`, `/register` | 🌐 | Acceso y registro. Aceptan `?next=` para volver a la página original. El registro exige aceptar los términos y la privacidad |
 | `/legal`, `/legal/[doc]` | 🌐 | Términos, privacidad, cookies, propiedad intelectual, normas de la comunidad y baja de cuenta (borradores, solo en español) |
-| `/campanas` | 🔑 | Campañas propias: filtros, crear y unirse con código |
-| `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Experiencia, Contenido casero y Jugadores |
-| `/reglas-caseras` | 🔑 | Contenido casero propio: reglas, dotes y conjuros |
+| `/campanas` | 🔑 | "Mis campañas": activas, archivadas y todas (con sus totales), búsqueda, crear y unirse con código |
+| `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Experiencia, Contenido casero y Jugadores. La pestaña va en `?tab=` (`personajes`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]/personajes/[characterId]` | 👥 | Ficha del personaje vista desde la campaña: datos e imagen, atributos y notas. Lo que se ve y se puede hacer lo decide el backend según el rol; un PNJ oculto no existe para los jugadores |
+| `/biblioteca/contenido-casero` | 🔑 | Contenido casero propio: reglas, dotes y conjuros |
 | `/perfil` | 🔑 | Avatar, nombre de usuario, código de usuario e idioma |
 | `/admin` | 👑 | Contenido oficial: reglas, dotes y conjuros |
 
-- Las rutas anteriores (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`) redirigen de forma permanente a las nuevas. Están definidas en `next.config.ts`.
-- El gestor de iniciativa guarda su estado solo en memoria: recargar la página vacía el combate. Desde una campaña se puede armar un encuentro con sus personajes y abrirlo en el gestor.
+- La navegación se organiza en **Inicio · Mis campañas · Herramientas · Biblioteca** (los dos últimos son desplegables), más el menú de la cuenta. Todas las rutas internas salen de `src/lib/routes.ts`: un sistema de rol nuevo se suma ahí y en la sección Biblioteca de `NavBar.tsx`.
+- Las rutas anteriores redirigen de forma permanente (308) y directo a la nueva, sin cadenas: las de la biblioteca previa a la reforma (`/conjuros…`, `/dotes…`, `/reglas…`, `/reglas-caseras`, `/iniciativa`) y las del front original (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`). La lista es `LEGACY_ROUTES` en `src/lib/routes.ts`.
+- **Herramientas en ventanas:** cada herramienta se abre en la página, en una **ventana flotante** dentro de la app (se mueve, se redimensiona, se minimiza y sigue abierta al navegar; la disposición se guarda en `localStorage`) o en una **ventana independiente** del navegador (`/ventana/...`), que comparte la sesión por la cookie y se sincroniza con las demás por `BroadcastChannel`. El detalle está en `GoblinMaster/docs/reforma/02-etapa-2.md`.
+- **Combate del gestor de iniciativa:** el que no está vinculado a una campaña se guarda en `sessionStorage` (sobrevive a una recarga, no a cerrar la pestaña). El de una campaña lo guarda el backend (solo el último, `/api/campaigns/{id}/encounter`) y se puede seguir desde otro dispositivo o empezar de cero. "Preparar combate", en la campaña, lo arma con sus personajes.
+- **Historial de tiradas:** sin sesión queda en `sessionStorage` (`gm:tiradas:local`, últimas 50) y se borra al cerrar sesión; con sesión, en la cuenta. El de una campaña se refresca cada 10 s, y las ventanas propias se avisan al instante por `BroadcastChannel("gm:tiradas")`. Las tiradas secretas nunca le llegan a un jugador: las filtra el backend.
+- **Personajes:** el director crea PJ (de un jugador) y PNJ, que entran ocultos hasta que los muestra. Cada jugador crea sus propios PJ, puede tener varios y llevarlos a otras campañas. La ficha suma atributos personalizados (texto, número o sí/no; los del director pueden ser secretos) y notas con cinco visibilidades: solo el director, toda la mesa, personal, solo jugadores y jugador con director. El detalle está en `GoblinMaster/docs/reforma/03-etapa-3.md`.
+- **Cambio de usuario y ventanas:** el navegador recuerda el id del último usuario con sesión (`gm:sesion:usuario`, sin token ni email). Si la sesión anterior terminó sin cerrarse y entra otra persona, se cierran las ventanas de campaña y se borran el combate y las tiradas locales del anterior. Dejar una campaña cierra sus ventanas, y el cambio de idioma llega a todas por `gm:sesion`. Informe de integración: `GoblinMaster/docs/reforma/05-informe-final.md`.
 
 ## 🏗️ Arquitectura
 
@@ -111,8 +126,8 @@ flowchart LR
 
 - **Cliente único** (`src/lib/http.ts`): manda las cookies, copia `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN` en las escrituras, reintenta los GET cuando falla la red y, ante un `401` con sesión abierta, cierra la sesión y lleva a `/login`.
 - **Errores** (`src/lib/errors.ts`): interpreta el formato de error del backend. `getErrorMessage` da el mensaje para mostrar y `getFieldErrors` los errores por campo, que aparecen junto a cada input.
-- **Sesión:** el JWT vive en la cookie `HttpOnly` `gm_session`, que el JavaScript no puede leer. En `localStorage` no se guarda nada. Al cargar la app, si existe la cookie `gm_auth`, se pide `/auth/me`. El rol de administrador sale únicamente de la respuesta del backend. `src/middleware.ts` manda al login, desde el servidor, a quien entra sin sesión a `/campanas`, `/perfil`, `/reglas-caseras` o `/admin`.
-- **Fichas renderizadas en el servidor:** `/conjuros/[id]`, `/dotes/[id]` y `/reglas/[id]` traen el dato en el servidor con `src/lib/serverApi.ts` (que reenvía el idioma y la cookie de sesión) y generan su `<title>` y su descripción. La parte interactiva está en el `*View.tsx` de la misma carpeta, que recibe el dato inicial; si el servidor no pudo traerlo, lo carga el navegador como antes.
+- **Sesión:** el JWT vive en la cookie `HttpOnly` `gm_session`, que el JavaScript no puede leer. En `localStorage` no se guarda nada. Al cargar la app, si existe la cookie `gm_auth`, se pide `/auth/me`. El rol de administrador sale únicamente de la respuesta del backend. `src/middleware.ts` manda al login, desde el servidor, a quien entra sin sesión a `/campanas`, `/perfil`, `/biblioteca/contenido-casero` o `/admin`.
+- **Fichas renderizadas en el servidor:** las fichas de conjuros, dotes y reglas (`/biblioteca/pathfinder/*/[id]`) traen el dato en el servidor con `src/lib/serverApi.ts` (que reenvía el idioma y la cookie de sesión) y generan su `<title>` y su descripción. La parte interactiva está en el `*View.tsx` de la misma carpeta, que recibe el dato inicial; si el servidor no pudo traerlo, lo carga el navegador como antes.
 - **Documentos legales:** el texto está en `content/legal/es/<slug>.md` y la lista en `src/lib/legalDocList.ts`. `src/lib/legalMarkdown.tsx` los convierte en elementos de React, sin HTML crudo. Los datos pendientes van como `[COMPLETAR: …]` y las notas para el abogado como `> [!REVISAR]`. Al publicar una versión nueva, cambiá la fecha de **Versión** y `LEGAL_TERMS_VERSION` en el backend (un test controla que coincidan). La investigación y los bloqueantes están en `GoblinMaster/docs/legal.md`.
 - **Accesibilidad:** WCAG 2.2 AA verificado con axe y con teclado (ver [`docs/rendimiento-accesibilidad.md`](docs/rendimiento-accesibilidad.md)). Con un modal abierto, el resto de la página queda `inert`. Si agregás un color de texto, comprobá que llegue a 4,5:1 sobre las superficies de la paleta.
 - **Cuenta:** en `/perfil` está la "Zona de peligro" para dar de baja la cuenta (pide la contraseña). En una campaña, el jugador puede dejarla y el director puede generar un código de invitación nuevo.
@@ -132,15 +147,17 @@ src
 │   ├── ui/           kit de interfaz, exportado desde ui/index.ts
 │   ├── layout/       NavBar, Footer, BrandMark y AuthCard
 │   ├── campaigns/    paneles y modales del detalle de campaña
-│   ├── content/      gestor de contenido de /reglas-caseras y /admin, botón ES/EN y pestañas de idioma
+│   ├── characters/   ficha del personaje: atributos, notas y avatar
+│   ├── content/      gestor de contenido de /biblioteca/contenido-casero y /admin, botón ES/EN y pestañas de idioma
 │   ├── spells/       ficha, listado y formulario de conjuros
 │   ├── feats/        etiquetas y formulario de dotes (con editor de prerrequisitos)
 │   ├── rules/        formulario de reglas
-│   └── initiative/   gestor de iniciativa
+│   ├── initiative/   gestor de iniciativa
+│   └── dice/         gestor de tiradas: formularios, tarjeta e historial
 ├── hooks/            useAsync (carga con estado), useDebouncedValue y useCopyToClipboard
 ├── i18n/             configuración de next-intl: idiomas, cookie y carga de mensajes
 ├── lib/              cliente HTTP, manejo de errores, validación y utilidades
-├── store/            zustand: sesión (useAuthStore) e iniciativa (useIniciativaStore)
+├── store/            zustand: sesión (useAuthStore), iniciativa (useIniciativaStore) y ventanas flotantes (useWorkspaceStore)
 └── types/            tipos de dominio compartidos
 ```
 
@@ -148,7 +165,7 @@ src
 
 ## 🌐 Idiomas
 
-La interfaz está en **español e inglés**, con [next-intl](https://next-intl.dev) y **sin prefijo de idioma en las rutas** (`/conjuros` sirve para los dos).
+La interfaz está en **español e inglés**, con [next-intl](https://next-intl.dev) y **sin prefijo de idioma en las rutas** (`/biblioteca` sirve para los dos).
 
 - **Elección del idioma:** cookie `NEXT_LOCALE`; si no está, `Accept-Language` del navegador; si tampoco, `es`. Lo resuelve `src/i18n/request.ts`.
 - **Selector:** `LanguageSwitcher` aparece en la barra de navegación, en el menú móvil y en `/perfil`. Guarda la cookie y, con sesión, también el perfil (`PATCH /api/users/me/preferences`). Al iniciar sesión en otro navegador se adopta el idioma del perfil.

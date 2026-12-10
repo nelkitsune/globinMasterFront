@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .d20 { color: #4a5a19; }
+    @media (prefers-color-scheme: dark) { .d20 { color: #cad49e; } }
+  </style>
+  <g class="d20">
+    <path d="M16 2.5 28 9.5v13L16 29.5 4 22.5v-13L16 2.5Z" fill="currentColor" opacity="0.18" />
+    <path d="M16 2.5 28 9.5v13L16 29.5 4 22.5v-13L16 2.5ZM16 2.5 9.5 13h13L16 2.5ZM9.5 13 4 22.5M22.5 13 28 22.5M9.5 13 16 29.5 22.5 13M4 9.5l5.5 3.5M28 9.5 22.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+  </g>
+</svg>

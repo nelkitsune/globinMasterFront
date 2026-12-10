@@ -10,6 +10,7 @@ import { validateRegisterForm } from "@/lib/validation";
 import { getFieldErrors } from "@/lib/errors";
 import { Alert, Button, Checkbox, Field, Input } from "@/components/ui";
 import { AuthCard } from "@/components/layout/AuthCard";
+import { ROUTES } from "@/lib/routes";
 
 type FormKey = "username" | "email" | "password" | "confirmPassword";
 
@@ -33,7 +34,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Partial<Record<FormKey | "acceptTerms", string>>>({});
 
   useEffect(() => {
-    if (isAuthenticated) navigateAfterAuth(useAuthStore.getState().user, "/campanas", router);
+    if (isAuthenticated) navigateAfterAuth(useAuthStore.getState().user, ROUTES.home, router);
   }, [isAuthenticated, router]);
 
   useEffect(() => clearError, [clearError]);

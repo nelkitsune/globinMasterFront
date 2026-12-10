@@ -6,6 +6,7 @@ import "./globals.css";
 import NavBar from "@/components/layout/NavBar";
 import Footer from "@/components/layout/Footer";
 import AuthHydration from "@/components/AuthHydration";
+import { AppShell } from "@/components/layout/AppShell";
 import { Toaster } from "@/components/ui";
 
 const alegreya = Alegreya({
@@ -42,13 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
         <AuthHydration />
-        <NavBar />
-        {/* Alto mínimo de la ventana menos el header (h-16 + borde): el footer arranca fuera de la
-            vista y no salta cuando llega el contenido que se carga en el navegador (CLS). */}
-        <main id="contenido" className="mx-auto min-h-[calc(100dvh-4.0625rem)] w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <AppShell nav={<NavBar />} footer={<Footer />}>
           {children}
-        </main>
-        <Footer />
+        </AppShell>
         <Toaster />
         </NextIntlClientProvider>
       </body>

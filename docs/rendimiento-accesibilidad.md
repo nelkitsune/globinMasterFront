@@ -30,6 +30,8 @@ Puntajes: rendimiento · accesibilidad · buenas prácticas · SEO.
 
 El *Total Blocking Time* en móvil queda entre 30 y 80 ms (antes, entre 0 y 150 ms).
 
+**Corrida final (Fase 9, 2026-12-05):** mismo procedimiento. Las 8 mediciones dan **100 · 100 · 100 · 100**. En móvil: LCP 1,0 s (inicio), 0,9 s (`/conjuros`), 0,8 s (ficha) y 1,2 s (`/campanas`); TBT entre 0 y 80 ms; CLS 0. En escritorio: LCP entre 0,2 y 0,3 s y CLS 0,001.
+
 ### Qué bajaba los puntajes y cómo se corrigió
 
 | Problema | Dónde | Causa | Corrección |

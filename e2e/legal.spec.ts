@@ -3,7 +3,7 @@ import { PASSWORD, newUser } from "./helpers";
 
 // LG-03
 test("LG-03 los documentos legales se abren desde el pie y muestran el aviso de Paizo", async ({ page }) => {
-  await page.goto("/conjuros");
+  await page.goto("/biblioteca/pathfinder/conjuros");
   const footer = page.locator("footer");
   await expect(footer.getByText("uses trademarks and/or copyrights owned by Paizo Inc.")).toBeVisible();
   await footer.getByRole("link", { name: "Términos y condiciones" }).click();

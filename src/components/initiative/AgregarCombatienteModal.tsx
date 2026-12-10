@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { useIniciativaStore, type TipoCombatiente } from "@/store/useIniciativaStore";
+import type { TipoCombatiente } from "@/store/useIniciativaStore";
+import { useIniciativa } from "./IniciativaContext";
 import { Button, Field, Input, Modal, Select } from "@/components/ui";
 
 /** Tipos en el orden del selector; los textos están en initiative.types.<tipo>. */
@@ -13,7 +14,7 @@ const EMPTY = { nombre: "", hp: "", iniciativa: "0", tipo: "pj" as TipoCombatien
 export function AgregarCombatienteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations("initiative");
   const tc = useTranslations("common");
-  const agregar = useIniciativaStore((s) => s.agregarALista);
+  const agregar = useIniciativa((s) => s.agregarALista);
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
 

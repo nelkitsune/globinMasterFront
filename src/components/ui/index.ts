@@ -8,3 +8,4 @@ export { Pagination } from "./Pagination";
 export { Tabs, TabPanel, type TabItem } from "./Tabs";
 export { Modal, ConfirmDialog } from "./Modal";
 export { Toaster, toast } from "./Toast";
+export { TileGrid, ComingSoon, type TileItem } from "./Tiles";
