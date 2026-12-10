@@ -78,6 +78,9 @@ Proyectos de Playwright:
 | LG-01 | `parseLegalMarkdown`: títulos con id estable, `[COMPLETAR]` resaltado, notas `[!REVISAR]`, tablas, listas y bloques literales; no genera HTML ni enlaces `javascript:` | U |
 | LG-02 | Los seis documentos legales existen, tienen versión y nombre en los dos idiomas, sus enlaces internos llevan a páginas reales, la versión coincide con `app.legal.terms-version` del backend y el aviso de la Community Use Policy de Paizo está textual (documento y pie) | U |
 | LG-05 | `middleware`: un `/legal/<slug>` inexistente se reescribe a una ruta 404; los existentes siguen | U |
+| TF-01..05 | Tesorería, `lib/treasury/coins`: decimales por moneda (coma o punto, ceros finales), rechazo de signos y separadores de miles, cantidad válida, equivalente en oro exacto con BigInt (10¹⁵ PT + 1 PC sin perder el cobre) y monedas de mayor a menor | U |
+| TF-17..18 | Tesorería, robos: el modo `THEFT` solo para el director y en personajes con monedas; destinos con los PNJ primero; el pedido con o sin tirada (incompleta o fuera de rango, sin pedido) | U |
+| TF-10..16 | Tesorería, `lib/treasury/operations`: qué operaciones ofrece cada monedero según el rol (jugador, director, fondos con aportes y retiros), nada en una campaña archivada o un monedero congelado, y el origen y destino de cada pedido como los espera el backend | U |
 | PF-01 | `cloudinaryLoader`: pide a Cloudinary el ancho justo con `f_auto` y `q_auto`; deja igual una URL que no es de Cloudinary | U |
 | SH-02 | `middleware`: ruta privada sin sesión redirige a `/login?next=…`; con sesión sigue y lleva CSP; cada respuesta trae un nonce distinto y se lo pasa a Next | U |
 
@@ -102,6 +105,10 @@ Proyectos de Playwright:
 | SC-01 | Etapa 5: el canal `gm:sesion` entrega `login`, `logout` y `locale` (cambio de idioma en las otras ventanas) e ignora lo demás | U |
 | NV-03 | Etapa 5: el link a Tiradas ya no lleva "Pronto" | C |
 | DT-01..05 | Gestor de tiradas (Etapa 4): `RollCard` (total, dados descartados tachados, modificadores con nombre, distintivos), PNJ oculto anónimo y grupal por objetivo; `RollForm` y `GroupRollForm` arman el cuerpo del pedido (dados rápidos, modificadores, personaje, secreta solo para el director, objetivos con sus modificadores); utilidades e historial local (máximo 50, se vacía) | C |
+| TF-20..25 | Tesorería: `CoinDisplay` muestra las monedas sin normalizar (y `gp`/`sp` en inglés); `TreasuryPanel` según el rol (saldo ajeno privado, sin acciones ni configuración para el jugador; solo lectura con la campaña archivada); `MovementDialog` confirma solo con la vista previa del servidor, reintenta con la misma `Idempotency-Key` y no deja confirmar si la vista previa falla | C |
+| TF-26..28 | Robos: `TheftDialog` sin tirada roba en secreto hacia el PNJ elegido; con tirada muestra si el jugador se percata y ofrece concretar o frustrar (frustrar no llama a la API); el historial marca "Oculto al jugador", la tirada y "Revelar" | C |
+| TF-30..35 | Tiempo real, `useTreasuryStream`: lee los eventos y decide qué monedero recargar; junta los eventos seguidos en una tanda; al reconectar pide todo (`resync`); si el servidor rechaza la conexión, consulta y reintenta cada 30 s; al desmontar cierra; sin `EventSource`, consulta cada 30 s | U |
+| TF-36 | El historial recarga la primera página con un evento sin perder lo cargado con "Ver más" ni repetir movimientos | C |
 
 ### 2.3 E2E
 
@@ -146,6 +153,11 @@ Proyectos de Playwright:
 | RF5-03 | La sesión vence sin cerrarse y entra otra persona en el mismo navegador: no ve las ventanas de campaña ni el nombre de la campaña del anterior | E |
 | RF5-04 | Código nuevo (el viejo deja de servir), quitar a un jugador (pierde el acceso y su gestor de tiradas también), dejar la campaña cierra sus ventanas flotantes, archivar y reactivar desde la interfaz; axe | E |
 | RF5-05 | Compatibilidad de la biblioteca: listas y fichas de dotes, reglas y conjuros, y conjuros por clase | E |
+| TE-01 | Tesorería: ingreso de 175,5 PO desde la interfaz → 175 PO y 5 PP; la jugadora lo ve en vivo, sin recargar, con el detalle y el equivalente en oro | E |
+| TE-02 | La jugadora aporta 7 PC al fondo del grupo (paga con vuelto) y el director lo ve en vivo | E |
+| TE-03 | Robo oculto con Percepción 12 contra CD 18: el director lo ve marcado con la tirada; la jugadora ve bajar su saldo en vivo, sin el movimiento ni el nombre del PNJ; el director lo revela y le aparece solo, como "Alguien desconocido" y sin la tirada; axe sobre el diálogo del robo | E |
+| TE-04 | La jugadora se percata (17 ≥ 15): "Frustrar" no registra nada; "Concretar" registra un robo que la jugadora ve en vivo | E |
+| TE-05 | La tesorería en un teléfono (390 px y Pixel 7): axe sin violaciones en la pestaña y el diálogo; el jugador no tiene ajustes ni robos | E |
 | SH-07 | La CSP no rompe nada: recorre 12 páginas con sesión, sin violaciones de CSP en la consola y sin `<script>` sin nonce; la navegación del lado del cliente funciona | E |
 | SH-08 | El sitio no se puede embeber (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) y no manda `X-Powered-By` | E |
 
@@ -196,6 +208,12 @@ Proyectos de Playwright:
 | 2026-12-08 (Reforma, Etapa 5) | `npm run test:e2e` (con `E2E_API_PORT=8082`) | ✅ **49 pasan, 1 omitido** (E-09 solo en mobile), RF5-01..05 incluidos. La primera corrida tuvo 3 fallos del spec nuevo (no de la app), corregidos: PJ sin `userId`, notas sin abrir la pestaña, ventana que tapaba un botón y clic antes de la hidratación |
 | 2026-12-08 (Reforma, Etapa 5) | `lint` / `typecheck` / `build` | ✅ Sin errores |
 | 2026-12-08 (Reforma, Etapa 5, prueba manual) | Imagen de Cloudinary en `next dev` | ❌ → ✅ "missing loader prop": Turbopack en desarrollo no aplicaba `images.loaderFile`. Se agregó `CloudImage` (loader explícito) en los 5 usos; PF-01b en Vitest (129 tests) y comprobado en el navegador con `/campanas` y `/campanas/2` |
+| 2026-12-10 (Tesorería, Etapa C) | `npm test` | ✅ **147 tests en 30 archivos, 0 fallos** (TF-01..05, TF-10..16 y TF-20..25 nuevos) |
+| 2026-12-10 (Tesorería, Etapa C) | `lint` / `typecheck` / `build` | ✅ Sin errores (build con `NEXT_DIST_DIR=.next-build`) |
+| 2026-12-10 (Tesorería, Etapa C, prueba manual) | Director y jugadora en el navegador; axe en el panel, el diálogo y la vista del monedero (390 px) | ✅ Sin violaciones. Se corrigió un detalle visto en la prueba: en la tarjeta de un fondo, el jugador solo veía "Más…" y ahora ve la acción ("Aportar al fondo") |
+| 2026-12-10 (Tesorería, robos) | `npm test` / `lint` / `typecheck` / `build` | ✅ **152 tests en 30 archivos, 0 fallos** (TF-17..18 y TF-26..28 nuevos; TF-12 suma el robo) |
+| 2026-12-10 (Tesorería, Etapa D) | `npm test` / `lint` / `typecheck` / `build` | ✅ **159 tests en 31 archivos, 0 fallos** (TF-30..36 nuevos) |
+| 2026-12-10 (Tesorería, Etapa E) | `npm run test:e2e` | ✅ **55 pasan, 1 omitido** (E-09 solo en mobile), TE-01..05 incluidos (TE-05 en desktop y mobile). El primer intento no arrancó: el build de Next falló en las fuentes de Google (Google respondió URLs `/l/font?kit=…` que Turbopack no resuelve). Fue pasajero: el build siguiente compiló |
 
 | Archivo | Casos |
 |---|---|
@@ -224,11 +242,16 @@ Proyectos de Playwright:
 | `components/dice/Dice.test.tsx` | DT-01..05 |
 | `lib/sessionChannel.test.ts` | SC-01 |
 | `components/ui/CloudImage.test.tsx` | PF-01b |
+| `lib/treasury/coins.test.ts` | TF-01..05 |
+| `lib/treasury/operations.test.ts` | TF-10..18 |
+| `components/treasury/Treasury.test.tsx` | TF-20..28, TF-36 |
+| `hooks/useTreasuryStream.test.tsx` | TF-30..35 |
 | `e2e/navegacion.spec.ts` | RF1-01..05 |
 | `e2e/ventanas.spec.ts` | RF2-01..05 |
 | `e2e/personajes.spec.ts` | RF3-01..02 |
 | `e2e/tiradas.spec.ts` | RF4-01..03 |
 | `e2e/integracion.spec.ts` | RF5-01..05 |
+| `e2e/tesoreria.spec.ts` | TE-01..05 |
 | `e2e/auth.spec.ts` | E-03, E-03b, E-04, E-12 |
 | `e2e/flujo-campana.spec.ts` | E-01, E-02, E-11 |
 | `e2e/contenido.spec.ts` | E-05, E-06, E-07, E-08 |

@@ -38,7 +38,8 @@ Iniciativa en combate, compendio de conjuros y dotes, campañas y contenido case
 | 📖 **Compendio de conjuros** | Búsqueda por nombre y conjuros de cada clase agrupados por nivel, con filtros |
 | 🎯 **Dotes** | Búsqueda, filtro por tipo, paginación y fichas con sus prerrequisitos |
 | 📜 **Reglas** | Reglas oficiales con su detalle |
-| 🏰 **Campañas** | Crear o unirse con código; pestañas de personajes, experiencia, contenido casero y jugadores |
+| 🏰 **Campañas** | Crear o unirse con código; pestañas de personajes, tesorería, experiencia, contenido casero y jugadores |
+| 💰 **Tesorería** | Monederos de los personajes y fondos compartidos con monedas físicas (PT, PO, PP, PC), vista previa del servidor antes de confirmar, historial con correcciones, robos ocultos del director y actualización en vivo |
 | 🛠️ **Contenido casero** | Reglas, dotes y conjuros propios, que se habilitan en cada campaña |
 | 👑 **Administración** | Panel para gestionar el contenido oficial |
 | 🌐 **Español e inglés** | Interfaz en los dos idiomas, con la elección guardada en el navegador y en el perfil. Las fichas oficiales se pueden leer en cualquiera de los dos |
@@ -98,7 +99,8 @@ Resultados finales de la auditoría (2026-12-05): 77 tests de Vitest, 29 E2E con
 | `/login`, `/register` | 🌐 | Acceso y registro. Aceptan `?next=` para volver a la página original. El registro exige aceptar los términos y la privacidad |
 | `/legal`, `/legal/[doc]` | 🌐 | Términos, privacidad, cookies, propiedad intelectual, normas de la comunidad y baja de cuenta (borradores, solo en español) |
 | `/campanas` | 🔑 | "Mis campañas": activas, archivadas y todas (con sus totales), búsqueda, crear y unirse con código |
-| `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Experiencia, Contenido casero y Jugadores. La pestaña va en `?tab=` (`personajes`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]` | 👥 | Detalle con pestañas: Personajes, Tesorería, Experiencia, Contenido casero y Jugadores. La pestaña va en `?tab=` (`personajes`, `tesoreria`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]/tesoreria/[walletId]` | 👥 | Un monedero: saldo, operaciones, quién ve el saldo y su historial. Solo abre si quien mira puede ver el saldo |
 | `/campanas/[id]/personajes/[characterId]` | 👥 | Ficha del personaje vista desde la campaña: datos e imagen, atributos y notas. Lo que se ve y se puede hacer lo decide el backend según el rol; un PNJ oculto no existe para los jugadores |
 | `/biblioteca/contenido-casero` | 🔑 | Contenido casero propio: reglas, dotes y conjuros |
 | `/perfil` | 🔑 | Avatar, nombre de usuario, código de usuario e idioma |
@@ -110,6 +112,7 @@ Resultados finales de la auditoría (2026-12-05): 77 tests de Vitest, 29 E2E con
 - **Combate del gestor de iniciativa:** el que no está vinculado a una campaña se guarda en `sessionStorage` (sobrevive a una recarga, no a cerrar la pestaña). El de una campaña lo guarda el backend (solo el último, `/api/campaigns/{id}/encounter`) y se puede seguir desde otro dispositivo o empezar de cero. "Preparar combate", en la campaña, lo arma con sus personajes.
 - **Historial de tiradas:** sin sesión queda en `sessionStorage` (`gm:tiradas:local`, últimas 50) y se borra al cerrar sesión; con sesión, en la cuenta. El de una campaña se refresca cada 10 s, y las ventanas propias se avisan al instante por `BroadcastChannel("gm:tiradas")`. Las tiradas secretas nunca le llegan a un jugador: las filtra el backend.
 - **Personajes:** el director crea PJ (de un jugador) y PNJ, que entran ocultos hasta que los muestra. Cada jugador crea sus propios PJ, puede tener varios y llevarlos a otras campañas. La ficha suma atributos personalizados (texto, número o sí/no; los del director pueden ser secretos) y notas con cinco visibilidades: solo el director, toda la mesa, personal, solo jugadores y jugador con director. El detalle está en `GoblinMaster/docs/reforma/03-etapa-3.md`.
+- **Tesorería:** las monedas se muestran como están guardadas (`175 PO · 5 PP`), con su equivalente en oro calculado con `BigInt`. El front no calcula vueltos ni cambios: "Confirmar" se habilita solo con la vista previa del servidor al día, y cada pedido lleva su `Idempotency-Key` (el mismo pedido reintentado reusa la clave). El director puede **robar** desde un monedero de personaje: con una tirada de Percepción opcional, el robo queda oculto para el jugador (ve bajar su saldo, no el movimiento) hasta que lo revela; si el jugador se da cuenta, lo concreta o lo frustra. **En vivo:** `useTreasuryStream` escucha `/api/campaigns/{id}/treasury/stream` (SSE); si se corta, consulta cada 30 s y reconecta solo. El detalle está en `GoblinMaster/docs/tesoreria/`.
 - **Cambio de usuario y ventanas:** el navegador recuerda el id del último usuario con sesión (`gm:sesion:usuario`, sin token ni email). Si la sesión anterior terminó sin cerrarse y entra otra persona, se cierran las ventanas de campaña y se borran el combate y las tiradas locales del anterior. Dejar una campaña cierra sus ventanas, y el cambio de idioma llega a todas por `gm:sesion`. Informe de integración: `GoblinMaster/docs/reforma/05-informe-final.md`.
 
 ## 🏗️ Arquitectura
@@ -153,8 +156,9 @@ src
 │   ├── feats/        etiquetas y formulario de dotes (con editor de prerrequisitos)
 │   ├── rules/        formulario de reglas
 │   ├── initiative/   gestor de iniciativa
-│   └── dice/         gestor de tiradas: formularios, tarjeta e historial
-├── hooks/            useAsync (carga con estado), useDebouncedValue y useCopyToClipboard
+│   ├── dice/         gestor de tiradas: formularios, tarjeta e historial
+│   └── treasury/     tesorería: tarjetas, diálogos de operación y de robo, historial e indicador "En vivo"
+├── hooks/            useAsync (carga con estado), useDebouncedValue, useCopyToClipboard y useTreasuryStream (SSE)
 ├── i18n/             configuración de next-intl: idiomas, cookie y carga de mensajes
 ├── lib/              cliente HTTP, manejo de errores, validación y utilidades
 ├── store/            zustand: sesión (useAuthStore), iniciativa (useIniciativaStore) y ventanas flotantes (useWorkspaceStore)

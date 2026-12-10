@@ -18,11 +18,12 @@ import { CampaignTools } from "@/components/campaigns/CampaignTools";
 import { HomebrewPanel } from "@/components/campaigns/HomebrewPanel";
 import { MembersPanel } from "@/components/campaigns/MembersPanel";
 import { XpPanel } from "@/components/campaigns/XpPanel";
+import { TreasuryPanel } from "@/components/treasury/TreasuryPanel";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { ROUTES, type CampaignTab } from "@/lib/routes";
 
 type TabId = CampaignTab;
-const TAB_IDS: TabId[] = ["personajes", "experiencia", "contenido", "jugadores"];
+const TAB_IDS: TabId[] = ["personajes", "tesoreria", "experiencia", "contenido", "jugadores"];
 const isTabId = (v: string | null): v is TabId => v !== null && (TAB_IDS as string[]).includes(v);
 
 function InviteCode({ code, onRegenerate }: { code: string; onRegenerate: () => void }) {
@@ -168,6 +169,7 @@ function DetailContent() {
 
   const tabs: TabItem<TabId>[] = [
     { id: "personajes", label: t("tabs.characters") },
+    { id: "tesoreria", label: t("tabs.treasury") },
     { id: "experiencia", label: t("tabs.experience") },
     { id: "contenido", label: t("tabs.homebrew") },
     { id: "jugadores", label: t("tabs.players"), count: memberList.length || undefined },
@@ -233,6 +235,9 @@ function DetailContent() {
       <Tabs items={tabs} value={tab} onChange={setTab} label={t("sections")} />
       <TabPanel id="personajes" active={tab === "personajes"}>
         <CharactersPanel campaignId={c.id} isOwner={canEdit} active={c.active} userId={userId} members={memberList} />
+      </TabPanel>
+      <TabPanel id="tesoreria" active={tab === "tesoreria"}>
+        {tab === "tesoreria" ? <TreasuryPanel campaignId={c.id} /> : null}
       </TabPanel>
       <TabPanel id="experiencia" active={tab === "experiencia"}>
         <XpPanel campaignId={c.id} isOwner={canEdit} />

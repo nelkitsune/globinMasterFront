@@ -3,7 +3,7 @@
  * un sistema de rol nuevo a la biblioteca se hace en un solo lugar.
  */
 
-export type CampaignTab = "personajes" | "experiencia" | "contenido" | "jugadores";
+export type CampaignTab = "personajes" | "tesoreria" | "experiencia" | "contenido" | "jugadores";
 
 const PF = "/biblioteca/pathfinder";
 
@@ -26,6 +26,8 @@ export const ROUTES = {
   campaign: (id: Id, tab?: CampaignTab) => `/campanas/${id}${tab ? `?tab=${tab}` : ""}`,
   /** Ficha de un personaje vista desde una campaña (lo que se ve depende de la campaña). */
   campaignCharacter: (campaignId: Id, characterId: Id) => `/campanas/${campaignId}/personajes/${characterId}`,
+  /** Un monedero de la tesorería de la campaña (el de un personaje o un fondo compartido). */
+  campaignWallet: (campaignId: Id, walletId: Id) => `/campanas/${campaignId}/tesoreria/${walletId}`,
   tools: {
     index: "/herramientas",
     initiative: "/herramientas/iniciativa",

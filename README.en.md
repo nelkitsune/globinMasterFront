@@ -38,7 +38,8 @@ Combat initiative, a spell and feat compendium, campaigns and homebrew content, 
 | 📖 **Spell compendium** | Search by name, and each class's spells grouped by level, with filters |
 | 🎯 **Feats** | Search, type filter, pagination and detail pages with prerequisites |
 | 📜 **Rules** | Official rules with their details |
-| 🏰 **Campaigns** | Create one or join with a code; tabs for characters, experience, homebrew and players |
+| 🏰 **Campaigns** | Create one or join with a code; tabs for characters, treasury, experience, homebrew and players |
+| 💰 **Treasury** | Character wallets and shared funds with physical coins (pp, gp, sp, cp), a server preview before confirming, a history with corrections, hidden game master thefts and live updates |
 | 🛠️ **Homebrew** | Your own rules, feats and spells, enabled per campaign |
 | 👑 **Admin** | A panel to manage official content |
 | 🌐 **Spanish and English** | The interface in both languages, with the choice saved in the browser and in the profile. Official entries can be read in either one |
@@ -100,7 +101,8 @@ Final audit results (2026-12-05): 77 Vitest tests, 29 E2E tests with no axe viol
 | `/login`, `/register` | 🌐 | Sign in and sign up. Accept `?next=` to return to the original page. Sign-up requires accepting the terms and the privacy policy |
 | `/legal`, `/legal/[doc]` | 🌐 | Terms, privacy, cookies, intellectual property, community guidelines and account deletion (drafts, Spanish only) |
 | `/campanas` | 🔑 | "My campaigns": active, archived and all (with their totals), search, create, and join with a code |
-| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Experience, Homebrew and Players. The tab goes in `?tab=` (`personajes`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Treasury, Experience, Homebrew and Players. The tab goes in `?tab=` (`personajes`, `tesoreria`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]/tesoreria/[walletId]` | 👥 | A wallet: balance, operations, who sees the balance and its history. It only opens if the viewer can see the balance |
 | `/campanas/[id]/personajes/[characterId]` | 👥 | The character's sheet as seen from the campaign: data and image, attributes and notes. What can be seen and done is decided by the backend according to the role; a hidden NPC doesn't exist for players |
 | `/biblioteca/contenido-casero` | 🔑 | Your homebrew: rules, feats and spells |
 | `/perfil` | 🔑 | Avatar, username, user code and language |
@@ -111,6 +113,7 @@ Final audit results (2026-12-05): 77 Vitest tests, 29 E2E tests with no axe viol
 - **Tools in windows:** each tool opens on the page, in a **floating window** inside the app (it can be moved, resized and minimized, and stays open while navigating; the layout is saved in `localStorage`) or in a **separate browser window** (`/ventana/...`), which shares the session through the cookie and syncs with the others through `BroadcastChannel`. Details are in `GoblinMaster/docs/reforma/02-etapa-2.md`.
 - **Initiative tracker combat:** the one not linked to a campaign is kept in `sessionStorage` (it survives a reload, not closing the tab). A campaign's combat is stored by the backend (only the last one, `/api/campaigns/{id}/encounter`) and can be continued from another device or started over. "Prepare combat", in the campaign, builds it with its characters.
 - **Roll history:** without a session it stays in `sessionStorage` (`gm:tiradas:local`, last 50) and is cleared on sign-out; with a session, in the account. A campaign's history refreshes every 10 s, and the user's own windows notify each other instantly through `BroadcastChannel("gm:tiradas")`. Secret rolls never reach a player: the backend filters them.
+- **Treasury:** coins are shown as stored (`175 gp · 5 sp`), with their gold equivalent computed with `BigInt`. The front end doesn't compute change or exchanges: "Confirm" is enabled only with an up-to-date server preview, and each request carries its `Idempotency-Key` (the same request retried reuses the key). The GM can **steal** from a character's wallet: with an optional Perception roll, the theft stays hidden from the player (they see their balance drop, not the transaction) until the GM reveals it; if the player notices, the GM goes through with it or foils it. **Live:** `useTreasuryStream` listens to `/api/campaigns/{id}/treasury/stream` (SSE); if it drops, it polls every 30 s and reconnects on its own. Details are in `GoblinMaster/docs/tesoreria/`.
 - **Characters:** the GM creates PCs (for a player) and NPCs, which start hidden until the GM shows them. Each player creates their own PCs, can have several, and can bring them to other campaigns. The sheet adds custom attributes (text, number or yes/no; the GM's can be secret) and notes with five visibilities: GM only, whole table, personal, players only, and player with GM. Details are in `GoblinMaster/docs/reforma/03-etapa-3.md`.
 - **User switch and windows:** the browser remembers the id of the last signed-in user (`gm:sesion:usuario`, no token or email). If the previous session ended without signing out and someone else signs in, the campaign windows close and the previous user's local combat and rolls are cleared. Leaving a campaign closes its windows, and a language change reaches all of them through `gm:sesion`. Integration report: `GoblinMaster/docs/reforma/05-informe-final.md`.
 
@@ -155,8 +158,9 @@ src
 │   ├── feats/        feat tags and form (with a prerequisite editor)
 │   ├── rules/        rule form
 │   ├── initiative/   initiative tracker
-│   └── dice/         dice roller: forms, card and history
-├── hooks/            useAsync (stateful loading), useDebouncedValue and useCopyToClipboard
+│   ├── dice/         dice roller: forms, card and history
+│   └── treasury/     treasury: cards, operation and theft dialogs, history and the "Live" indicator
+├── hooks/            useAsync (stateful loading), useDebouncedValue, useCopyToClipboard and useTreasuryStream (SSE)
 ├── i18n/             next-intl setup: locales, cookie and message loading
 ├── lib/              HTTP client, error handling, validation and utilities
 ├── store/            zustand: session (useAuthStore), initiative (useIniciativaStore) and floating windows (useWorkspaceStore)
