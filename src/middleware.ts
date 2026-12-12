@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { adsEnabled } from "@/lib/ads/config";
 import { buildCsp, createNonce } from "@/lib/csp";
 import { isLegalDoc } from "@/lib/legalDocList";
 import { PRIVATE_PREFIXES } from "@/lib/routes";
@@ -30,7 +31,7 @@ export function middleware(request: NextRequest) {
   const notFound = legal !== null && !isLegalDoc(legal[1]);
 
   const nonce = createNonce();
-  const csp = buildCsp(nonce, process.env.NODE_ENV === "development");
+  const csp = buildCsp(nonce, process.env.NODE_ENV === "development", { ads: adsEnabled() });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);

@@ -64,7 +64,7 @@ describe("LG-02 documentos legales", () => {
   });
 
   it("los enlaces internos apuntan a páginas que existen", () => {
-    const routes = new Set(["/perfil", ...LEGAL_DOCS.map((d) => `/legal/${d}`)]);
+    const routes = new Set(["/perfil", "/acerca", ...LEGAL_DOCS.map((d) => `/legal/${d}`)]);
     for (const slug of LEGAL_DOCS) {
       const source = read(slug);
       for (const [, href] of source.matchAll(/\]\((\/[^)#\s]*)(?:#[^)]*)?\)/g)) {
@@ -75,6 +75,23 @@ describe("LG-02 documentos legales", () => {
         expect(parseLegalMarkdown(read("terminos")).headings.map((h) => h.id)).toContain("contacto");
       }
     }
+  });
+
+  it("licencias tiene la OGL y la sección 15 completa de cada libro (o el pendiente marcado)", () => {
+    const source = read("licencias");
+    const start = source.indexOf("<!-- seccion15:inicio -->");
+    const end = source.indexOf("<!-- seccion15:fin -->");
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const block = source.slice(start, end);
+    const entries = /```\n15\. COPYRIGHT NOTICE\n([\s\S]*?)\n```/.exec(block)?.[1].split("\n") ?? [];
+    expect(entries.length).toBeGreaterThan(250);
+    expect(entries[0]).toMatch(/^Open Game License v 1\.0a/);
+    expect(entries.some((e) => e.startsWith("Pathfinder Roleplaying Game Core Rulebook"))).toBe(true);
+    expect(entries.some((e) => e.startsWith("Foundry Virtual Tabletop"))).toBe(true);
+    expect(source).toContain("OPEN GAME LICENSE Version 1.0a");
+    // Las marcas no se ven en la página.
+    expect(renderDoc(source).innerHTML).not.toContain("seccion15");
   });
 
   it("la versión de los documentos coincide con la que guarda el backend al registrarse", () => {

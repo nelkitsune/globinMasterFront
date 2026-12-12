@@ -19,7 +19,7 @@ test("E-09 navegación y formulario de campaña en el celular @mobile", async ({
   expect(overflow, "sin desborde horizontal").toBeLessThanOrEqual(0);
 });
 
-const PUBLIC_PAGES = ["/", "/biblioteca", "/biblioteca/pathfinder", "/biblioteca/pathfinder/conjuros", "/biblioteca/pathfinder/conjuros/885", "/biblioteca/pathfinder/dotes", "/biblioteca/pathfinder/reglas", "/biblioteca/dnd", "/herramientas", "/herramientas/iniciativa", "/herramientas/tiradas", "/login", "/register", "/legal", "/legal/privacidad", "/legal/propiedad-intelectual"];
+const PUBLIC_PAGES = ["/", "/biblioteca", "/biblioteca/pathfinder", "/biblioteca/pathfinder/conjuros", "/biblioteca/pathfinder/conjuros/885", "/biblioteca/pathfinder/dotes", "/biblioteca/pathfinder/reglas", "/biblioteca/dnd", "/herramientas", "/herramientas/iniciativa", "/herramientas/tiradas", "/login", "/register", "/legal", "/legal/privacidad", "/legal/propiedad-intelectual", "/legal/licencias", "/acerca"];
 // "/" con sesión es el dashboard.
 const PRIVATE_PAGES = ["/", "/campanas", "/perfil", "/biblioteca/contenido-casero"];
 

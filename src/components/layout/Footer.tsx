@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { adsEnabled } from "@/lib/ads/config";
 import { ROUTES } from "@/lib/routes";
+import { PrivacyChoicesButton } from "@/components/ads/PrivacyChoicesButton";
 import { BrandMark } from "./BrandMark";
 
 /** Accesos del pie, en el mismo orden que la barra principal. Los textos salen de nav.<clave>. */
@@ -15,7 +17,7 @@ const FOOTER_LINKS = [
 ] as const;
 
 /** Enlaces legales del pie. Los nombres salen de legal.docs.<slug>.name. */
-const LEGAL_LINKS = ["terminos", "privacidad", "cookies", "propiedad-intelectual", "normas-comunidad"] as const;
+const LEGAL_LINKS = ["terminos", "privacidad", "cookies", "propiedad-intelectual", "licencias", "normas-comunidad"] as const;
 
 export default async function Footer() {
   const t = await getTranslations("footer");
@@ -48,7 +50,11 @@ export default async function Footer() {
                   <Link className="hover:text-moss-700" href={`/legal/${doc}`}>{legal(`docs.${doc}.name`)}</Link>
                 </li>
               ))}
+              <li><Link className="hover:text-moss-700" href={ROUTES.about}>{legal("footer.about")}</Link></li>
               <li><Link className="hover:text-moss-700" href="/legal/terminos#contacto">{legal("footer.contact")}</Link></li>
+              {adsEnabled() ? (
+                <li><PrivacyChoicesButton className="font-semibold hover:text-moss-700" label={legal("footer.privacyChoices")} /></li>
+              ) : null}
             </ul>
           </nav>
           {/*

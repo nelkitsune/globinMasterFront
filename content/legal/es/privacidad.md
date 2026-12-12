@@ -1,6 +1,6 @@
 # Política de privacidad
 
-**Versión:** 2026-12-05 · **Última actualización:** 5 de diciembre de 2026
+**Versión:** 2026-12-10 · **Última actualización:** 10 de diciembre de 2026
 
 Esta política explica qué datos personales trata Goblin Master, para qué, con quién se comparten, cuánto tiempo se guardan y cómo ejercer tus derechos.
 
@@ -30,7 +30,9 @@ El responsable de la base de datos es [COMPLETAR: nombre o razón social del tit
 
 **No** pedimos datos sensibles (art. 2 de la Ley 25.326). No los cargues en tu biografía ni en tus campañas.
 
-**No** usamos herramientas de analítica, publicidad ni rastreo de terceros. Las tipografías se sirven desde nuestro propio servidor. No enviamos emails: tu dirección se usa solo para identificarte al iniciar sesión.
+**Publicidad:** el sitio muestra anuncios de Google AdSense en el compendio y en las herramientas. Google, como proveedor externo, usa cookies para mostrar anuncios según tus visitas anteriores a este y a otros sitios. Ver "Publicidad" más abajo.
+
+**No** usamos herramientas de analítica. Las tipografías se sirven desde nuestro propio servidor. No enviamos emails: tu dirección se usa solo para identificarte al iniciar sesión.
 
 ## Para qué los usamos y con qué base legal
 
@@ -41,8 +43,28 @@ El responsable de la base de datos es [COMPLETAR: nombre o razón social del tit
 | Mostrar tu perfil | Biografía y foto | Tu consentimiento, al cargarlas; podés borrarlas cuando quieras |
 | Proteger el servicio (límite de intentos, revocación de sesiones) | IP, datos de sesión | Interés legítimo en la seguridad del servicio y de las cuentas |
 | Probar que aceptaste los términos | Versión y fecha de aceptación | Cumplimiento de obligaciones legales y prueba del contrato |
+| Mostrar anuncios que financian el sitio | Los que reúne Google con sus cookies (ver "Publicidad") | En el EEE, el Reino Unido y Suiza, tu consentimiento; en los demás países, el interés legítimo en sostener un servicio gratuito, con la posibilidad de oponerte a la personalización |
 
-No usamos tus datos para decisiones automatizadas ni para perfiles de comportamiento, y no los vendemos ni los cedemos con fines comerciales.
+Goblin Master no usa tus datos para decisiones automatizadas ni arma perfiles de comportamiento, y no vende ni cede los datos de tu cuenta. Google, en cambio, puede armar perfiles con sus propias cookies para personalizar anuncios (ver "Publicidad").
+
+## Publicidad
+
+Goblin Master se financia con anuncios de **Google AdSense** (Google LLC y Google Ireland Limited). Para que entiendas qué pasa cuando ves un anuncio:
+
+- **Proveedores externos, incluido Google, usan cookies** para mostrar anuncios según tus visitas anteriores a este sitio o a otros sitios web.
+- Las cookies de publicidad permiten a Google y a sus socios mostrarte anuncios según tus visitas a Goblin Master o a otros sitios de internet.
+- Los anuncios aparecen solo en el compendio y en las herramientas usadas sin campaña. **No** se muestran en tus campañas, tu perfil, el inicio de sesión ni el registro, y Goblin Master **no** le pasa a Google tu email, tu nombre de usuario ni el contenido de tus campañas.
+- Google recibe de tu navegador datos técnicos como la dirección IP, el tipo de dispositivo, la página que visitás y sus cookies. Cómo los usa: [Cómo usa Google la información de los sitios que usan sus servicios](https://policies.google.com/technologies/partner-sites) y la [Política de privacidad de Google](https://policies.google.com/privacy).
+
+**Cómo desactivar los anuncios personalizados:**
+
+- En la [Configuración de anuncios de Google](https://adssettings.google.com).
+- Para otros proveedores, en [aboutads.info](https://www.aboutads.info/choices/) o, desde Europa, en [youronlinechoices.eu](https://www.youronlinechoices.eu/).
+- En el Espacio Económico Europeo, el Reino Unido y Suiza, Google te pide el consentimiento con un mensaje propio, y podés cambiarlo con **"Preferencias de privacidad"**, en el pie de cada página.
+
+El detalle de las cookies está en la [Política de cookies](/legal/cookies).
+
+> [!REVISAR] Con los anuncios, Google trata datos de visitantes de la Unión Europea (cookies e IP): eso puede hacer aplicable el RGPD (art. 3.2.b, seguimiento del comportamiento). El consentimiento en el EEE, el Reino Unido y Suiza lo resuelve el mensaje certificado de Google, pero revisar con el abogado la base legal para Argentina y el resto, la transferencia internacional a Google (Estados Unidos) y los términos de Google para editores sobre protección de datos (Google Ads Data Processing Terms / controladores conjuntos).
 
 ## Quién puede ver tus datos
 
@@ -54,6 +76,8 @@ No usamos tus datos para decisiones automatizadas ni para perfiles de comportami
 |---|---|---|---|
 | Cloudinary | Guarda y entrega las imágenes (foto de perfil y portadas) | Las imágenes que subís. Al mostrarlas, tu navegador se conecta a Cloudinary, que ve tu IP | [COMPLETAR: país; Cloudinary Ltd. opera desde Estados Unidos] |
 | [COMPLETAR: proveedor de alojamiento] | Servidores y base de datos | Todos los datos de la cuenta | [COMPLETAR: país] |
+
+Google no es un proveedor que trate datos por cuenta nuestra: con sus cookies de publicidad trata datos como responsable propio, según sus políticas (ver "Publicidad").
 
 Solo entregaremos datos a una autoridad cuando una ley o una orden judicial lo exijan.
 
@@ -97,7 +121,7 @@ La Agencia de Acceso a la Información Pública, en su carácter de órgano de c
 
 Goblin Master se opera desde Argentina y se rige por la ley argentina. Si vivís en otro país, podés usarlo igual, y te reconocemos los derechos de esta política.
 
-> [!REVISAR] RGPD (art. 3.2): se aplica a responsables fuera de la Unión Europea que ofrecen bienes o servicios a personas en la Unión o que monitorean su comportamiento. Goblin Master no tiene rastreo ni analítica, y el servicio no se dirige especialmente a la Unión Europea; pero está en español e inglés y es gratuito para cualquiera. Evaluar si estar disponible en español alcanza para considerar que se dirige a España. Esta política ya sigue en buena medida el esquema del RGPD (bases legales, derechos, plazos), pero si aplicara faltaría al menos designar un representante en la Unión (art. 27) e informar el derecho a reclamar ante una autoridad europea.
+> [!REVISAR] RGPD (art. 3.2): se aplica a responsables fuera de la Unión Europea que ofrecen bienes o servicios a personas en la Unión o que monitorean su comportamiento. Goblin Master no tiene analítica, pero los anuncios de Google sí siguen la navegación con cookies; el servicio no se dirige especialmente a la Unión Europea, pero está en español e inglés y es gratuito para cualquiera. Evaluar si estar disponible en español alcanza para considerar que se dirige a España. Esta política ya sigue en buena medida el esquema del RGPD (bases legales, derechos, plazos), pero si aplicara faltaría al menos designar un representante en la Unión (art. 27) e informar el derecho a reclamar ante una autoridad europea.
 
 ## Menores de edad
 

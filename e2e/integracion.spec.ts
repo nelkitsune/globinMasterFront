@@ -114,7 +114,8 @@ test("RF5-01 una partida completa: personajes, notas, combate, tiradas en ventan
   // Al archivar, todo queda de solo lectura.
   expect((await api(dm.page, "PATCH", `/api/campaigns/${id}`, { active: false })).status).toBe(200);
   await dm.page.goto(`/herramientas/tiradas?campana=${id}`);
-  await expect(dm.page.getByText("La campaña está archivada: podés ver el historial, pero no tirar.")).toBeVisible();
+  // La ventana flotante de tiradas sigue abierta y puede mostrar el mismo aviso: se mira la página.
+  await expect(dm.page.locator("#contenido").getByText("La campaña está archivada: podés ver el historial, pero no tirar.")).toBeVisible();
   await popup.reload();
   await expect(popup.getByText("La campaña está archivada: el combate se puede ver, pero no cambiar.")).toBeVisible();
   expect((await api(pj.page, "POST", `/api/campaigns/${id}/rolls`, { formula: "1d20" })).status).toBe(409);

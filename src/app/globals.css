@@ -243,3 +243,8 @@
   }
   .legal-toc-title { font-weight: 700; margin-bottom: 0.35rem !important; }
 }
+
+/* Anuncios (AdSlot): si Google no tiene un anuncio para el bloque, se oculta todo, etiqueta incluida. */
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}

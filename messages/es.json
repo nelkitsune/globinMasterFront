@@ -1,4 +1,26 @@
 {
+  "about": {
+    "title": "Acerca de Goblin Master",
+    "intro": "Goblin Master es un asistente gratuito para directores de juego de Pathfinder: un compendio de reglas en español e inglés, herramientas para la mesa y la gestión de campañas.",
+    "offerTitle": "Qué ofrece",
+    "offer": {
+      "library": "Un compendio de conjuros, dotes y reglas de Pathfinder 1.ª edición, en español y en inglés, que se consulta sin cuenta.",
+      "tools": "Herramientas para la mesa: un gestor de iniciativa y un tirador de dados, que se pueden abrir en ventanas aparte.",
+      "campaigns": "Campañas para el grupo: personajes y PNJ con sus fichas, notas, tiradas secretas y la tesorería, todo sincronizado entre el director y los jugadores."
+    },
+    "contentTitle": "De dónde sale el contenido",
+    "contentBody": "Las reglas son contenido abierto de Pathfinder, publicado bajo la Open Game License. Los textos en inglés salen de los datos del sistema de Pathfinder para Foundry VTT y las traducciones al español, del proyecto de la comunidad pf1e-es. Los créditos de cada libro están en <licenses>Licencias y créditos</licenses>.",
+    "unofficialTitle": "Es gratis y no es oficial",
+    "unofficialBody": "Goblin Master no está publicado, avalado ni aprobado por Paizo. Usa marcas y obras de Paizo bajo su Community Use Policy, que exige que el sitio sea gratuito y de acceso libre. Más detalles en <ip>Propiedad intelectual</ip>.",
+    "fundingTitle": "Cómo se financia",
+    "fundingBody": "El sitio se sostiene con anuncios de Google, que aparecen solo en el compendio y en las herramientas, nunca en tus campañas. Ningún contenido queda detrás de un pago ni de un anuncio. Cómo se usan las cookies de los anuncios y cómo desactivar los personalizados está en la <privacy>Política de privacidad</privacy> y en la <cookies>Política de cookies</cookies>.",
+    "contactTitle": "Contacto",
+    "contactBody": "Para consultas, errores o reclamos, usá los datos de <contact>Contacto</contact>.",
+    "cta": "Ir al compendio de Pathfinder"
+  },
+  "ads": {
+    "label": "Publicidad"
+  },
   "meta": {
     "description": "Asistente para directores de juego: campañas, iniciativa, tiradas y una biblioteca de reglas por sistema."
   },
@@ -937,11 +959,15 @@
       },
       "cookies": {
         "name": "Política de cookies",
-        "summary": "Las cookies que usa el sitio (solo las necesarias)."
+        "summary": "Las cookies del sitio y las de los anuncios."
       },
       "propiedad-intelectual": {
-        "name": "Propiedad intelectual y licencias",
-        "summary": "Paizo, la Open Game License y el resto de las licencias."
+        "name": "Propiedad intelectual",
+        "summary": "Qué es de quién: Goblin Master, Paizo y el contenido abierto."
+      },
+      "licencias": {
+        "name": "Licencias y créditos",
+        "summary": "La Open Game License, los créditos de cada libro y las demás licencias."
       },
       "normas-comunidad": {
         "name": "Normas de la comunidad",
@@ -954,7 +980,9 @@
     },
     "footer": {
       "navLabel": "Legal",
-      "contact": "Contacto"
+      "contact": "Contacto",
+      "about": "Acerca de",
+      "privacyChoices": "Preferencias de privacidad"
     },
     "verbatimLabel": "Texto literal",
     "reviewLabel": "Nota para la revisión legal"

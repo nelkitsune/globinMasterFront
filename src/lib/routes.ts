@@ -22,6 +22,8 @@ export const ROUTES = {
   register: "/register",
   profile: "/perfil",
   admin: "/admin",
+  /** Qué es Goblin Master, de dónde sale el contenido y cómo se financia. */
+  about: "/acerca",
   campaigns: "/campanas",
   campaign: (id: Id, tab?: CampaignTab) => `/campanas/${id}${tab ? `?tab=${tab}` : ""}`,
   /** Ficha de un personaje vista desde una campaña (lo que se ve depende de la campaña). */

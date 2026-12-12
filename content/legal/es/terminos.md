@@ -1,6 +1,6 @@
 # Términos y condiciones
 
-**Versión:** 2026-12-05 · **Última actualización:** 5 de diciembre de 2026
+**Versión:** 2026-12-10 · **Última actualización:** 10 de diciembre de 2026
 
 Estos términos regulan el uso de Goblin Master, un asistente web para directores de juego y jugadores de *Pathfinder* (primera edición). Al crear una cuenta aceptás estos términos y la [Política de privacidad](/legal/privacidad). Las consultas del compendio y el gestor de iniciativa se pueden usar sin cuenta; en ese caso rigen estos términos en lo que corresponda.
 
@@ -18,7 +18,7 @@ Goblin Master ofrece:
 - un gestor de iniciativa para los combates;
 - campañas con jugadores invitados, personajes, registro de experiencia y contenido casero (conjuros, dotes y reglas propias).
 
-El servicio es **gratuito**. No cobramos por usarlo ni por acceder a ningún contenido. Si en el futuro agregáramos funciones pagas, lo avisaríamos antes y se aplicarían condiciones específicas, incluidos el botón de arrepentimiento y el botón de baja que exige la normativa de defensa del consumidor.
+El servicio es **gratuito**. No cobramos por usarlo ni por acceder a ningún contenido. Se financia con **anuncios de Google**, que aparecen en el compendio y en las herramientas, nunca en tus campañas ni delante de un contenido. Cómo funcionan está en la [Política de privacidad](/legal/privacidad) y la [Política de cookies](/legal/cookies). Si en el futuro agregáramos funciones pagas, lo avisaríamos antes y se aplicarían condiciones específicas, incluidos el botón de arrepentimiento y el botón de baja que exige la normativa de defensa del consumidor.
 
 > [!REVISAR] El contenido de *Pathfinder* se usa bajo la Community Use Policy de Paizo, que no permite cobrar por el acceso (ver [Propiedad intelectual](/legal/propiedad-intelectual)). Esa política sí admite donaciones, publicidad web y patrocinios identificados. Cualquier forma de cobro directo exige otra licencia de Paizo y la aplicación de la Disposición 954/2025 (arrepentimiento y baja en contratos a distancia).
 
@@ -65,7 +65,8 @@ Respondemos por los daños que nuestro incumplimiento te cause según la ley apl
 
 - el uso que otras personas hagan del contenido que vos compartiste con ellas;
 - interrupciones causadas por terceros (proveedores de internet, alojamiento o servicios externos) o por fuerza mayor;
-- decisiones de juego tomadas a partir del compendio.
+- decisiones de juego tomadas a partir del compendio;
+- el contenido de los anuncios ni los productos o sitios de los anunciantes: los elige y los muestra Google, no Goblin Master. Si un anuncio te parece inapropiado, avisanos por el [contacto](#contacto) para bloquearlo.
 
 > [!REVISAR] En una relación de consumo, las cláusulas que limitan la responsabilidad del proveedor se tienen por no escritas (Ley 24.240, art. 37; Código Civil y Comercial, art. 988). Revisar esta sección para que no sea abusiva.
 

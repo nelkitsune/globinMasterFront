@@ -108,6 +108,12 @@ export function parseLegalMarkdown(source: string, labels: LegalLabels = DEFAULT
       continue;
     }
 
+    // Comentarios de una línea (marcas para las herramientas, como las de la sección 15): no se muestran.
+    if (/^<!--.*-->\s*$/.test(line.trim())) {
+      i++;
+      continue;
+    }
+
     const h = /^(#{1,4})\s+(.*)$/.exec(line);
     if (h) {
       const level = h[1].length;

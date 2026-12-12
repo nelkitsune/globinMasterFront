@@ -8,6 +8,7 @@ export const LEGAL_DOCS = [
   "privacidad",
   "cookies",
   "propiedad-intelectual",
+  "licencias",
   "normas-comunidad",
   "eliminacion-cuenta",
 ] as const;

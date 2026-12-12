@@ -76,13 +76,19 @@ Proyectos de Playwright:
 | RT-01..04 | `lib/routes`: cada redirección vieja apunta a una página que existe y no encadena; ninguna ruta vieja conserva su página; las rutas de la navegación tienen página; el contenido casero es privado y la biblioteca, las herramientas y el inicio no (middleware) | U |
 | SH-01 | `lib/csp`: en producción los scripts solo corren con el nonce (`'strict-dynamic'`, sin `unsafe-eval` ni `unsafe-inline`); `frame-ancestors`, `object-src` y `connect-src` cerrados; imágenes de Cloudinary y `blob:`; en desarrollo suma `unsafe-eval` y `ws:`; nonce de 128 bits distinto en cada llamada | U |
 | LG-01 | `parseLegalMarkdown`: títulos con id estable, `[COMPLETAR]` resaltado, notas `[!REVISAR]`, tablas, listas y bloques literales; no genera HTML ni enlaces `javascript:` | U |
-| LG-02 | Los seis documentos legales existen, tienen versión y nombre en los dos idiomas, sus enlaces internos llevan a páginas reales, la versión coincide con `app.legal.terms-version` del backend y el aviso de la Community Use Policy de Paizo está textual (documento y pie) | U |
+| LG-02 | Los documentos legales existen, tienen versión y nombre en los dos idiomas, sus enlaces internos llevan a páginas reales (incluida `/acerca`), la versión coincide con `app.legal.terms-version` del backend y el aviso de la Community Use Policy de Paizo está textual (documento y pie). `licencias` tiene la OGL completa y la sección 15 entre sus marcas, con más de 250 entradas (OGL, *Core Rulebook* y Foundry), y las marcas no se ven en la página | U |
 | LG-05 | `middleware`: un `/legal/<slug>` inexistente se reescribe a una ruta 404; los existentes siguen | U |
 | TF-01..05 | Tesorería, `lib/treasury/coins`: decimales por moneda (coma o punto, ceros finales), rechazo de signos y separadores de miles, cantidad válida, equivalente en oro exacto con BigInt (10¹⁵ PT + 1 PC sin perder el cobre) y monedas de mayor a menor | U |
 | TF-17..18 | Tesorería, robos: el modo `THEFT` solo para el director y en personajes con monedas; destinos con los PNJ primero; el pedido con o sin tirada (incompleta o fuera de rango, sin pedido) | U |
 | TF-10..16 | Tesorería, `lib/treasury/operations`: qué operaciones ofrece cada monedero según el rol (jugador, director, fondos con aportes y retiros), nada en una campaña archivada o un monedero congelado, y el origen y destino de cada pedido como los espera el backend | U |
 | PF-01 | `cloudinaryLoader`: pide a Cloudinary el ancho justo con `f_auto` y `q_auto`; deja igual una URL que no es de Cloudinary | U |
 | SH-02 | `middleware`: ruta privada sin sesión redirige a `/login?next=…`; con sesión sigue y lleva CSP; cada respuesta trae un nonce distinto y se lo pasa a Next | U |
+| AD-01 | `adPlacementFor`: anuncios en las listas y fichas del compendio y en iniciativa y tiradas; ninguno en `/`, índices, contenido casero, campañas, perfil, login, registro, legales, `/acerca`, ventanas ni en una herramienta con `?campana=` | U |
+| AD-02 | Configuración de AdSense: apagada sin variable o con un ID inválido; con un `ca-pub-` válido da el editor para `ads.txt` y descarta un ID de bloque que no sea numérico | U |
+| AD-03 | `AdSlot`: sin configuración no renderiza nada ni pide anuncios; en el compendio muestra el `aside` "Publicidad" con el bloque, 280 px reservados y un solo pedido; no aparece en otra ubicación ni con `?campana=` | C |
+| AD-04 | `ads.txt`: 404 sin AdSense; con AdSense, la línea `google.com, pub-…, DIRECT, f08c47fec0942fa0` | U |
+| AD-05 | `robots.txt` deja afuera lo privado y enlaza el sitemap; el sitemap lista las páginas públicas, `/acerca`, `/legal/licencias` y las fichas del compendio, y sale igual si el backend no responde | U |
+| AD-06 | `buildCsp` con anuncios: conserva el nonce, `'strict-dynamic'`, `frame-ancestors` y `object-src`, y suma los dominios de Google en `frame-src` y `connect-src` e imágenes `https:`; sin anuncios, ningún dominio de Google | U |
 
 ### 2.2 Componentes
 
@@ -124,7 +130,7 @@ Proyectos de Playwright:
 | E-08 | Contenido casero: crear una regla con las dos pestañas, habilitarla en la campaña y que el jugador la vea | E |
 | E-09 | Responsive (`@mobile`): menú móvil, navegación y formulario de campaña en Pixel 7 | E |
 | E-10 | Accesibilidad: axe (WCAG 2.2 AA) en 22 vistas: las 16 públicas (inicio, biblioteca, herramientas, fichas, D&D, login, registro y legales), y con sesión el dashboard, `/campanas`, `/perfil`, `/biblioteca/contenido-casero`, el formulario de campaña abierto y el detalle de una campaña. Espera a que terminen las animaciones antes de analizar | E |
-| LG-03 | Los documentos legales se abren desde el pie, muestran el aviso de borrador y el de Paizo; "Contacto" lleva a la sección; un documento inexistente da 404 | E |
+| LG-03 | Los documentos legales se abren desde el pie, muestran el aviso de borrador y el de Paizo; "Contacto" lleva a la sección; "Licencias y créditos" (desde otro documento legal) muestra la sección 15 y "Acerca de" su página; sin AdSense no hay anuncios ni "Preferencias de privacidad"; un documento inexistente da 404 | E |
 | LG-04 | El registro no avanza sin aceptar los términos: error en la casilla (`aria-invalid`), enlaces en otra pestaña; al marcarla, se crea la cuenta | E |
 | A11Y-01 | Teclado: el primer Tab ofrece "Saltar al contenido" y lleva al `main` | E |
 | A11Y-02 | Teclado: login completo sin mouse | E |
@@ -214,6 +220,8 @@ Proyectos de Playwright:
 | 2026-12-10 (Tesorería, robos) | `npm test` / `lint` / `typecheck` / `build` | ✅ **152 tests en 30 archivos, 0 fallos** (TF-17..18 y TF-26..28 nuevos; TF-12 suma el robo) |
 | 2026-12-10 (Tesorería, Etapa D) | `npm test` / `lint` / `typecheck` / `build` | ✅ **159 tests en 31 archivos, 0 fallos** (TF-30..36 nuevos) |
 | 2026-12-10 (Tesorería, Etapa E) | `npm run test:e2e` | ✅ **55 pasan, 1 omitido** (E-09 solo en mobile), TE-01..05 incluidos (TE-05 en desktop y mobile). El primer intento no arrancó: el build de Next falló en las fuentes de Google (Google respondió URLs `/l/font?kit=…` que Turbopack no resuelve). Fue pasajero: el build siguiente compiló |
+| 2026-12-10 (Licencias y anuncios) | `npm test` / `lint` / `typecheck` / `build` | ✅ **198 tests en 34 archivos, 0 fallos** (AD-01..06 nuevos, LG-02 ampliado) |
+| 2026-12-10 (Licencias y anuncios) | `npm run test:e2e` | ✅ **55 pasan, 1 omitido** en la corrida final, después de dos arreglos: la navegación entre documentos legales (ver 3.2) y RF5-01, que a veces encontraba el aviso de campaña archivada dos veces (en la página y en la ventana flotante de tiradas, que sigue abierta): ahora lo busca en `#contenido`. **RF5-05 es intermitente** (falló 1 de cada 5 a 10 repeticiones, ver 3.2) |
 
 | Archivo | Casos |
 |---|---|
@@ -227,9 +235,12 @@ Proyectos de Playwright:
 | `components/content/ContentLanguageToggle.test.tsx` | FC-03 |
 | `components/layout/LanguageSwitcher.test.tsx` | FC-04 |
 | `components/ProtectedRoute.test.tsx` | FC-05 |
-| `lib/csp.test.ts` | SH-01 |
+| `lib/csp.test.ts` | SH-01, AD-06 |
 | `lib/cloudinaryLoader.test.ts` | PF-01 |
 | `lib/legalMarkdown.test.tsx` | LG-01, LG-02 |
+| `lib/ads/config.test.ts` | AD-01, AD-02 |
+| `components/ads/AdSlot.test.tsx` | AD-03 |
+| `app/seo.test.ts` | AD-04, AD-05 |
 | `middleware.test.ts` | SH-02, LG-05 (entorno `node`) |
 | `lib/routes.test.ts` | RT-01..03, RT-05, RT-07 |
 | `lib/iniciativa/channel.test.ts` | CB-01..02 |
@@ -273,6 +284,8 @@ Estado después de la Fase 4: **F9, F7 y F8 corregidos**. Después de la Fase 6:
 | E-10 | **F2: contraste** | Medio | axe (WCAG 2.2 AA) marca 10 elementos en `/`, `/dotes`, `/reglas` y `/reglas-caseras`: `ink-faint #6c725f` sobre `#ede8d3` da **4,05:1** (y 3,97:1 sobre `#f1e5c5`), y `vellum` sobre `brass #a8822f` da **3,37:1**. El mínimo es 4,5:1 |
 | E-10 | **F8: control sin etiqueta** | Medio | En `/perfil`, el `<input type="file">` del avatar (`sr-only`, `tabindex=-1`) no tiene etiqueta (axe `label`, crítico) |
 | RF4-02 | **Etapa 4: nombre accesible distinto del texto visible** | Bajo | En la tirada grupal, el botón que despliega los modificadores de un objetivo mostraba "1 modificador" pero se llamaba "Modificadores de Centinela" (axe `label-content-name-mismatch`, WCAG 2.5.3). Ahora el nombre empieza con el texto visible y suma el objetivo en un texto solo para lectores de pantalla |
+| LG-03 | **Navegar de un documento legal a otro no hacía nada** | Medio | Solo en el build de producción: un enlace con prefetch (los del pie) desde `/legal/<doc>` o `/legal` a otro documento pedía la página (200) pero no la mostraba. Sin prefetch funcionaba. Se corrigió con un `layout.tsx` y un `loading.tsx` propios en `src/app/legal/`. Existía desde la Fase 7: LG-03 solo navegaba desde el compendio |
+| RF5-05 | **Un clic de la lista a la ficha a veces no navega** (abierto) | Bajo | Intermitente (1 de cada 5 a 10 repeticiones), solo en producción, en dotes y reglas. La traza muestra el pedido RSC de la ficha con 200 y la página que no cambia, con unos 20 prefetch de la lista en curso: el mismo síntoma que LG-03, pero un `loading.tsx` en `biblioteca/pathfinder` no lo corrigió. Pasa con los anuncios apagados y en código que esta tarea no tocó. Pendiente: probar con `prefetch={false}` en las tarjetas de la lista o con otra versión de Next |
 
 **Etapa 2 de la reforma:** RF2-05 encontró que una ventana flotante (entonces en `z-[45]`) tapaba el menú de la cuenta y los desplegables de la barra, que viven dentro del header (`z-30`): con una ventana abierta arriba a la derecha no se podía cerrar sesión. Corregido: la capa de ventanas pasó a `z-[25]` (debajo del header y sus menús, encima del contenido) y las ventanas ya no pueden subir por encima de la barra.
 

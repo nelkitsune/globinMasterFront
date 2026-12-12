@@ -1,4 +1,26 @@
 {
+  "about": {
+    "title": "About Goblin Master",
+    "intro": "Goblin Master is a free assistant for Pathfinder game masters: a rules compendium in Spanish and English, table tools and campaign management.",
+    "offerTitle": "What it offers",
+    "offer": {
+      "library": "A compendium of Pathfinder 1st Edition spells, feats and rules, in Spanish and English, that you can browse without an account.",
+      "tools": "Table tools: an initiative tracker and a dice roller, which can open in separate windows.",
+      "campaigns": "Campaigns for your group: characters and NPCs with their sheets, notes, secret rolls and the treasury, all in sync between the game master and the players."
+    },
+    "contentTitle": "Where the content comes from",
+    "contentBody": "The rules are open Pathfinder content, published under the Open Game License. The English text comes from the data of the Pathfinder system for Foundry VTT, and the Spanish translations from the community project pf1e-es. The credits for each book are in <licenses>Licenses and credits</licenses>.",
+    "unofficialTitle": "Free and unofficial",
+    "unofficialBody": "Goblin Master is not published, endorsed, or approved by Paizo. It uses Paizo trademarks and works under Paizo's Community Use Policy, which requires the site to be free and open to everyone. More details in <ip>Intellectual property</ip>.",
+    "fundingTitle": "How it is funded",
+    "fundingBody": "The site is supported by Google ads, which appear only in the compendium and the tools, never in your campaigns. No content is locked behind a payment or an ad. How the ad cookies are used and how to turn off personalized ads is explained in the <privacy>Privacy policy</privacy> and the <cookies>Cookie policy</cookies>.",
+    "contactTitle": "Contact",
+    "contactBody": "For questions, bug reports or complaints, use the details in <contact>Contact</contact>.",
+    "cta": "Go to the Pathfinder compendium"
+  },
+  "ads": {
+    "label": "Advertisement"
+  },
   "meta": {
     "description": "Assistant for game masters: campaigns, initiative, dice and a rules library by game system."
   },
@@ -937,11 +959,15 @@
       },
       "cookies": {
         "name": "Cookie Policy",
-        "summary": "The cookies the site uses (strictly necessary only)."
+        "summary": "The site's cookies and the advertising cookies."
       },
       "propiedad-intelectual": {
-        "name": "Intellectual property and licenses",
-        "summary": "Paizo, the Open Game License and the other licenses."
+        "name": "Intellectual property",
+        "summary": "Who owns what: Goblin Master, Paizo and the open content."
+      },
+      "licencias": {
+        "name": "Licenses and credits",
+        "summary": "The Open Game License, the credits for each book and the other licenses."
       },
       "normas-comunidad": {
         "name": "Community guidelines",
@@ -954,7 +980,9 @@
     },
     "footer": {
       "navLabel": "Legal",
-      "contact": "Contact"
+      "contact": "Contact",
+      "about": "About",
+      "privacyChoices": "Privacy choices"
     },
     "verbatimLabel": "Verbatim text",
     "reviewLabel": "Note for legal review"

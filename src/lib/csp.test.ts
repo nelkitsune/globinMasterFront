@@ -32,6 +32,25 @@ describe("buildCsp", () => {
   });
 });
 
+// AD-06
+describe("buildCsp con anuncios", () => {
+  it("sin anuncios no suma frames ni hosts de Google", () => {
+    const csp = buildCsp("abc");
+    expect(csp).not.toContain("frame-src");
+    expect(csp).not.toContain("google");
+  });
+
+  it("con anuncios mantiene el nonce y 'strict-dynamic' y habilita a Google", () => {
+    const csp = buildCsp("abc", false, { ads: true });
+    expect(directive(csp, "script-src").slice(0, 3)).toEqual(["'self'", "'nonce-abc'", "'strict-dynamic'"]);
+    expect(directive(csp, "frame-src")).toEqual(expect.arrayContaining(["https://*.googlesyndication.com", "https://*.doubleclick.net", "https://fundingchoicesmessages.google.com"]));
+    expect(directive(csp, "connect-src")).toEqual(expect.arrayContaining(["'self'", "https://*.google.com", "https://*.adtrafficquality.google"]));
+    expect(directive(csp, "img-src")).toContain("https:");
+    expect(directive(csp, "frame-ancestors")).toEqual(["'none'"]);
+    expect(directive(csp, "object-src")).toEqual(["'none'"]);
+  });
+});
+
 describe("createNonce", () => {
   it("genera valores distintos de 128 bits", () => {
     const a = createNonce();

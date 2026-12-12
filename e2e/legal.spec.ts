@@ -17,6 +17,19 @@ test("LG-03 los documentos legales se abren desde el pie y muestran el aviso de 
   await expect(page).toHaveURL(/\/legal\/terminos#contacto$/);
   await expect(page.locator("#contacto")).toBeInViewport();
 
+  // "Licencias" lleva a la OGL con la sección 15 de cada libro; "Acerca de", a la presentación del sitio.
+  await footer.getByRole("link", { name: "Licencias y créditos" }).click();
+  await expect(page).toHaveURL(/\/legal\/licencias$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Licencias y créditos" })).toBeVisible();
+  await expect(page.getByText("Pathfinder Roleplaying Game Core Rulebook", { exact: false }).first()).toBeVisible();
+  await footer.getByRole("link", { name: "Acerca de" }).click();
+  await expect(page).toHaveURL(/\/acerca$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Acerca de Goblin Master" })).toBeVisible();
+  // Sin AdSense configurado no hay anuncios ni el enlace de preferencias de privacidad.
+  await page.goto("/biblioteca/pathfinder/conjuros");
+  await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
+  await expect(footer.getByRole("button", { name: "Preferencias de privacidad" })).toHaveCount(0);
+
   // Un documento que no existe da 404.
   const res = await page.goto("/legal/no-existe");
   expect(res?.status()).toBe(404);
