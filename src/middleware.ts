@@ -47,5 +47,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // Todo menos el proxy al backend, los archivos de Next y los estáticos con extensión.
-  matcher: ["/((?!api/|auth/|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
+  matcher: ["/((?!api/|auth/|media/|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
 };

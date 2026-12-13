@@ -1,9 +1,13 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Pruebas end-to-end contra la aplicación real:
  *  - backend (jar) en el puerto 8081 sobre la base gm_test (separada de la de desarrollo);
- *  - frontend compilado en .next-e2e y servido en el puerto 3001.
+ *  - frontend compilado en .next-e2e y servido en el puerto 3001;
+ *  - servicio de imágenes (image-service) en el 3101, con una carpeta temporal propia: no
+ *    comparte archivos ni secretos con el de desarrollo (3100).
  * Requisitos: MySQL de Docker levantado, gm_test creada e importada, y el jar compilado
  * (`./mvnw -DskipTests package` en GoblinMaster). Ver docs/testing.md.
  */
@@ -12,6 +16,14 @@ import { defineConfig, devices } from "@playwright/test";
 const API_PORT = process.env.E2E_API_PORT ?? "8081";
 const API = `http://localhost:${API_PORT}`;
 const WEB = "http://localhost:3001";
+const IMAGES_PORT = process.env.E2E_IMAGES_PORT ?? "3101";
+const IMAGES = `http://127.0.0.1:${IMAGES_PORT}`;
+// Secretos solo para esta prueba local (el servicio de los E2E escucha en 127.0.0.1 y se borra
+// con la carpeta temporal). No son los de desarrollo ni los de producción.
+const IMAGES_ENV = {
+  IMAGE_SERVICE_TOKEN: "e2e-token-solo-para-pruebas-0123456789abcdef",
+  IMAGE_URL_SIGNING_KEYS: "e2e:e2e-firma-solo-para-pruebas-0123456789abcdef",
+};
 
 export default defineConfig({
   testDir: "./e2e",
@@ -41,6 +53,26 @@ export default defineConfig({
         RATE_LIMIT_REGISTER_PER_IP: "100000",
         RATE_LIMIT_LOGIN_PER_IP: "100000",
         RATE_LIMIT_DICE_PER_MINUTE: "100000",
+        IMAGE_SERVICE_URL: IMAGES,
+        // Sin barrido de huérfanas: el servicio de los E2E puede tener imágenes de corridas anteriores.
+        IMAGE_ORPHAN_SWEEP_ENABLED: "false",
+        ...IMAGES_ENV,
+      },
+    },
+    {
+      command: "npm run build && npm start",
+      cwd: "../GoblinMaster/image-service",
+      url: `${IMAGES}/health`,
+      reuseExistingServer: true,
+      timeout: 120_000,
+      env: {
+        HOST: "127.0.0.1",
+        PORT: IMAGES_PORT,
+        STORAGE_DIR: path.join(os.tmpdir(), "goblinmaster-e2e-images"),
+        LOG_LEVEL: "warn",
+        RATE_LIMIT_MEDIA_PER_MINUTE: "100000",
+        RATE_LIMIT_INTERNAL_PER_MINUTE: "100000",
+        ...IMAGES_ENV,
       },
     },
     {
@@ -48,7 +80,7 @@ export default defineConfig({
       url: WEB,
       reuseExistingServer: true,
       timeout: 300_000,
-      env: { NEXT_DIST_DIR: ".next-e2e", BACKEND_URL: API },
+      env: { NEXT_DIST_DIR: ".next-e2e", BACKEND_URL: API, IMAGE_SERVICE_URL: IMAGES },
     },
   ],
 });

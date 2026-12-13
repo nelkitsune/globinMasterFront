@@ -24,6 +24,13 @@ describe("errors", () => {
     expect(getErrorMessage(httpError(413))).toBe(translateError(413));
   });
 
+  it("IF-07: el 503 muestra el mensaje del backend (qué servicio falta) o uno genérico", () => {
+    expect(getErrorMessage(httpError(503, { message: "El servicio de imágenes no está disponible." }))).toBe(
+      "El servicio de imágenes no está disponible.",
+    );
+    expect(getErrorMessage(httpError(503))).toBe(translateError(503));
+  });
+
   it("reconoce un error de red", () => {
     expect(getErrorMessage(new AxiosError("Network Error"))).toBe(translateError("network"));
   });

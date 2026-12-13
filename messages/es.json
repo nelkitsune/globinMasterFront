@@ -128,7 +128,9 @@
     "saving": "Guardando…",
     "saveChanges": "Guardar cambios",
     "add": "Agregar",
-    "removeItem": "Quitar {name}"
+    "removeItem": "Quitar {name}",
+    "uploadProgress": "Subiendo la imagen: {percent} %",
+    "processingImage": "Procesando la imagen…"
   },
   "content": {
     "homebrew": "Casero",

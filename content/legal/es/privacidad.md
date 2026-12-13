@@ -1,6 +1,6 @@
 # Política de privacidad
 
-**Versión:** 2026-12-10 · **Última actualización:** 10 de diciembre de 2026
+**Versión:** 2026-12-12 · **Última actualización:** 12 de diciembre de 2026
 
 Esta política explica qué datos personales trata Goblin Master, para qué, con quién se comparten, cuánto tiempo se guardan y cómo ejercer tus derechos.
 
@@ -74,14 +74,17 @@ El detalle de las cookies está en la [Política de cookies](/legal/cookies).
 
 | Proveedor | Qué hace | Datos | Dónde |
 |---|---|---|---|
-| Cloudinary | Guarda y entrega las imágenes (foto de perfil y portadas) | Las imágenes que subís. Al mostrarlas, tu navegador se conecta a Cloudinary, que ve tu IP | [COMPLETAR: país; Cloudinary Ltd. opera desde Estados Unidos] |
-| [COMPLETAR: proveedor de alojamiento] | Servidores y base de datos | Todos los datos de la cuenta | [COMPLETAR: país] |
+| [COMPLETAR: proveedor de alojamiento] | Servidores, base de datos e imágenes | Todos los datos de la cuenta y las imágenes que subís (foto de perfil, portadas e imágenes de personajes) | [COMPLETAR: país] |
+
+Las imágenes se guardan y se entregan desde nuestros propios servidores, sin terceros. Al procesarlas les quitamos todos los metadatos (por ejemplo, la ubicación donde se sacó una foto). Las imágenes de personajes solo se ven con un enlace temporal, que vence en menos de 24 horas.
+
+> [!REVISAR] Hasta el 12 de diciembre de 2026 las imágenes se guardaban en Cloudinary (Cloudinary Ltd., Estados Unidos). Ese día se copiaron a nuestros servidores y Cloudinary dejó de usarse, pero los archivos viejos siguen en esa cuenta hasta que el titular los borre. Definir cuándo se borran y si hay que mencionarlo hasta entonces.
 
 Google no es un proveedor que trate datos por cuenta nuestra: con sus cookies de publicidad trata datos como responsable propio, según sus políticas (ver "Publicidad").
 
 Solo entregaremos datos a una autoridad cuando una ley o una orden judicial lo exijan.
 
-> [!REVISAR] Transferencia internacional (Ley 25.326, art. 12): si Cloudinary o el alojamiento están en un país que la AAIP no considera adecuado (por ejemplo, Estados Unidos), hace falta un contrato con cláusulas modelo (Disposición 60-E/2016 o las de la Resolución 198/2023) o el consentimiento del titular. Revisar los términos de tratamiento de datos de cada proveedor.
+> [!REVISAR] Transferencia internacional (Ley 25.326, art. 12): si el alojamiento está en un país que la AAIP no considera adecuado (por ejemplo, Estados Unidos), hace falta un contrato con cláusulas modelo (Disposición 60-E/2016 o las de la Resolución 198/2023) o el consentimiento del titular. Revisar los términos de tratamiento de datos de cada proveedor.
 
 ## Cuánto tiempo los guardamos
 

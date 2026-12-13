@@ -1,6 +1,5 @@
 "use client";
 
-import { CloudImage } from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -12,9 +11,17 @@ import { getCurrentUserFull, updateMyProfile } from "@/api/profileApi";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { fromProfileDto } from "@/types/user";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Badge, Button, Card, DataItem, Field, Icon, Input, PageHeader, Section, Skeleton, toast } from "@/components/ui";
+import { AppImage, Badge, Button, Card, DataItem, Field, Icon, Input, PageHeader, Section, Skeleton, UploadProgress, toast } from "@/components/ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { ROUTES } from "@/lib/routes";
+
+function AvatarInitial({ name }: { name: string }) {
+  return (
+    <span className="flex h-32 w-32 items-center justify-center rounded-full bg-moss-600 font-display text-5xl font-bold text-vellum">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 function CopyCode({ code }: { code: string }) {
   const t = useTranslations("campaigns");
@@ -44,6 +51,7 @@ function ProfileContent() {
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Trae el perfil completo (biografía, código) una vez por visita.
@@ -93,14 +101,16 @@ function ProfileContent() {
   const onAvatarSelected = async (file: File | undefined) => {
     if (!file) return;
     setUploading(true);
+    setProgress(0);
     try {
-      const { avatarUrl } = await uploadMyAvatar(file);
+      const { avatarUrl } = await uploadMyAvatar(file, { onProgress: setProgress });
       setUser({ ...user, avatar_url: avatarUrl });
       toast.success(t("avatarUpdated"));
     } catch (err) {
       toast.error(getErrorMessage(err, t("avatarError")));
     } finally {
       setUploading(false);
+      setProgress(null);
       if (fileRef.current) fileRef.current.value = "";
     }
   };
@@ -113,11 +123,17 @@ function ProfileContent() {
         <Card className="flex flex-col items-center gap-4 p-6 text-center">
           <div className="relative">
             {user.avatar_url ? (
-              <CloudImage src={user.avatar_url} alt="" width={128} height={128} className="h-32 w-32 rounded-full border border-line object-cover" />
+              <AppImage
+                src={user.avatar_url}
+                alt=""
+                width={128}
+                height={128}
+                priority
+                className="h-32 w-32 rounded-full border border-line object-cover"
+                fallback={<AvatarInitial name={user.username} />}
+              />
             ) : (
-              <span className="flex h-32 w-32 items-center justify-center rounded-full bg-moss-600 font-display text-5xl font-bold text-vellum">
-                {user.username.charAt(0).toUpperCase()}
-              </span>
+              <AvatarInitial name={user.username} />
             )}
           </div>
           <div className="min-w-0">
@@ -137,6 +153,7 @@ function ProfileContent() {
           <Button variant="secondary" icon="image" loading={uploading} loadingText={t("uploading")} onClick={() => fileRef.current?.click()}>
             {t("changePhoto")}
           </Button>
+          <UploadProgress value={progress} />
           <p className="text-xs text-ink-faint">{t("photoHint")}</p>
         </Card>
 

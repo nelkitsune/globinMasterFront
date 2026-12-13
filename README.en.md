@@ -50,7 +50,7 @@ The data comes from the API in the **`GoblinMaster`** repository (Spring Boot). 
 
 ## 🚀 Getting started
 
-> **Requirements:** Node.js 20 or later, and the backend running (by default at `http://localhost:8080`). See the `GoblinMaster` README.
+> **Requirements:** Node.js 20 or later, and the backend running (by default at `http://localhost:8080`). To see and upload images, also the image service (`GoblinMaster/image-service`, at `http://localhost:3100`). See the `GoblinMaster` README.
 
 ```bash
 npm ci
@@ -66,6 +66,7 @@ npm run dev
 | `NEXT_PUBLIC_SITE_URL` | Public origin of the site, for `robots.txt` and `sitemap.xml`. Fixed at build time | `https://goblinmaster.example` |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | Google AdSense publisher ID. Empty (the default): no ads, no Google scripts and no `ads.txt`. Fixed at build time | `ca-pub-0000000000000000` |
 | `NEXT_PUBLIC_ADSENSE_SLOT_COMPENDIUM`, `NEXT_PUBLIC_ADSENSE_SLOT_TOOLS` | Ad unit IDs for the compendium and the tools | `1234567890` |
+| `IMAGE_SERVICE_URL` | Image service origin: the Next proxy forwards `/media/*` to it. Used **at build time and at start time**. In the production compose, Caddy handles `/media` before it reaches Next | `http://localhost:3100` |
 
 > [!NOTE]
 > `NEXT_PUBLIC_API_URL` is no longer used: the browser never calls the backend directly.
@@ -141,8 +142,9 @@ flowchart LR
 - **Ads:** `src/lib/ads/config.ts` (variables and which routes carry ads: the compendium and the tools without `?campana=`), `components/ads/AdSlot.tsx` (fixed unit labelled "Publicidad", placed in `AppShell`, below the content; don't put it in section layouts) and `PrivacyChoicesButton` in the footer. With ads on, the CSP adds Google's domains (`buildCsp(nonce, dev, { ads })`). Everything stays off without `NEXT_PUBLIC_ADSENSE_CLIENT`.
 - **Legal documents:** the text lives in `content/legal/es/<slug>.md` and the list in `src/lib/legalDocList.ts`. `src/lib/legalMarkdown.tsx` turns them into React elements, with no raw HTML. Missing data is written as `[COMPLETAR: …]` and notes for the lawyer as `> [!REVISAR]`. When you publish a new version, change the **Versión** date and `LEGAL_TERMS_VERSION` in the backend (a test checks that they match).
 - **Accessibility:** WCAG 2.2 AA checked with axe and with the keyboard (see [`docs/rendimiento-accesibilidad.md`](docs/rendimiento-accesibilidad.md), Spanish). While a modal is open, the rest of the page is `inert`. If you add a text color, check that it reaches 4.5:1 on the palette's surfaces.
+- **Images:** shown with `AppImage` (`src/components/ui/AppImage.tsx`), with a `fallback` (initial or icon) if they don't load. The `src/lib/mediaLoader.ts` loader picks the image service variant for the width needed (`thumb` 300, `standard` 1200, `large` 1920) and keeps the signature of character URLs. Uploads show progress with `UploadProgress`. Design in [`GoblinMaster/docs/arquitectura.md`](../GoblinMaster/docs/arquitectura.md#6-imágenes) (Spanish).
 - **Account:** `/perfil` has a "Danger zone" to delete the account (it asks for the password). In a campaign, a player can leave and the GM can generate a new invite code.
-- **Security headers:** `src/middleware.ts` creates a nonce per request and sends a Content-Security-Policy (`src/lib/csp.ts`): only scripts with that nonce run, images come from the site itself or Cloudinary, and requests only go to the same origin. `next.config.ts` adds HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`, and removes `X-Powered-By`. If you add an external script, font or image domain, allow it in `src/lib/csp.ts`. Details are in `GoblinMaster/docs/seguridad.md` (Spanish).
+- **Security headers:** `src/middleware.ts` creates a nonce per request and sends a Content-Security-Policy (`src/lib/csp.ts`): only scripts with that nonce run, images come from the site itself (`/media`), and requests only go to the same origin. `next.config.ts` adds HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`, and removes `X-Powered-By`. If you add an external script, font or image domain, allow it in `src/lib/csp.ts`. Details are in `GoblinMaster/docs/seguridad.md` (Spanish).
 - **Permissions:** UI controls (owner buttons, admin link) are presentational only. The backend enforces the actual permissions.
 
 <details>
@@ -248,7 +250,7 @@ BACKEND_URL=http://internal-backend:8080 npm start
 
 **Docker image:** the `Dockerfile` builds in `standalone` mode (`NEXT_STANDALONE=1`) and runs as the unprivileged `node` user. `BACKEND_URL` is passed as a build argument (`--build-arg BACKEND_URL=http://api:8080`), because the `rewrites` are fixed at build time. The legal documents are copied into the image with `outputFileTracingIncludes`. The full deployment, with Caddy and HTTPS, is in [`GoblinMaster/docs/despliegue.md`](../GoblinMaster/docs/despliegue.md) (Spanish).
 
-Images (`next/image`) don't go through Next's optimizer: `src/lib/cloudinaryLoader.ts` asks Cloudinary for each cover or avatar at the right width and in AVIF or WebP, served from its CDN.
+Images don't go through Next's optimizer: the image service already generates the WebP variants and `src/lib/mediaLoader.ts` requests the one that fits the width. In the `Dockerfile`, `IMAGE_SERVICE_URL` is also a build argument (default `http://images:3100`).
 
 `package.json` forces `postcss@^8.5.34` inside `next` (`overrides`), because Next 15.5 ships a version with known vulnerabilities. When upgrading Next, check whether it is still needed.
 

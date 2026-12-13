@@ -8,8 +8,8 @@ import { AD_CONNECT_HOSTS, AD_FRAME_HOSTS } from "@/lib/ads/config";
  * es el de Google AdSense, y solo si los anuncios están activos (`opts.ads`).
  * Los estilos admiten 'unsafe-inline' por los atributos style de React y de next/font; un
  * estilo inyectado no puede ejecutar código.
- * Las imágenes vienen del propio sitio, de Cloudinary (avatares y portadas) y de blob: (la vista
- * previa antes de subir una portada). Las peticiones solo van al mismo origen: el backend se
+ * Las imágenes vienen del propio sitio (/media, el servicio de imágenes) y de blob: (la vista
+ * previa antes de subir una imagen). Las peticiones solo van al mismo origen: el backend se
  * alcanza por el proxy de Next.
  */
 export function buildCsp(nonce: string, dev = false, opts: { ads?: boolean } = {}): string {
@@ -21,7 +21,7 @@ export function buildCsp(nonce: string, dev = false, opts: { ads?: boolean } = {
     "default-src": [`'self'`],
     "script-src": scriptSrc,
     "style-src": [`'self'`, `'unsafe-inline'`],
-    "img-src": [`'self'`, "data:", "blob:", "https://res.cloudinary.com"],
+    "img-src": [`'self'`, "data:", "blob:"],
     "font-src": [`'self'`],
     "connect-src": dev ? [`'self'`, "ws:"] : [`'self'`],
     "object-src": [`'none'`],

@@ -1,6 +1,6 @@
 # Eliminación de la cuenta
 
-**Versión:** 2026-12-05 · **Última actualización:** 5 de diciembre de 2026
+**Versión:** 2026-12-12 · **Última actualización:** 12 de diciembre de 2026
 
 Podés dar de baja tu cuenta cuando quieras, sin pedir permiso a nadie y sin costo. Esta página explica cómo hacerlo y qué pasa con tus datos.
 
@@ -21,7 +21,7 @@ Si no podés entrar a tu cuenta (por ejemplo, porque olvidaste la contraseña), 
 | Email y nombre de usuario | Se reemplazan por valores anónimos (`deleted-<número>@invalid` y `usuario-eliminado-<número>`). Podés volver a registrarte con el mismo email |
 | Contraseña | Se reemplaza por una al azar; nadie puede volver a entrar a la cuenta |
 | Biografía | Se borra |
-| Foto de perfil | Se borra de la base y del servicio de imágenes (Cloudinary) |
+| Foto de perfil | Se borra de nuestros servidores |
 | Tu contenido casero (conjuros, dotes y reglas) | Se borra, también de las campañas donde lo habías habilitado |
 | Campañas que dirigís | Si tienen otros participantes, la dirección pasa al jugador más antiguo. Si no, la campaña se archiva |
 | Campañas en las que jugás | Dejás de participar |
@@ -32,7 +32,7 @@ Si no podés entrar a tu cuenta (por ejemplo, porque olvidaste la contraseña), 
 
 La cuenta no se borra físicamente de la base de datos: queda una fila anónima, desactivada y sin datos que te identifiquen, porque la usan los registros de experiencia y los personajes de las campañas de otras personas.
 
-> [!REVISAR] Las campañas que se archivan por no tener otros participantes conservan su nombre, descripción y portada. No son datos de la cuenta, pero pueden contener datos personales si la persona los cargó ahí. Evaluar borrarlas (y sus portadas de Cloudinary) junto con la cuenta, o después de un plazo.
+> [!REVISAR] Las campañas que se archivan por no tener otros participantes conservan su nombre, descripción y portada. No son datos de la cuenta, pero pueden contener datos personales si la persona los cargó ahí. Evaluar borrarlas (y sus portadas) junto con la cuenta, o después de un plazo.
 
 ## Copias de seguridad
 

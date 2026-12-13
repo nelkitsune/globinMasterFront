@@ -20,12 +20,13 @@
 
 ### E2E (Playwright)
 
-`playwright.config.ts` levanta dos servidores, o reutiliza los que ya estén levantados:
+`playwright.config.ts` levanta tres servidores, o reutiliza los que ya estén levantados:
 
 | Servicio | Puerto | Detalle |
 |---|---|---|
 | Backend | 8081 (o `E2E_API_PORT`) | El jar de `../GoblinMaster/target`, sobre la base **`gm_test`**, separada de la de desarrollo. Si otro programa ocupa el 8081, Playwright lo tomaría por el backend (`reuseExistingServer`): corré con `E2E_API_PORT=8082 npm run test:e2e` |
 | Frontend | 3001 | Compilado en `.next-e2e`, para no pisar el build ni el servidor de desarrollo |
+| Servicio de imágenes | 3101 (o `E2E_IMAGES_PORT`) | `../GoblinMaster/image-service` compilado (`npm run build && npm start`; hace falta `npm install` ahí una vez), con una carpeta temporal propia (`goblinmaster-e2e-images` en la carpeta temporal del sistema) y secretos de prueba. No comparte nada con el de desarrollo (3100) |
 
 Proyectos de Playwright:
 - `desktop`: Desktop Chrome;
@@ -82,6 +83,14 @@ Proyectos de Playwright:
 | TF-17..18 | Tesorería, robos: el modo `THEFT` solo para el director y en personajes con monedas; destinos con los PNJ primero; el pedido con o sin tirada (incompleta o fuera de rango, sin pedido) | U |
 | TF-10..16 | Tesorería, `lib/treasury/operations`: qué operaciones ofrece cada monedero según el rol (jugador, director, fondos con aportes y retiros), nada en una campaña archivada o un monedero congelado, y el origen y destino de cada pedido como los espera el backend | U |
 | PF-01 | `cloudinaryLoader`: pide a Cloudinary el ancho justo con `f_auto` y `q_auto`; deja igual una URL que no es de Cloudinary | U |
+| IF-01 | `mediaLoader`: elige `thumb` (≤ 300 px), `standard` (≤ 1200) o `large` según el ancho pedido | U |
+| IF-02 | `mediaLoader`: conserva `exp`, `kid` y `sig` de las URL firmadas; `mediaBase` saca la variante | U |
+| IF-03 | `mediaLoader`: Cloudinary sigue con su loader; `/public` y `blob:` quedan iguales | U |
+| IF-04 | `mediaLoader`: no toma como propias rutas con un id inválido, una variante desconocida, otro dominio o `..` | U |
+| IF-07 | `lib/errors`: el 503 muestra el mensaje del backend (qué servicio falta) o uno genérico | U |
+| IF-08 | `imageUpload`: `accept` sin SVG ni GIF; rechaza SVG, GIF, doble extensión y más de 5 MB en el cliente | U |
+| IF-09 | `imageUpload`: informa el progreso (50 %, 100 %) y devuelve la URL | U |
+| IF-10 | `imageUpload`: un archivo inválido no llega al servidor; sin URL en la respuesta, error | U |
 | SH-02 | `middleware`: ruta privada sin sesión redirige a `/login?next=…`; con sesión sigue y lleva CSP; cada respuesta trae un nonce distinto y se lo pasa a Next | U |
 | AD-01 | `adPlacementFor`: anuncios en las listas y fichas del compendio y en iniciativa y tiradas; ninguno en `/`, índices, contenido casero, campañas, perfil, login, registro, legales, `/acerca`, ventanas ni en una herramienta con `?campana=` | U |
 | AD-02 | Configuración de AdSense: apagada sin variable o con un ID inválido; con un `ca-pub-` válido da el editor para `ads.txt` y descarta un ID de bloque que no sea numérico | U |
@@ -98,6 +107,9 @@ Proyectos de Playwright:
 | FC-02 | `Modal` / `ConfirmDialog`: cierra con Esc, atrapa el foco, llama a `onConfirm` y deja `inert` el resto de la página (menos los avisos) mientras está abierto | C |
 | FC-03 | `ContentLanguageToggle`: muestra ES/EN solo si hay dos idiomas, y un aviso si el contenido está en otro idioma | C |
 | FC-04 | `LanguageSwitcher`: escribe la cookie y llama a `updatePreferences` solo con sesión | C |
+| IF-05 | `AppImage`: una imagen propia chica pide la variante `thumb`, con la firma; ninguna fuente del `srcset` pide `standard` | C |
+| IF-06 | `AppImage`: si la imagen no carga muestra el reemplazo (la inicial o el logo) y vuelve a intentar si cambia la URL | C |
+| IF-11 | `UploadProgress`: oculto sin subida; barra con `aria-valuenow` y el porcentaje; al 100 %, "Procesando la imagen…" | C |
 | FC-05 | `ProtectedRoute` / `AdminGuard`: redirigen sin sesión o sin rol | C |
 | FC-05b | Etapa 5: `ProtectedRoute` conserva la query (`?campana=`, pestañas) en el `next` del login | C |
 | FC-06 | Formularios de login y registro: validan antes de enviar y muestran el error del backend | C |
@@ -166,6 +178,10 @@ Proyectos de Playwright:
 | TE-05 | La tesorería en un teléfono (390 px y Pixel 7): axe sin violaciones en la pestaña y el diálogo; el jugador no tiene ajustes ni robos | E |
 | SH-07 | La CSP no rompe nada: recorre 12 páginas con sesión, sin violaciones de CSP en la consola y sin `<script>` sin nonce; la navegación del lado del cliente funciona | E |
 | SH-08 | El sitio no se puede embeber (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) y no manda `X-Powered-By` | E |
+| IE-01 | Foto de perfil: se sube, se ve en el perfil (variante `thumb`) y en la barra, `/media` responde WebP con `nosniff`, sigue después de recargar; axe | E |
+| IE-02 | Portada elegida al crear la campaña (vista previa local), se ve en la cabecera y en la tarjeta | E |
+| IE-03 | Imagen de un PNJ oculto: el director la ve con URL firmada (`kid`, `sig`); sin firma o con la firma alterada, 404; el UUID no aparece ni en la API ni en la página del jugador; al mostrarlo, el jugador la ve | E |
+| IE-04 | Rechazos: SVG con extensión `.png` (lo frena el backend), PNG de 8 × 8 (lo frena el servicio), con su mensaje; un `.svg` ni se envía | E |
 
 ## 3. Resultados
 
@@ -222,6 +238,10 @@ Proyectos de Playwright:
 | 2026-12-10 (Tesorería, Etapa E) | `npm run test:e2e` | ✅ **55 pasan, 1 omitido** (E-09 solo en mobile), TE-01..05 incluidos (TE-05 en desktop y mobile). El primer intento no arrancó: el build de Next falló en las fuentes de Google (Google respondió URLs `/l/font?kit=…` que Turbopack no resuelve). Fue pasajero: el build siguiente compiló |
 | 2026-12-10 (Licencias y anuncios) | `npm test` / `lint` / `typecheck` / `build` | ✅ **198 tests en 34 archivos, 0 fallos** (AD-01..06 nuevos, LG-02 ampliado) |
 | 2026-12-10 (Licencias y anuncios) | `npm run test:e2e` | ✅ **55 pasan, 1 omitido** en la corrida final, después de dos arreglos: la navegación entre documentos legales (ver 3.2) y RF5-01, que a veces encontraba el aviso de campaña archivada dos veces (en la página y en la ventana flotante de tiradas, que sigue abierta): ahora lo busca en `#contenido`. **RF5-05 es intermitente** (falló 1 de cada 5 a 10 repeticiones, ver 3.2) |
+| 2026-12-12 (Imágenes, Etapa 5) | `npm test` / `lint` / `typecheck` / `build` | ✅ **209 tests en 37 archivos, 0 fallos** (build con `NEXT_DIST_DIR=.next-build`) |
+| 2026-12-12 (Imágenes, Etapa 5) | `npm run test:e2e` | ✅ **59 pasan, 1 omitido** (E-09 solo en mobile), IE-01..04 con el servicio de imágenes nuevo (calidad 80, large 1920 × 1920) |
+| 2026-12-12 (Imágenes, Etapa 6) | `npm test` / `lint` / `typecheck` / `build` | ✅ **206 tests en 36 archivos, 0 fallos** (sale `cloudinaryLoader.test.ts`; IF-03 y PF-01b reescritos; CSP sin Cloudinary) |
+| 2026-12-12 (Imágenes, Etapa 6) | `npm run test:e2e` | ✅ **59 pasan, 1 omitido**; `gm_test` quedó en V62 |
 
 | Archivo | Casos |
 |---|---|
@@ -252,7 +272,12 @@ Proyectos de Playwright:
 | `components/characters/CharacterSheet.test.tsx` | CS-F1..F4 |
 | `components/dice/Dice.test.tsx` | DT-01..05 |
 | `lib/sessionChannel.test.ts` | SC-01 |
-| `components/ui/CloudImage.test.tsx` | PF-01b |
+| `components/ui/AppImage.test.tsx` | PF-01b, IF-05..06 (`CloudImage` pasó a `AppImage` en la Etapa 3 de las imágenes) |
+| `lib/mediaLoader.test.ts` | IF-01..04 |
+| `lib/errors.test.ts` | IF-07 (además de FU-02) |
+| `api/imageUpload.test.ts` | IF-08..10 |
+| `components/ui/UploadProgress.test.tsx` | IF-11 |
+| `e2e/imagenes.spec.ts` | IE-01..04 |
 | `lib/treasury/coins.test.ts` | TF-01..05 |
 | `lib/treasury/operations.test.ts` | TF-10..18 |
 | `components/treasury/Treasury.test.tsx` | TF-20..28, TF-36 |

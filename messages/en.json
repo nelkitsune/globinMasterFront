@@ -128,7 +128,9 @@
     "saving": "Saving…",
     "saveChanges": "Save changes",
     "add": "Add",
-    "removeItem": "Remove {name}"
+    "removeItem": "Remove {name}",
+    "uploadProgress": "Uploading the image: {percent}%",
+    "processingImage": "Processing the image…"
   },
   "content": {
     "homebrew": "Homebrew",

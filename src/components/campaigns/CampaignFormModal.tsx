@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { createCampaign, updateCampaign, type Campaign } from "@/api/campaignsApi";
 import { ACCEPTED_IMAGE_TYPES, uploadCampaignImage, validateImageFile } from "@/api/imageUpload";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
-import { Alert, Button, Field, Icon, Input, Modal, Textarea } from "@/components/ui";
+import { Alert, Button, Field, Icon, Input, Modal, Textarea, UploadProgress } from "@/components/ui";
 
 type FormState = { name: string; description: string; game_system: string; setting: string };
 
@@ -35,6 +35,7 @@ export function CampaignFormModal({ open, onClose, campaign, onSaved }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -86,12 +87,15 @@ export function CampaignFormModal({ open, onClose, campaign, onSaved }: Props) {
       let saved = campaign ? await updateCampaign(campaign.id, payload) : await createCampaign(payload);
       if (file) {
         try {
-          const { imageUrl } = await uploadCampaignImage(saved.id, file);
+          setProgress(0);
+          const { imageUrl } = await uploadCampaignImage(saved.id, file, { onProgress: setProgress });
           saved = { ...saved, imageUrl };
         } catch (err) {
           setError(t("imageFailed", { error: getErrorMessage(err) }));
           onSaved(saved);
           return;
+        } finally {
+          setProgress(null);
         }
       }
       onSaved(saved);
@@ -165,6 +169,7 @@ export function CampaignFormModal({ open, onClose, campaign, onSaved }: Props) {
               <p className="text-xs text-ink-faint">{t("imageHint")}</p>
             </div>
           </div>
+          <UploadProgress value={progress} className="mt-3" />
         </div>
       </form>
     </Modal>

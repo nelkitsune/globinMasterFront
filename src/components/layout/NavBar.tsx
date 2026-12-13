@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudImage } from "@/components/ui/CloudImage";
+import { AppImage } from "@/components/ui/AppImage";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -64,14 +64,15 @@ function useNavGroups(isAuthenticated: boolean): NavGroup[] {
 const isActive = isActivePath;
 
 function Avatar({ name, url }: { name: string; url?: string | null }) {
-  if (url) {
-    return <CloudImage src={url} alt="" width={32} height={32} className="h-8 w-8 rounded-full border border-line object-cover" />;
-  }
-  return (
+  const initial = (
     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-moss-600 text-sm font-bold text-vellum">
       {name.charAt(0).toUpperCase()}
     </span>
   );
+  if (url) {
+    return <AppImage src={url} alt="" width={32} height={32} className="h-8 w-8 rounded-full border border-line object-cover" fallback={initial} />;
+  }
+  return initial;
 }
 
 function MobileLink({ href, label, badge, active }: { href: string; label: string; badge?: string; active: boolean }) {

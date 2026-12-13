@@ -21,8 +21,8 @@ describe("buildCsp", () => {
     expect(directive(csp, "form-action")).toEqual(["'self'"]);
   });
 
-  it("admite imágenes de Cloudinary y la vista previa local", () => {
-    expect(directive(buildCsp("abc"), "img-src")).toEqual(["'self'", "data:", "blob:", "https://res.cloudinary.com"]);
+  it("admite imágenes del propio sitio y la vista previa local, no de Cloudinary", () => {
+    expect(directive(buildCsp("abc"), "img-src")).toEqual(["'self'", "data:", "blob:"]);
   });
 
   it("en desarrollo suma eval y el websocket de recarga", () => {

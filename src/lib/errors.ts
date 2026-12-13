@@ -25,6 +25,7 @@ const MESSAGES = {
     409: "Ya existe un registro con esos datos.",
     413: "El archivo supera el tamaño máximo permitido.",
     500: "El servidor tuvo un problema. Intentá de nuevo en unos minutos.",
+    503: "El servicio no está disponible en este momento. Intentá de nuevo en unos minutos.",
     unexpected: "Ocurrió un error inesperado.",
     network: "No pudimos conectar con el servidor. Verificá tu conexión e intentá de nuevo.",
     invalidSession: "El servidor no devolvió una sesión válida.",
@@ -42,6 +43,7 @@ const MESSAGES = {
     409: "A record with that data already exists.",
     413: "The file exceeds the maximum allowed size.",
     500: "The server had a problem. Try again in a few minutes.",
+    503: "The service is unavailable right now. Try again in a few minutes.",
     unexpected: "An unexpected error occurred.",
     network: "We couldn't reach the server. Check your connection and try again.",
     invalidSession: "The server didn't return a valid session.",
@@ -84,7 +86,9 @@ export const getErrorMessage = (error: unknown, fallback = translateError("unexp
     }
     const body = getApiErrorBody(error);
     const status = error.response.status;
-    if (body?.message && status < 500) return body.message;
+    // El 503 también trae un mensaje pensado para el usuario (qué servicio falta); los demás
+    // 5xx no: pueden ser errores internos.
+    if (body?.message && (status < 500 || status === 503)) return body.message;
     if (body?.fieldErrors) {
       const first = Object.values(body.fieldErrors)[0];
       if (first) return first;

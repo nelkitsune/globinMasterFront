@@ -1,6 +1,7 @@
 # Imagen de producción del front (Next.js en modo standalone).
 # Las rutas /api y /auth se reescriben al backend en el build: BACKEND_URL tiene que ser la
-# dirección interna del backend (en el compose de producción, http://api:8080).
+# dirección interna del backend (en el compose de producción, http://api:8080). /media va al
+# servicio de imágenes (IMAGE_SERVICE_URL); en el compose de producción Caddy ya lo pasa directo.
 
 FROM node:24-alpine AS deps
 WORKDIR /app
@@ -10,12 +11,13 @@ RUN npm ci --no-audit --no-fund
 FROM node:24-alpine AS build
 WORKDIR /app
 ARG BACKEND_URL=http://api:8080
+ARG IMAGE_SERVICE_URL=http://images:3100
 # Origen público (sitemap y robots.txt) y Google AdSense. Vacíos: sin anuncios.
 ARG NEXT_PUBLIC_SITE_URL=
 ARG NEXT_PUBLIC_ADSENSE_CLIENT=
 ARG NEXT_PUBLIC_ADSENSE_SLOT_COMPENDIUM=
 ARG NEXT_PUBLIC_ADSENSE_SLOT_TOOLS=
-ENV BACKEND_URL=$BACKEND_URL \
+ENV BACKEND_URL=$BACKEND_URL     IMAGE_SERVICE_URL=$IMAGE_SERVICE_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_ADSENSE_CLIENT=$NEXT_PUBLIC_ADSENSE_CLIENT \
     NEXT_PUBLIC_ADSENSE_SLOT_COMPENDIUM=$NEXT_PUBLIC_ADSENSE_SLOT_COMPENDIUM \

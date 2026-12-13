@@ -1,6 +1,6 @@
 # Política de cookies
 
-**Versión:** 2026-12-10 · **Última actualización:** 10 de diciembre de 2026
+**Versión:** 2026-12-12 · **Última actualización:** 12 de diciembre de 2026
 
 Una cookie es un pequeño archivo que el sitio guarda en tu navegador. Goblin Master usa dos tipos:
 
@@ -50,9 +50,7 @@ Además de las cookies, Goblin Master guarda algunos datos en el almacenamiento 
 | `gm:iniciativa:local` | `sessionStorage` | El combate del gestor de iniciativa usado sin campaña | Hasta que cierres la pestaña |
 | `gm:tiradas:local` | `sessionStorage` | El historial de tiradas usado sin sesión | Hasta que cierres la pestaña |
 
-Las imágenes (fotos de perfil y portadas) se descargan desde Cloudinary, nuestro proveedor de imágenes. Al hacerlo, tu navegador se conecta con sus servidores, que reciben tu dirección IP como en cualquier descarga.
-
-> [!REVISAR] Verificar en producción que `res.cloudinary.com` no fije cookies al entregar imágenes.
+Las imágenes (fotos de perfil, portadas e imágenes de personajes) se descargan desde nuestros propios servidores: no fijan cookies ni se conectan con terceros.
 
 ## Cómo controlarlas
 

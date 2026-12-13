@@ -115,6 +115,8 @@ No se usa el optimizador de Next, que gastaría CPU del servidor. La vista previ
 
 **Costo:** el JS compartido pasó de 176 kB a 181 kB por `next/image`.
 
+**Actualización (2026-12-12):** las imágenes nuevas ya no van a Cloudinary sino al servicio propio (`image-service`). El loader pasó a ser `src/lib/mediaLoader.ts`, que pide la variante WebP según el ancho (`thumb` 300, `standard` 1200, `large` 1920) y delega en `cloudinaryLoader` solo las URL viejas que falten migrar. La medición de tamaños y calidad está en [`GoblinMaster/docs/arquitectura.md`](../../GoblinMaster/docs/arquitectura.md#64-variantes-y-medición).
+
 ### 4.4 Consultas SQL (D3)
 
 `QueryCountIT` (backend) cuenta las sentencias con las estadísticas de Hibernate:

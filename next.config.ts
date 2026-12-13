@@ -15,6 +15,12 @@ const legacyRoutes = LEGACY_ROUTES;
 const backendUrl = (process.env.BACKEND_URL || "http://localhost:8080").replace(/\/+$/, "");
 
 /**
+ * Servicio de imágenes (image-service). El navegador pide /media/* al mismo origen y Next lo
+ * pasa al servicio; en producción esa ruta la resuelve Caddy antes de llegar a Next.
+ */
+const imageServiceUrl = (process.env.IMAGE_SERVICE_URL || "http://localhost:3100").replace(/\/+$/, "");
+
+/**
  * Cabeceras de seguridad de todas las respuestas. La CSP no va acá: lleva un nonce por
  * petición y la arma src/middleware.ts. HSTS solo tiene efecto cuando el sitio se sirve por
  * https; en local los navegadores lo ignoran.
@@ -46,14 +52,18 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    // Las imágenes las redimensiona Cloudinary (src/lib/cloudinaryLoader.ts), no el servidor de Next.
+    // El servidor de Next no redimensiona: las imágenes vienen en tres tamaños del servicio de
+    // imágenes y src/lib/mediaLoader.ts elige el que corresponde.
     loader: "custom",
-    loaderFile: "./src/lib/cloudinaryLoader.ts",
+    loaderFile: "./src/lib/mediaLoader.ts",
+    // /media/* lleva query en las URL firmadas (exp, kid, sig); el resto de las imágenes locales, no.
+    localPatterns: [{ pathname: "/media/**" }, { pathname: "/**", search: "" }],
   },
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },
       { source: "/auth/:path*", destination: `${backendUrl}/auth/:path*` },
+      { source: "/media/:path*", destination: `${imageServiceUrl}/media/:path*` },
     ];
   },
   async redirects() {

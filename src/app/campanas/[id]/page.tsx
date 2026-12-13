@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudImage } from "@/components/ui/CloudImage";
+import { AppImage } from "@/components/ui/AppImage";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
@@ -65,7 +65,15 @@ function CampaignHeader({ c, isOwner, onEdit, onToggleArchive, onRegenerate, onL
     <header className="mb-8 overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
       <div className="relative h-40 bg-moss-800 sm:h-56">
         {c.imageUrl ? (
-          <CloudImage src={c.imageUrl} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+          <AppImage
+            src={c.imageUrl}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1152px) 1152px, 100vw"
+            className="object-cover"
+            fallback={<div className="flex h-full items-center justify-center text-moss-300/50"><BrandMark size={72} /></div>}
+          />
         ) : (
           <div className="flex h-full items-center justify-center text-moss-300/50"><BrandMark size={72} /></div>
         )}

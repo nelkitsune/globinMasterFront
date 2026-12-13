@@ -1,6 +1,6 @@
 # Términos y condiciones
 
-**Versión:** 2026-12-10 · **Última actualización:** 10 de diciembre de 2026
+**Versión:** 2026-12-12 · **Última actualización:** 12 de diciembre de 2026
 
 Estos términos regulan el uso de Goblin Master, un asistente web para directores de juego y jugadores de *Pathfinder* (primera edición). Al crear una cuenta aceptás estos términos y la [Política de privacidad](/legal/privacidad). Las consultas del compendio y el gestor de iniciativa se pueden usar sin cuenta; en ese caso rigen estos términos en lo que corresponda.
 

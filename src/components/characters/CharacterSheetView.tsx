@@ -10,7 +10,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import { ROUTES } from "@/lib/routes";
 import { useAuthStore } from "@/store/useAuthStore";
-import { BackLink, Badge, Button, ButtonLink, Card, DataItem, EmptyState, ErrorState, Skeleton, TabPanel, Tabs, toast, type TabItem } from "@/components/ui";
+import { BackLink, Badge, Button, ButtonLink, Card, DataItem, EmptyState, ErrorState, Skeleton, TabPanel, Tabs, UploadProgress, toast, type TabItem } from "@/components/ui";
 import { CharacterFormModal } from "@/components/campaigns/CharacterFormModal";
 import { CharacterAvatar, characterSummary } from "./CharacterAvatar";
 import { AttributesPanel } from "./AttributesPanel";
@@ -46,6 +46,7 @@ export function CharacterSheetView({ campaignId, characterId }: { campaignId: nu
   const [tab, setTab] = useState<TabId>("ficha");
   const [formOpen, setFormOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [toggling, setToggling] = useState(false);
   const [noteCount, setNoteCount] = useState<number | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -81,14 +82,16 @@ export function CharacterSheetView({ campaignId, characterId }: { campaignId: nu
     e.target.value = "";
     if (!file) return;
     setUploading(true);
+    setProgress(0);
     try {
-      const { imageUrl } = await uploadCharacterImage(s.id, file);
+      const { imageUrl } = await uploadCharacterImage(s.id, file, { onProgress: setProgress });
       sheet.setData((prev) => ({ ...(prev as CharacterSheet), imageUrl }));
       toast.success(t("imageUpdated"));
     } catch (err) {
       toast.error(getErrorMessage(err, t("imageError")));
     } finally {
       setUploading(false);
+      setProgress(null);
     }
   };
 
@@ -139,6 +142,7 @@ export function CharacterSheetView({ campaignId, characterId }: { campaignId: nu
                     {s.imageUrl ? t("changeImage") : t("addImage")}
                   </Button>
                   <input ref={fileRef} type="file" accept={ACCEPTED_IMAGE_TYPES} className="sr-only" tabIndex={-1} aria-label={t("imageInput")} onChange={onPickImage} />
+                  <UploadProgress value={progress} className="sm:w-48" />
                 </>
               ) : null}
               {s.viewerIsDm && s.isNpc && !s.readOnly ? (
