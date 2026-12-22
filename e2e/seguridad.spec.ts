@@ -18,7 +18,7 @@ test("SH-07 la CSP no bloquea nada en las páginas principales", async ({ page }
   });
 
   await register(page, newUser("csp"));
-  const pages = ["/", "/biblioteca", "/biblioteca/pathfinder", "/biblioteca/pathfinder/conjuros", "/biblioteca/pathfinder/conjuros/885", "/biblioteca/pathfinder/dotes", "/biblioteca/pathfinder/reglas", "/herramientas", "/herramientas/iniciativa", "/campanas", "/perfil", "/biblioteca/contenido-casero"];
+  const pages = ["/", "/biblioteca", "/biblioteca/pathfinder", "/biblioteca/pf1/conjuros", "/biblioteca/pf1/conjuros/885", "/biblioteca/pf1/dotes", "/biblioteca/pf1/reglas", "/herramientas", "/herramientas/iniciativa", "/campanas", "/perfil", "/biblioteca/contenido-casero"];
   for (const path of pages) {
     const response = await page.goto(path);
     expect(response?.headers()["content-security-policy"], path).toContain("'strict-dynamic'");
@@ -31,7 +31,7 @@ test("SH-07 la CSP no bloquea nada en las páginas principales", async ({ page }
   const nav = page.getByRole("navigation", { name: "Principal" }).first();
   await nav.getByRole("button", { name: /Biblioteca/ }).click();
   await nav.getByRole("link", { name: "Conjuros" }).click();
-  await expect(page).toHaveURL(/\/biblioteca\/pathfinder\/conjuros$/);
+  await expect(page).toHaveURL(/\/biblioteca\/pf1\/conjuros$/);
 
   expect(violations).toEqual([]);
 });

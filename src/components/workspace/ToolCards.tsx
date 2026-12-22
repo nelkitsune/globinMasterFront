@@ -5,9 +5,10 @@ import type { ToolId } from "@/lib/routes";
 import { Icon, type IconName } from "@/components/ui";
 import { ToolLaunchButtons } from "./ToolLaunchButtons";
 
-const TOOL_CARDS: Array<{ id: ToolId; icon: IconName; key: "initiative" | "dice" }> = [
+const TOOL_CARDS: Array<{ id: ToolId; icon: IconName; key: "initiative" | "dice" | "crafting" }> = [
   { id: "initiative", icon: "swords", key: "initiative" },
   { id: "dice", icon: "dice", key: "dice" },
+  { id: "crafting", icon: "hammer", key: "crafting" },
 ];
 
 /** Tarjetas de las herramientas de mesa con sus tres formas de abrirlas. */
@@ -15,7 +16,7 @@ export function ToolCards({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const t = useTranslations("toolsPage");
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {TOOL_CARDS.map((tool) => (
         <li key={tool.id} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-paper p-5">
           <div className="flex items-start gap-3">

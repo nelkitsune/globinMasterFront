@@ -1,4 +1,5 @@
 import { http } from "@/lib/http";
+import type { EditionCode } from "@/types/content";
 
 /** CampaignResponse del backend. */
 export type Campaign = {
@@ -8,6 +9,8 @@ export type Campaign = {
   active: boolean;
   ownerId: number;
   game_system?: string | null;
+  /** Edición de reglas; se fija al crear la campaña. */
+  edition?: EditionCode;
   setting?: string | null;
   imageUrl?: string | null;
   joinCode?: string;
@@ -26,6 +29,8 @@ export type CampaignCreate = {
   description?: string | null;
   game_system?: string | null;
   setting?: string | null;
+  /** PF1E si no se indica. Solo se usa al crear. */
+  edition?: EditionCode;
 };
 
 export type CampaignUpdate = Partial<CampaignCreate> & { active?: boolean };

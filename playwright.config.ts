@@ -53,6 +53,7 @@ export default defineConfig({
         RATE_LIMIT_REGISTER_PER_IP: "100000",
         RATE_LIMIT_LOGIN_PER_IP: "100000",
         RATE_LIMIT_DICE_PER_MINUTE: "100000",
+        RATE_LIMIT_CRAFTING_PER_MINUTE: "100000",
         IMAGE_SERVICE_URL: IMAGES,
         // Sin barrido de huérfanas: el servicio de los E2E puede tener imágenes de corridas anteriores.
         IMAGE_ORPHAN_SWEEP_ENABLED: "false",

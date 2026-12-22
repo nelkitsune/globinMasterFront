@@ -39,11 +39,16 @@ describe("robots y sitemap", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
+        // Las reglas salen del Codex (no lista las que reemplaza una habilidad); los tipos traen el id en head.
         const body = url.includes("/api/magic/spells")
           ? [{ id: 1 }, { id: 2 }]
-          : url.includes("/api/rules")
-            ? [{ id: 7 }]
-            : url.includes("page=0")
+          : url.includes("/api/codex/rules")
+            ? { items: [{ id: 7 }], total: 1 }
+            : url.includes("/api/codex/skills")
+              ? { items: [{ head: { id: 24 } }], total: 1 }
+              : url.includes("/api/codex/")
+                ? { items: [], total: 0 }
+                : url.includes("page=0")
               ? { content: [{ id: 10 }], last: false }
               : { content: [{ id: 11 }], last: true };
         return new Response(JSON.stringify(body), { status: 200 });
@@ -53,16 +58,19 @@ describe("robots y sitemap", () => {
     expect(urls).toContain("https://goblin.example");
     expect(urls).toContain("https://goblin.example/acerca");
     expect(urls).toContain("https://goblin.example/legal/licencias");
-    expect(urls).toContain("https://goblin.example/biblioteca/pathfinder/conjuros/2");
-    expect(urls).toContain("https://goblin.example/biblioteca/pathfinder/dotes/11");
-    expect(urls).toContain("https://goblin.example/biblioteca/pathfinder/reglas/7");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/conjuros/2");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/dotes/11");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/reglas/7");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/habilidades/24");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/habilidades/introduccion");
+    expect(urls).toContain("https://goblin.example/biblioteca/pf1/dotes/introduccion");
     expect(urls.some((u) => u.includes("/campanas"))).toBe(false);
   });
 
   it("si el backend no responde, el sitemap sale igual con las páginas fijas", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("caído"); }));
     const urls = (await sitemap()).map((e) => e.url);
-    expect(urls).toContain("http://localhost:3000/biblioteca/pathfinder/conjuros");
+    expect(urls).toContain("http://localhost:3000/biblioteca/pf1/conjuros");
     expect(urls.some((u) => /\/conjuros\/\d/.test(u))).toBe(false);
   });
 });

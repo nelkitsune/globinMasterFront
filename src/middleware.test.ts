@@ -18,7 +18,7 @@ describe("middleware", () => {
 
   it("RT-04 el contenido casero es privado; la biblioteca, las herramientas y el inicio no", () => {
     expect(middleware(req("/biblioteca/contenido-casero")).status).toBe(307);
-    for (const path of ["/", "/biblioteca", "/biblioteca/pathfinder/conjuros/885", "/herramientas/iniciativa", "/herramientas/tiradas"]) {
+    for (const path of ["/", "/biblioteca", "/biblioteca/pf1/conjuros/885", "/herramientas/iniciativa", "/herramientas/tiradas"]) {
       expect(middleware(req(path)).headers.get("location"), path).toBeNull();
     }
   });
@@ -49,9 +49,25 @@ describe("middleware", () => {
     expect(middleware(req("/legal")).headers.get("x-middleware-rewrite")).toBeNull();
   });
 
+  it("FI-01 las introducciones de capítulo existen solo en PF1 y solo en habilidades, dotes y objetos", () => {
+    const rewrite = (path: string) => middleware(req(path)).headers.get("x-middleware-rewrite");
+    expect(rewrite("/biblioteca/pf1/dotes/introduccion")).toBeNull();
+    expect(rewrite("/biblioteca/pf1/habilidades/introduccion")).toBeNull();
+    expect(rewrite("/biblioteca/pf1/objetos/introduccion")).toBeNull();
+    expect(rewrite("/biblioteca/pf2r/objetos/introduccion")).toContain("/_documento-inexistente");
+    // La ficha de un objeto casero no es un tipo del Codex de una edición desconocida.
+    expect(rewrite("/biblioteca/contenido-casero/objetos/7")).toBeNull();
+    expect(rewrite("/biblioteca/pf9/objetos/7")).toContain("/_documento-inexistente");
+    expect(rewrite("/biblioteca/pf2r/dotes/introduccion")).toContain("/_documento-inexistente");
+    expect(rewrite("/biblioteca/pf1/conjuros/introduccion")).toContain("/_documento-inexistente");
+    // En otra edición las dotes sí existen: la lista y las fichas siguen.
+    expect(rewrite("/biblioteca/pf2r/dotes")).toBeNull();
+    expect(rewrite("/biblioteca/pf2r/dotes/12")).toBeNull();
+  });
+
   it("cada respuesta lleva un nonce distinto y se lo pasa a Next en la petición", () => {
-    const a = middleware(req("/biblioteca/pathfinder/conjuros"));
-    const b = middleware(req("/biblioteca/pathfinder/conjuros"));
+    const a = middleware(req("/biblioteca/pf1/conjuros"));
+    const b = middleware(req("/biblioteca/pf1/conjuros"));
     const nonce = (r: Response) => r.headers.get("content-security-policy")!.match(/'nonce-([^']+)'/)![1];
     expect(nonce(a)).not.toBe(nonce(b));
     expect(a.headers.get("x-middleware-request-x-nonce")).toBe(nonce(a));

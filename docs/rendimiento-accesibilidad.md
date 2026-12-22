@@ -125,6 +125,43 @@ No se usa el optimizador de Next, que gastaría CPU del servidor. La vista previ
 
 **Prueba de control:** con `default_batch_fetch_size=1` (sin carga por lotes), la lista de miembros pasa de 6 a 12 consultas y el test falla. Es decir, el test detecta un N+1 real, y la configuración de la Fase 4 lo evita.
 
+### 4.5 Capítulo de dotes del libro básico (2026-12-16)
+
+Lighthouse 13.7.0 sobre el build de producción, con el mismo método de la sección 1:
+
+| Página | Móvil (rendimiento · LCP) | Escritorio | Accesibilidad, buenas prácticas y SEO |
+|---|---|---|---|
+| `/biblioteca/pf1/dotes/introduccion` (Tabla 5-1, 176 filas enlazadas) | 99–100 · 1,1 s | 100 · 0,3 s | 100 |
+| `/biblioteca/pf1/dotes/141` (Liderazgo, con 4 tablas) | 99 · 0,9 s | 100 · 0,3 s | 100 |
+
+- La primera medición de la introducción dio 86 en móvil (LCP 4,1 s). Era el primer pedido después de arrancar el servidor: el primer byte tardó 200 ms en lugar de 15 ms. Las tres repeticiones dieron 99, 99 y 100, con el LCP en 1,08 s, igual que la introducción de habilidades.
+- El HTML de la introducción pesa 58 KB comprimido (245 KB sin comprimir), porque la tabla llega entera renderizada en el servidor. No hace falta paginarla.
+
+### 4.6 Capítulo de equipo del libro básico (2026-12-16)
+
+Lighthouse 13.7.0 sobre el build de producción:
+
+| Página | Móvil (rendimiento · LCP) | Escritorio | Accesibilidad, buenas prácticas y SEO |
+|---|---|---|---|
+| `/biblioteca/pf1/objetos/introduccion` (tablas 6-1 a 6-9; 279 filas en las de armas, armaduras y bienes) | 99 · 1,2 s | 100 · 0,3 s | 100 |
+| `/biblioteca/pf1/objetos/1938` (bardas, con su tabla) | 98 · 1,0 s | 100 · 0,3 s | 100 |
+
+- Es la página más pesada del Codex: 83 KB comprimida (413 KB sin comprimir). El costo está en hidratar las tablas en el teléfono (unos 110 ms de bloqueo en la CPU simulada), no en el servidor (20 ms hasta el primer byte).
+- Una primera medición en móvil dio 91 (390 ms de bloqueo) porque otra tarea usaba la CPU de la máquina al mismo tiempo. Las repeticiones sin carga dieron 99 y 99.
+
+### 4.7 Herramienta de fabricación (2026-12-22)
+
+Lighthouse 13.7.0 sobre el build de producción:
+
+| Página | Móvil (rendimiento · LCP) | Escritorio | Accesibilidad · buenas prácticas · SEO |
+|---|---|---|---|
+| `/herramientas/fabricacion` (asistente, primer paso) | 100 · 1,1 s | 100 · 0,3 s | 100 · 100 · 100 |
+| `/herramientas/fabricacion/compartido#d=…` (un cálculo compartido) | 100 · 1,1 s | 100 · 0,3 s | 100 · 100 · 63 |
+
+- El 63 de SEO de la página compartida es a propósito: lleva `noindex`, porque cada enlace es un cálculo de alguien y no una página del sitio. Es la única auditoría que falla (`is-crawlable`).
+- Los cálculos los hace el servidor: el front pide la vista previa en cada paso, así que el costo en el teléfono es dibujar el resultado, no calcularlo.
+- **axe:** los E2E de fabricación (FE-05..09 y FE-15..19) corren axe en cada asistente, en el resultado, en la pestaña de la campaña, en diseños y perfiles, y en la página compartida: sin violaciones.
+
 ## 5. Pendientes
 
 | Prioridad | Pendiente |

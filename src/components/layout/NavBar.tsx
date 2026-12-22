@@ -31,6 +31,7 @@ function useNavGroups(isAuthenticated: boolean): NavGroup[] {
           links: [
             { href: ROUTES.tools.initiative, label: t("initiativeTool") },
             { href: ROUTES.tools.dice, label: t("diceTool") },
+            { href: ROUTES.tools.crafting, label: t("craftingTool") },
           ],
         },
       ],
@@ -46,6 +47,9 @@ function useNavGroups(isAuthenticated: boolean): NavGroup[] {
             { href: ROUTES.pf.rules, label: t("rules") },
             { href: ROUTES.pf.feats, label: t("feats") },
             { href: ROUTES.pf.spells, label: t("spells") },
+            { href: ROUTES.codex.list("pf1", "classes"), label: t("classes") },
+            { href: ROUTES.codex.list("pf1", "races"), label: t("races") },
+            { href: ROUTES.codex.list("pf1", "items"), label: t("items") },
           ],
         },
         {

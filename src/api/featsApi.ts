@@ -1,5 +1,6 @@
 import { http } from "@/lib/http";
 import type { Localizable, ReadOptions, Translations } from "@/types/content";
+import type { FeatBookTable } from "@/types/codex";
 import { ROUTES } from "@/lib/routes";
 
 // ==== Tipos de respuesta paginada ====
@@ -50,7 +51,15 @@ export interface Feat extends Localizable {
   source?: string;
   tipo: string[];
   normal?: string;
+  /** Tablas del libro dentro de los campos (solo el español del libro básico; V78). */
+  bookTables?: FeatBookTable[];
+  /** Todas las condiciones juntas (para listados). No sirve para mostrar alternativas: usá `prereqTree`. */
   prereqGroups?: PrereqUI[];
+  /**
+   * Grupos de prerrequisitos: entre grupos rige "y"; dentro de un grupo, "o" (alternativas). Ej.: Fue 13
+   * y (Ataque poderoso o Soltura con un arma) son dos grupos, el segundo con dos condiciones.
+   */
+  prereqTree?: PrereqUI[][];
   ownerUserId?: number | null;
   ownerUsername?: string | null;
   ownerUserCode?: string | null;
@@ -100,6 +109,7 @@ export interface ApiFeat extends Localizable {
   benefit?: string | null;
   special?: string | null;
   normal?: string | null;
+  bookTables?: FeatBookTable[] | null;
   tipo: FeatType[];
   prereqGroups: ApiPrereqGroup[];
   ownerUserId?: number | null;
@@ -177,11 +187,15 @@ const mapConditionToUI = (c: ApiPrereqCondition): PrereqUI => {
       };
   }
 };
-const flattenPrereqs = (groups: ApiPrereqGroup[] | undefined): PrereqUI[] => {
-  if (!groups || groups.length === 0) return [];
-  const ordered = [...groups].sort((a, b) => a.groupIndex - b.groupIndex);
-  return ordered.flatMap(g => (g.conditions ?? []).map(c => mapConditionToUI(c)));
-};
+/** Grupos en orden, cada uno con sus condiciones (alternativas entre sí). Los grupos vacíos se descartan. */
+export const prereqTreeOf = (groups: ApiPrereqGroup[] | undefined): PrereqUI[][] =>
+  [...(groups ?? [])]
+    .sort((a, b) => a.groupIndex - b.groupIndex)
+    .map((g) => (g.conditions ?? []).map((c) => mapConditionToUI(c)))
+    .filter((g) => g.length > 0);
+
+/** Todas las condiciones en una lista: pierde qué condiciones son alternativas (solo para resúmenes). */
+const flattenPrereqs = (groups: ApiPrereqGroup[] | undefined): PrereqUI[] => prereqTreeOf(groups).flat();
 export const mapApiFeatToUI = (f: ApiFeat): Feat => ({
   id: f.id,
   name: f.name,
@@ -192,14 +206,17 @@ export const mapApiFeatToUI = (f: ApiFeat): Feat => ({
   benefit: f.benefit ?? "",
   special: f.special ?? undefined,
   normal: f.normal ?? undefined,
+  bookTables: f.bookTables ?? undefined,
   source: f.source ?? undefined,
   tipo: Array.isArray(f.tipo) ? f.tipo : (f.tipo ? [f.tipo] : []),
   prereqGroups: flattenPrereqs(f.prereqGroups),
+  prereqTree: prereqTreeOf(f.prereqGroups),
   ownerUserId: f.ownerUserId ?? null,
   ownerUsername: f.ownerUsername ?? null,
   ownerUserCode: f.ownerUserCode ?? null,
   contentLocale: f.contentLocale,
   availableLocales: f.availableLocales,
+  edition: f.edition,
 });
 
 // ==== Lecturas (devuelven UI) ====

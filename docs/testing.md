@@ -96,8 +96,25 @@ Proyectos de Playwright:
 | AD-02 | Configuración de AdSense: apagada sin variable o con un ID inválido; con un `ca-pub-` válido da el editor para `ads.txt` y descarta un ID de bloque que no sea numérico | U |
 | AD-03 | `AdSlot`: sin configuración no renderiza nada ni pide anuncios; en el compendio muestra el `aside` "Publicidad" con el bloque, 280 px reservados y un solo pedido; no aparece en otra ubicación ni con `?campana=` | C |
 | AD-04 | `ads.txt`: 404 sin AdSense; con AdSense, la línea `google.com, pub-…, DIRECT, f08c47fec0942fa0` | U |
-| AD-05 | `robots.txt` deja afuera lo privado y enlaza el sitemap; el sitemap lista las páginas públicas, `/acerca`, `/legal/licencias` y las fichas del compendio, y sale igual si el backend no responde | U |
+| AD-05 | `robots.txt` deja afuera lo privado y enlaza el sitemap; el sitemap lista las páginas públicas, `/acerca`, `/legal/licencias` y las fichas del compendio (las reglas, desde el Codex, sin las que reemplaza una habilidad; las habilidades y su introducción), y sale igual si el backend no responde | U |
 | AD-06 | `buildCsp` con anuncios: conserva el nonce, `'strict-dynamic'`, `frame-ancestors` y `object-src`, y suma los dominios de Google en `frame-src` y `connect-src` e imágenes `https:`; sin anuncios, ningún dominio de Google | U |
+| NL-01 | Cada tipo del Codex con ficha (`app/biblioteca/[edicion]/<tipo>/[id]`) tiene su `loading.tsx`: sin él vuelve RF5-05 (ver 3.2) | U |
+| CF-01..12 | Codex, `lib/codex/filters`: filtros por edición (PF1 completo, las demás solo libros); query canónica (claves y valores ordenados, sin repetir); el texto admite comas; un cambio vuelve a la página 1; al cambiar de edición queda solo el texto y de tipo, texto y libros; valores fuera de las facetas, rangos y sí/no inválidos se marcan y no se mandan; traducción de la URL en español a los parámetros de la API; conteo de filtros activos | U |
+| CD-01..03 | Ficha completa de la clase (`ClassDetails`): rasgos en el orden recibido con su tipo, su nivel y el distintivo si no están traducidos; familias bajo su sección con la aptitud principal, etiquetas y "Otras aptitudes" aparte; las dos tablas de familiares con la nota del cuervo | U |
+| CD-04 | Secretos del maestro del saber (`LoremasterSecrets`): tabla con nombre, nivel + modificador, secreto como encabezado de fila, efecto y la nota | U |
+| CT-01..05 | Tabla por nivel de las clases (`ClassTable`): cada tramo de "Especial" se enlaza con su aptitud; conjuros al día con el "+1" de dominio y su nota; sin la columna del libro (inglés), las aptitudes por nivel; conjuros conocidos en una tabla aparte; columnas del monje con pies y metros | U |
+| CT-06 | Clase de prestigio (`ClassTable`): 10 niveles, salvaciones de prestigio ((n+1)/2 y (n+1)/3), "Especial" enlazado y la columna "Conjuros al día" como texto | U |
+| CF-16 | Clases en secciones (`CLASS_SECTIONS`, `?seccion=`): por defecto "De personaje", una sección desconocida vuelve a esa, y el tipo de clase no está en el panel de filtros | U |
+| CF-17 | Habilidades (V76): filtros por característica, solo entrenada, penalizador, opcionales y clase, traducidos a los parámetros de la API (`trainedOnly`, `armorPenalty`); orden "del libro" (`sort=book`); en otra edición, solo libros | U |
+| CF-13..15 | Tipos de PF1 completo: cada uno tiene sus filtros en PF1 y en otra edición solo libros; los valores salen de `facets.groups` y los desconocidos se descartan; el tamaño de la raza no pisa el tamaño de página | U |
+| CQ-01..03 | `useCodexQuery`: lee la URL y escribe con `history.replaceState` (nunca con el router), en forma canónica; limpiar deja la ruta sin query | U |
+| FV-01..09 | Fabricación, `lib/crafting/form`: precio en po → pc (coma o punto, hasta 2 decimales), enteros con rango, complejidad solo para objetos comunes, validación por paso (fila, precio, CA, Fuerza del arco, bonificador, d20), pedido con objeto de la biblioteca (el servidor deduce precio y fila) o a mano, vista previa con +0, fracciones en decimal según el idioma | U |
+| FV-14 | Fabricación: el multiplicador de tamaño de un arma (D-10) acepta enteros, decimales y fracciones (como el servidor), se valida en el paso de opciones y solo viaja fuera de Mediano | U |
+| FV-16 | Fabricación (mejoras, Etapa A): la cantidad viaja siempre y `progressInGold` solo si se marca | U |
+| MV-01..06 | Fabricación, `lib/crafting/magicForm`: validación por paso de cada forma de precio (conjuro de la biblioteca o a mano, bastón, arma/armadura con aptitudes, diseñador con efectos y espacio, objeto publicado), fabricante y tirada; el pedido lleva solo lo que corresponde (el anillo no manda `slotted`, la vista previa no manda el fabricante); multiplicador propio de 0 a 100 | U |
+| VN-01..03 | Fabricación, `lib/crafting/poisonForm`: validación por paso (veneno, bonificador, d20) y pedido con el objeto, el fabricante y «uso de venenos»; sin bonificador solo la vista previa (+0) | U |
+| VN-04 | Fabricación (mejoras, Etapa A): varias dosis y el progreso en po viajan al pedido; con 1 dosis y sin marcar, no; 0 dosis no pasa la validación | U |
+| MV-11 | Fabricación, `lib/crafting/magicForm`: metamagia con Intensificar (pide el nivel), munición a mano (precio de una unidad), arma doble de la biblioteca (deducida por la propiedad, con el segundo extremo) y reparación (sin fabricante, prisa ni mejora) | U |
 
 ### 2.2 Componentes
 
@@ -105,7 +122,7 @@ Proyectos de Playwright:
 |---|---|:-:|
 | FC-01 | `Field`: asocia la etiqueta, `aria-invalid` y `aria-describedby` con el error | C |
 | FC-02 | `Modal` / `ConfirmDialog`: cierra con Esc, atrapa el foco, llama a `onConfirm` y deja `inert` el resto de la página (menos los avisos) mientras está abierto | C |
-| FC-03 | `ContentLanguageToggle`: muestra ES/EN solo si hay dos idiomas, y un aviso si el contenido está en otro idioma | C |
+| FC-03 | `ContentLanguageToggle`: siempre muestra ES/EN; el idioma sin traducción queda deshabilitado con su motivo ("Sin traducción al español") como descripción accesible; si el contenido no está en el idioma de la interfaz, un aviso arriba (en los dos idiomas de la interfaz) | C |
 | FC-04 | `LanguageSwitcher`: escribe la cookie y llama a `updatePreferences` solo con sesión | C |
 | IF-05 | `AppImage`: una imagen propia chica pide la variante `thumb`, con la firma; ninguna fuente del `srcset` pide `standard` | C |
 | IF-06 | `AppImage`: si la imagen no carga muestra el reemplazo (la inicial o el logo) y vuelve a intentar si cambia la URL | C |
@@ -127,6 +144,35 @@ Proyectos de Playwright:
 | TF-26..28 | Robos: `TheftDialog` sin tirada roba en secreto hacia el PNJ elegido; con tirada muestra si el jugador se percata y ofrece concretar o frustrar (frustrar no llama a la API); el historial marca "Oculto al jugador", la tirada y "Revelar" | C |
 | TF-30..35 | Tiempo real, `useTreasuryStream`: lee los eventos y decide qué monedero recargar; junta los eventos seguidos en una tanda; al reconectar pide todo (`resync`); si el servidor rechaza la conexión, consulta y reintenta cada 30 s; al desmontar cierra; sin `EventSource`, consulta cada 30 s | U |
 | TF-36 | El historial recarga la primera página con un evento sin perder lo cargado con "Ver más" ni repetir movimientos | C |
+| CB-01..08 | Fichas del Codex: `PrereqTree` (grupos en orden, alternativas como "Cumplí uno de" con enlaces), `SourceList` (varias fuentes, página como texto, "sin página", "Sin fuente registrada"), `RuleStats` (bonificador, precio formateado, categoría con su padre, "Sin datos") | C |
+| CB-11 | Tarjetas de resultados: el contenido que no está en el idioma de la interfaz lleva el distintivo "EN" (con texto para lectores de pantalla y `lang` en el título); el bilingüe no | C |
+| TC-01..05 | Tarjetas de PF1 completo: crítico (rango solo si no es 20) y VD con signo; el objeto muestra categoría, daño, crítico y precio en la moneda que da entero; distintivo "EN"; la clase con su dado de golpe y la progresión traducida; la raza con los modificadores en el orden de las características | C |
+| SB-01..04 | Texto del libro en bloques (`BookBlocks`): etiqueta del apartado en negrita ("Prueba:"), títulos al nivel pedido, listas y tablas con título, encabezados de columna y de fila y notas; tarjeta de habilidad con la característica abreviada y los datos de la tabla 4-3, y una opcional sin el dato de "sin entrenar" | C |
+| SB-05..06 | Tablas de las dotes (V78): encabezado agrupado de la Tabla 5-2 (`rowspan` en las primeras columnas, `colspan` en el grupo); filas de la Tabla 5-1 enlazadas a su dote con la sangría del libro, y sin enlace si la dote no está | C |
+| FI-01 | Las introducciones (`/introduccion`) existen solo en PF1 y solo en habilidades, dotes y objetos; en otra edición o en otro tipo, el middleware reescribe a 404 | U |
+| FI-02..03 | `featFieldBlocks`: cada tabla va después de su párrafo y solo en su campo; sin tablas devuelve null; si el párrafo no existe, la tabla va al final | U |
+| EQ-01..02 | Capítulo de equipo (V79) en `BookBlocks`: títulos de dos niveles (`level`), párrafo que abre con el nombre en negrita (`label`), apartados de la tabla como filas de encabezado (`rowGroups`, `colspan`), fila enlazada a su objeto y fila con varios objetos (un enlace por cada uno); sin objetos, texto | C |
+| EQ-03..04 | Tablas dentro de la descripción de un objeto (`textWithTables`): columnas agrupadas en cualquier tramo (`columnGroups`, las bardas) y la tabla después de su párrafo (el mithril) | C |
+| EQ-05 | `lib/items/schema.ts`: las categorías y reglas de PF1 son las del backend (`Pf1ItemSchema`); otra edición no tiene esquema | U |
+| OC-01..06 | Formulario de objeto casero (`ItemFormModal`): campos según la categoría; valida nombre, daño y rangos antes de enviar; precio en po → mc y solo los campos de la categoría; duplicar carga datos y textos del original y crea uno nuevo; un objeto maravilloso pide ranura, nivel de lanzador (1-20) y aura; tipos de objeto mágico en el orden del libro, el anillo sin ranura para elegir, la poción sin cargas y la varita con cargas de 1 a 50 | C |
+| FI-04 | Ficha de Liderazgo: las tablas van dentro del beneficio, en orden, con el encabezado agrupado; sin tablas, el beneficio sigue siendo texto | C |
+| CB-09..10 | `SpellStatBlock`: salvación y alcance vacíos muestran "Sin datos", nunca "Ninguna"; sin objetivo la fila no aparece; las listas de acceso se agrupan por tipo ("Dominio: Fuego 3, Sol 2 · Linaje: Efreeti 3") | C |
+| FV-10..13 | Fabricación: `Stepper` (paso actual, solo se vuelve a los visitados); asistente a mano con validación y el pedido completo al servidor; vista previa con lo que calculó el servidor; resultado con las partes no calculadas, reglas no oficiales y la regla de cada paso | C |
+| FV-15 | Fabricación: un arma de un tamaño que el libro no da muestra el aviso, valida el multiplicador y ofrece el sugerido (×4), que llega en el pedido; Grande no lo pide | C |
+| LT-01..04 | Fabricación (mejoras, Etapa A): la casilla del progreso en po aparece solo en Artesanía (alquimia) y llega en el pedido con la cantidad; el resultado dice cuántas unidades se terminan por período y lo que sobra; «Tirar d20» pide `1d20` al servidor, pasa el dado y lo anuncia; con un 429 no cambia la tirada | C |
+| MV-07..10 | Fabricación, objetos mágicos: varita a mano con fabricante y prisa (pedido completo); diseñador con dos efectos, espacio obligatorio, duración solo en el conjuro continuo y efectos parecidos; el paso de categoría cambia de asistente; resultado con requisitos y su estado, bloqueo, probabilidades de la prueba y regla de cada paso | C |
+| MW-01..02 | Fabricación, objeto maldito: valida las tiradas de d% y el NL, manda tipo, NL y tiradas; el funcionamiento intermitente pide la variedad y repite el pedido con las mismas tiradas | C |
+| MF-01..03 | Fabricación, material especial: el material es obligatorio en la categoría, pide la confirmación de qué está hecho y, a mano, el tipo y el peso, y va en el pedido; la piel de dragón no pide confirmación; el resultado muestra los efectos con su regla | C |
+| MF-04..06 | Fabricación, `lib/crafting/materialForm`: validación (material, confirmación, tipo, peso), pedido con un objeto de la biblioteca (cabezas solo en un arma doble) y a mano (tipo, manejo o categoría y peso; tipo fijo en un objeto mágico) | U |
+| MW-03..04 | Resultado de la maldición (objeto de la Tabla 15-28 y tabla enlazados, requisitos, CD, malditos posibles) y el paso del veneno exige elegir uno | C |
+| MV-12..13 | Fabricación: el asistente de reparación salta «Fabricante» y la prisa, valida el nivel intensificado y manda `repair` con la metamagia; el resultado de la reparación muestra componentes y tiempo, sin CD ni requisitos | C |
+| MV-14..16 | Fabricación (mejoras, Etapa B): un conjuro del bastón de la biblioteca viaja por id y clase sin pedir el nivel; las casillas del libro dan `missingRequirements` y los «otros requisitos» sin marcar, `missingPrereqs`; un diseño viejo abre su cantidad como filas; el asistente muestra los requisitos del libro como casillas | C |
+| MV-17..18 | Fabricación (mejoras, Etapa C): cuerpo a cuerpo o a distancia sale del manejo del arma de la biblioteca, de la munición o el arma doble, o del «Tipo de arma» a mano (solo entonces viaja `weaponUse`); el asistente filtra las aptitudes, avisa cuando no se sabe el tipo y descarta las elegidas que dejan de corresponder | C |
+| FP-01..06 | Fabricación en campaña, `lib/crafting/campaign`: con el perfil, el pedido pierde el bonificador y los datos del fabricante (conserva la tirada y la metamagia); avance hacia abajo y horas de un objeto mágico; estados terminados y su tono; mapas «clave = número» de ida y vuelta | U |
+| CP-01..04 | Fabricación en campaña: el bloque «CONSTRUCCIÓN» sin perfil (solo texto) y comparado (estado de cada requisito y resumen); la lista con avance y horas abre el detalle; el inventario muestra «Quitar» solo al director | C |
+| SV-01..08 | Fabricación sin campaña, `lib/crafting/share`: el enlace (`#d=…`) va y vuelve con acentos; rechaza fragmentos rotos, de otra versión, edición o tipo, y bytes que no son UTF-8; un pedido demasiado largo no da enlace; el JSON exportado se importa igual; rechaza otro formato, otro tipo y archivos de más de 128 KB; un borrador con otra forma se descarta sin rechazar el diseño; nombre de archivo sin acentos | U |
+| DZ-01..07 | Fabricación sin campaña, componentes: sin sesión no se ofrece guardar y el enlace copiado queda a la vista; al elegir un perfil el servidor recalcula y el diseño se guarda con pedido, borrador y perfil; sin nombre no guarda, editando manda la versión o crea otro; la lista abre un diseño e importar un JSON abre el guardado; lista vacía; un diseño que ya no se calcula muestra el motivo y con borrador se edita; sin sesión las pestañas invitan a ingresar y con campaña no aparecen | C |
+| RZ-01..08 | Fabricador personalizado (D-44), `components/crafting/custom`: sin proveedor los asistentes llaman a los endpoints públicos y con `RulesetApiProvider` a los del conjunto; las reglas quitadas se ven siempre, también al calcular, y los id de las pestañas no chocan con los de la herramienta; un conjunto recibido no ofrece cambiar, quitar, agregar ni compartir; cambiar un valor manda `REPLACE` con los parámetros y quitar manda `DISABLE` con la versión; el editor muestra el valor oficial y el equivalente en po, y un JSON inválido no vuelve al formulario; compartir manda los jugadores elegidos; la lista separa propios y recibidos y crear abre el nuevo; una regla agregada se borra, no se «quita» | C |
 
 ### 2.3 E2E
 
@@ -182,6 +228,47 @@ Proyectos de Playwright:
 | IE-02 | Portada elegida al crear la campaña (vista previa local), se ve en la cabecera y en la tarjeta | E |
 | IE-03 | Imagen de un PNJ oculto: el director la ve con URL firmada (`kid`, `sig`); sin firma o con la firma alterada, 404; el UUID no aparece ni en la API ni en la página del jugador; al mostrarlo, el jugador la ve | E |
 | IE-04 | Rechazos: SVG con extensión `.png` (lo frena el backend), PNG de 8 × 8 (lo frena el servicio), con su mensaje; un `.svg` ni se envía | E |
+| CX-E01 | Ejemplos del diseño: Mago 3 + Evocación en dos libros (cualquiera) da 11; con "todos los libros", ninguno | E |
+| CX-E02 | Chips: uno por libro y otro por el modo; quitar un libro saca también el del modo; "Limpiar todo" deja la ruta sin query | E |
+| CX-E03 | La URL compartida reproduce la búsqueda (casillas marcadas) y marca el valor inválido sin mandarlo | E |
+| CX-E04 | Cambiar de edición conserva solo el texto; la edición vacía lo explica; cambiar de tipo conserva el texto | E |
+| CX-E05..06 | Ficha de Flamígera (+1, dos fuentes con página) y dote con alternativas enlazadas | E |
+| CX-E07 | Celular: los filtros en un modal con el contador y "Ver resultados" | E |
+| CX-E08 | axe sin violaciones en la lista con filtros, dos fichas y una edición vacía | E |
+| CX-E09 | `/biblioteca/pathfinder/...` responde 308 a `/biblioteca/pf1/...` con la query | E |
+| CX-E10 | Una campaña de D&D 5e no ofrece el contenido casero de PF1 | E |
+| CX-E11 | Contenido solo en inglés (Controlled Fireball, 2379 en `gm_test`): aviso visible, "Español" deshabilitado y "English" elegido; una bilingüe sigue habilitada; distintivo "EN" en la lista; axe sin violaciones | E |
+| CX-E12 | Objetos: filtro por categoría y ficha de un arma (Longsword) con daño pequeño y mediano y crítico; axe sin violaciones | E |
+| CX-E13 | Clase: tabla de progresión por nivel y aptitudes enlazadas en las dos direcciones (clase → aptitud → clase) | E |
+| CX-E14 | Raza: modificadores de característica en el orden de las características | E |
+| CX-E15 | Tabla solo en inglés: resultados que remiten a otra tabla y "Español" bloqueado | E |
+| CX-E19 | Ficha completa del mago: rasgos en el orden del libro, la tabla de familiares, las escuelas arcanas desplegables y el enlace a su lista de conjuros (axe sin violaciones) | E |
+| CX-E20 | Clases de prestigio del libro básico (`gm_test`, ids 70–79): la pestaña "De prestigio", el teúrgo místico solo en español (English deshabilitado), requisitos, tabla de 10 niveles con la columna de conjuros como texto y los secretos del maestro del saber (axe sin violaciones) | E |
+| CX-E21 | Habilidades (`gm_test`): 28 en la lista con los datos de la tabla 4-3; Destreza + solo entrenada da 2; el filtro por clase cuenta Saber para el bardo (clase 8) (axe sin violaciones) | E |
+| CX-E22 | Ficha de Trepar (24): característica clave, tabla del libro, "Texto: Reglas básicas pág. 106" y el bardo entre sus clases; Saber (19) con la tabla 4-6 completa (axe sin violaciones) | E |
+| CX-E23 | Introducción del capítulo desde el aviso de la lista: títulos, tabla 4-3 con 36 filas; en celular la tabla se desplaza y su contenedor se enfoca con el teclado (axe sin violaciones en los dos tamaños); en otra edición, 404 | E |
+| CX-E24 | La ficha vieja de reglas de Trepar (123) lleva a la habilidad; "Saber (todos)" en la ficha del bardo enlaza a Saber | E |
+| CX-E25 | El experto (15) muestra "Elige 10 habilidades cualesquiera como habilidades de clase" (V77) y enlaza la lista de habilidades | E |
+| CX-E26 | Introducción de dotes desde el aviso de la lista: Tabla 5-1 con 160 filas, los tres apartados, Gran hendedura con dos niveles de sangría, axe sin violaciones; el clic en "Hendedura*" lleva a su ficha (26); en otra edición, 404 | E |
+| CX-E28 | Introducción de equipo desde el aviso de la lista: títulos, la Tabla 6-9 con sus apartados y las bardas enlazadas a sus dos objetos, axe sin violaciones; el clic en "Remo" lleva a su ficha (1943); en otra edición, 404 | E |
+| CX-E29 | Bardas (1938): la tabla de velocidades dentro de la descripción, con su encabezado agrupado, y el botón "Duplicar como objeto casero"; axe sin violaciones | E |
+| E-13 | Objeto casero: duplicar la espada larga (1421) llega con sus datos, se crea con otro daño, se habilita en una campaña y el jugador ve su ficha sin poder editarla | E |
+| CX-E27 | Liderazgo (141): texto de Devir sin "Truco de combate", cuatro tablas y la Tabla 5-2 con su encabezado agrupado; Familiar mejorado (115) con su tabla de 10 familiares; axe sin violaciones | E |
+| CX-E18 | Tabla por nivel del libro: en el clérigo, "Canalizar energía 2d6" enlazada en el nivel 3 con "2+1" en los conjuros, alineamiento e idiomas adicionales (axe sin violaciones); el monje muestra sus columnas ("+10 pies (3 m)" en el nivel 3) | E |
+| CX-E17 | Clases: el Plebeyo no está en "De personaje" y sí en "De PNJ" (`?seccion=pnj`); la ficha del Mago usa los términos del libro (Saber (todos), armas en español) y muestra aparte las habilidades de trasfondo; axe sin violaciones | E |
+| CX-E16 | Los tipos de PF1 completo no existen en otra edición (`/biblioteca/dnd5-2014/clases` responde 404) | E |
+| FE-01..03 | Fabricación sin sesión: espada larga desde la biblioteca (precio, materia prima, media semana; axe sin violaciones); armadura completa a mano con +10 a la CD y tirada validada (sin progreso); pestaña de reglas con estado, página y la decisión D-10 (axe sin violaciones) | E |
+| FE-04 | Fabricación: espada larga Enorme con el multiplicador sugerido; el paso lo marca como elegido por el usuario y el resultado no es oficial (axe sin violaciones) | E |
+| FE-05..07 | Fabricación, objetos mágicos: varita de *bola de fuego* desde la biblioteca (11.250 po, 12 días, 96 h) con un requisito que impide crear; espada larga +1 flamígera (8.315 po, objeto base aparte); diseñador de un cinturón de +2 (4.000 po, igual al publicado) como estimación no oficial. Con axe | E |
+| FE-10..12 | Fabricación, Etapa 4 (`gm_test`): veneno de araña Mediana (CD 14, 150 po, 6 semanas, riesgo 1 de 20); maldición intermitente dependiente con las tiradas del director y luego un objeto de la Tabla 15-28 que abre su ficha; en el Codex, el bloque del veneno, los orígenes del maldito y la variante maldita de los brazales +5. Con axe | E |
+| FE-13..14 | Fabricación, Etapa 5: espada larga de adamantita (material obligatorio, confirmación de metal, 3.015 po, efectos, no oficial); espada larga +1 de hierro frío (4.330 po, coste 2.000 po). Con axe | E |
+| FE-08..09 | Fabricación: flechas +1 de la biblioteca (aviso de munición, lote de 50, 2.302,5 po); reparar una varita de *bola de fuego* sin el paso del fabricante (2.812,5 po, 6 días, 48 h), con axe | E |
+| FE-15..16 | Fabricación en campaña (Etapa 6): la jugadora arma una espada larga con el asistente y la revisión toma el +10 del perfil (no el +2 escrito), la guarda y la envía; el director la aprueba, la jugadora la empieza (cobra 5 po), elige 10 y queda terminada en el inventario, con 15 po en el monedero. Con axe | E |
+| FE-17..19 | Fabricación sin campaña (Etapa 7): guardar una espada larga con un perfil propio, reabrirla recalculada y editarla en el asistente (versión 1); el enlace compartido abierto sin sesión muestra el mismo resultado, con `noindex`, y uno roto avisa; exportar el JSON, imprimir (sin barra, pestañas ni botones, con la hoja, las reglas con su página y el aviso de Paizo) e importarlo y guardarlo. Con axe | E |
+| FE-20..21 | Fabricador personalizado (D-44): el director crea un conjunto, cambia la materia prima a 1/2 (con el valor oficial a la vista) y quita R-MAG-14, que queda marcada arriba de las pestañas; la espada larga pide 7,5 po y el resultado dice que incluye reglas no oficiales; vuelve a la oficial y la herramienta de siempre sigue en 5 po. La jugadora que lo recibió lo ve de solo lectura, lo elige en «Nueva fabricación» de la campaña (cobro de 7,5 po) y el borrador muestra con qué reglas se calcula. Con axe | E |
+| FE-22 | Fabricación (mejoras, Etapa A): diez frascos de ácido a mano; la casilla de la dote de alquimia aparece; «Tirar d20» llena el campo con un dado del 1 al 20 y lo anuncia; el resultado dice cuántos se terminan por semana, con la nota de interpretación. Con axe | E |
+| FE-23 | Fabricación (mejoras, Etapa B): brazales de armadura +1 del libro; los requisitos aparecen como 3 casillas; con todo marcado menos *armadura de mago*, la CD es la de la vista previa + 5. Con axe en el paso del fabricante | E |
+| FE-24 | Fabricación (mejoras, Etapa C): el arco largo ofrece Distante y no Defensora; la espada larga, al revés (tablas 15-9 y 15-10). Con axe | E |
 
 ## 3. Resultados
 
@@ -242,6 +329,36 @@ Proyectos de Playwright:
 | 2026-12-12 (Imágenes, Etapa 5) | `npm run test:e2e` | ✅ **59 pasan, 1 omitido** (E-09 solo en mobile), IE-01..04 con el servicio de imágenes nuevo (calidad 80, large 1920 × 1920) |
 | 2026-12-12 (Imágenes, Etapa 6) | `npm test` / `lint` / `typecheck` / `build` | ✅ **206 tests en 36 archivos, 0 fallos** (sale `cloudinaryLoader.test.ts`; IF-03 y PF-01b reescritos; CSP sin Cloudinary) |
 | 2026-12-12 (Imágenes, Etapa 6) | `npm run test:e2e` | ✅ **59 pasan, 1 omitido**; `gm_test` quedó en V62 |
+| 2026-12-13 (PF1 completo, Etapa 5) | `npm test` / `lint` / `typecheck` / `build` | ✅ **243 tests en 40 archivos, 0 fallos** (CF-13..15, TC-01..05) |
+| 2026-12-13 (PF1 completo, Etapa 5) | `E2E_API_PORT=8082 npm run test:e2e` | ✅ **75 pasan, 1 omitido** (E-09 solo en mobile); CX-E01..16 con axe sin violaciones |
+| 2026-12-16 (RF5-05) | `npm test` / `lint` / `typecheck` / `build` | ✅ **260 tests en 44 archivos, 0 fallos** (NL-01 nuevo) |
+| 2026-12-16 (RF5-05) | `E2E_API_PORT=8082 npx playwright test --grep "CX-E1[78]\|RF5-05" --project=desktop --repeat-each 50` | ✅ **150 de 150** (antes del arreglo, RF5-05 fallaba de 6 a 10 veces de cada 25) |
+| 2026-12-16 (RF5-05) | `E2E_API_PORT=8082 npm run test:e2e` | ✅ **84 pasan, 1 omitido**, sin reintentos (CX-E25 nuevo) |
+| 2026-12-16 (Dotes, Etapas 3 y 4) | `npm test` / `lint` / `typecheck` / `build` | ✅ **267 tests en 46 archivos, 0 fallos** (FI-01..04, SB-05..06 nuevos) |
+| 2026-12-16 (Dotes, Etapas 3 y 4) | `npx playwright test` | ✅ **86 pasan, 1 omitido**, sin reintentos (CX-E26..27 nuevos) |
+| 2026-12-16 (Equipo, Etapa 3) | `npm test` / `lint` / `typecheck` / `build` | ✅ **276 tests en 48 archivos, 0 fallos** (EQ-01..05, OC-01..04 nuevos; FI-01 ampliado) |
+| 2026-12-16 (Objetos mágicos caseros) | `npm test` / `lint` / `typecheck` | ✅ **278 tests en 48 archivos, 0 fallos** (OC-05..06 nuevos, EQ-05 ampliado); E2E de contenido, Codex e integración con V80: 43 pasan |
+| 2026-12-16 (Equipo, Etapa 3) | `npx playwright test` | ✅ **89 pasan, 1 omitido**, sin reintentos (CX-E28..29 y E-13 nuevos). La primera corrida encontró que el middleware daba 404 a `/biblioteca/contenido-casero/objetos/[id]` |
+| 2026-12-21 (Fabricación, Etapa 2) | `npm test` / `lint` / `typecheck` / `build` | ✅ **293 tests en 50 archivos, 0 fallos** (FV-01..15 nuevos); el build compila `/herramientas/fabricacion` y `/ventana/fabricacion` |
+| 2026-12-21 (Fabricación, Etapa 2) | `npx playwright test` | ✅ **93 pasan, 1 omitido** (FE-01..04 nuevos). Una corrida anterior se cortó por falta de RAM en la máquina (procesos que no llegaron a arrancar), no por fallos |
+| 2026-12-21 (Fabricación, Etapa 3) | `npm test` / `lint` / `typecheck` / `build` | ✅ **303 tests en 52 archivos, 0 fallos** (MV-01..10 nuevos); el build compila `/herramientas/fabricacion` y `/ventana/fabricacion` |
+| 2026-12-21 (Fabricación, Etapa 3) | `npx playwright test e2e/fabricacion.spec.ts` | ✅ **7 de 7** (FE-05..07 nuevos, axe sin violaciones). La regresión E2E completa no se corrió en esta etapa |
+| 2026-12-21 (Fabricación, Etapa 3, decisiones D-12/D-29/D-30) | `npm test` / `lint` / `typecheck` / `build` | ✅ **306 tests en 52 archivos, 0 fallos** (MV-11..13 nuevos) |
+| 2026-12-21 (Fabricación, Etapa 3, decisiones D-12/D-29/D-30) | `npx playwright test e2e/fabricacion.spec.ts` | ✅ **9 de 9** (FE-08..09 nuevos, axe sin violaciones) |
+| 2026-12-21 (Fabricación, Etapa 6) | `npm test` / `lint` / `typecheck` | ✅ **329 tests en 57 archivos, 0 fallos** (FP-01..06 y CP-01..04 nuevos). Prueba manual con axe sin violaciones en las seis sub-pestañas y en la ficha del Codex; el build compila |
+| 2026-12-21 (Fabricación, Etapa 6) | `npx playwright test e2e/fabricacion.spec.ts e2e/fabricacion-campana.spec.ts` | ✅ **16 de 16** (FE-15..16 nuevos, axe sin violaciones). La primera corrida encontró un `dl` con un `div` sin `dt`/`dd` en la revisión de la campaña (axe `definition-list`); corregido. La regresión E2E completa no se corrió |
+| 2026-12-21 (Fabricación, Etapa 7) | `npm test` / `lint` / `typecheck` / `build` | ✅ **344 tests en 59 archivos, 0 fallos** (SV-01..08 y DZ-01..07 nuevos; `CurseWizard.test.tsx` suma el mock de `listCraftingRules`, que pide la hoja impresa). El build compila, con la ruta `/herramientas/fabricacion/compartido` |
+| 2026-12-21 (Fabricación, Etapa 7) | `npx playwright test e2e/fabricacion.spec.ts e2e/fabricacion-campana.spec.ts e2e/fabricacion-diseños.spec.ts` | ✅ **19 de 19** (FE-17..19 nuevos, axe sin violaciones). La regresión E2E completa no se corrió |
+| 2026-12-22 (Fabricación, Etapa 8) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **344 tests en 59 archivos, 0 fallos**; el build compila con las tres rutas de fabricación |
+| 2026-12-22 (Fabricación, Etapa 8) | `npx playwright test` (suite completa) | ✅ **108 pasan, 1 omitido**, sin reintentos (4,8 min). Primera regresión completa desde la Etapa 6 |
+| 2026-12-22 (Fabricador personalizado) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **352 tests en 60 archivos, 0 fallos** (RZ-01..08 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Fabricador personalizado) | `npx playwright test` de los cuatro `fabricacion*.spec.ts` | ⚠️ **11 pasaron** (FE-01..04, FE-15..21, con FE-20..21 nuevos y axe sin violaciones). FE-05 y FE-06 se cortaron porque se colgó el navegador por falta de memoria (`Target crashed`), y FE-07..14 no llegaron a correr: Claude Code frenó la corrida por la memoria de la máquina. No tocan código de esta etapa; falta repetirlos |
+| 2026-12-22 (Fabricación, mejoras Etapa A) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **358 tests en 61 archivos, 0 fallos** (FV-16, VN-04 y LT-01..04 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Fabricación, mejoras Etapa A) | `npx playwright test e2e/fabricacion.spec.ts` | ✅ **15 de 15** (FE-22 nuevo, con axe; también FE-05..14, que habían quedado pendientes) |
+| 2026-12-22 (Fabricación, mejoras Etapa B) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **361 tests en 61 archivos, 0 fallos** (MV-14..16 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Fabricación, mejoras Etapa B) | `npx playwright test e2e/fabricacion*.spec.ts` | ⚠️ **No terminó:** Claude Code cortó la corrida por falta de memoria. 2 pasaron, 4 se cayeron por el navegador o el worker («Target crashed», salida 0xC0000142; no son fallas de las pruebas) y 17 no corrieron, entre ellas FE-23. **Falta repetirla** |
+| 2026-12-22 (Fabricación, mejoras Etapa C) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **363 tests en 61 archivos, 0 fallos** (MV-17..18 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Fabricación, mejoras Etapa C) | `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **24 de 24** (FE-24 nuevo; FE-23, de la Etapa B, también pasa) |
 
 | Archivo | Casos |
 |---|---|
@@ -261,7 +378,12 @@ Proyectos de Playwright:
 | `lib/ads/config.test.ts` | AD-01, AD-02 |
 | `components/ads/AdSlot.test.tsx` | AD-03 |
 | `app/seo.test.ts` | AD-04, AD-05 |
-| `middleware.test.ts` | SH-02, LG-05 (entorno `node`) |
+| `app/codexLoading.test.ts` | NL-01 |
+| `middleware.test.ts` | SH-02, LG-05, FI-01 (entorno `node`) |
+| `lib/codex/featText.test.ts` | FI-02..03 |
+| `components/codex/EquipmentBlocks.test.tsx` | EQ-01..05 |
+| `components/items/ItemFormModal.test.tsx` | OC-01..06 |
+| `app/biblioteca/[edicion]/dotes/[id]/FeatView.test.tsx` | FI-04 |
 | `lib/routes.test.ts` | RT-01..03, RT-05, RT-07 |
 | `lib/iniciativa/channel.test.ts` | CB-01..02 |
 | `lib/iniciativa/campaignCombat.test.ts` | CB-03..08 |
@@ -290,11 +412,27 @@ Proyectos de Playwright:
 | `e2e/tesoreria.spec.ts` | TE-01..05 |
 | `e2e/auth.spec.ts` | E-03, E-03b, E-04, E-12 |
 | `e2e/flujo-campana.spec.ts` | E-01, E-02, E-11 |
-| `e2e/contenido.spec.ts` | E-05, E-06, E-07, E-08 |
+| `e2e/contenido.spec.ts` | E-05, E-06, E-07, E-08, E-13 |
 | `e2e/mobile-a11y.spec.ts` | E-09, E-10 |
 | `e2e/seguridad.spec.ts` | SH-07, SH-08 |
 | `e2e/teclado.spec.ts` | A11Y-01..04 |
 | `e2e/legal.spec.ts` | LG-03, LG-04 |
+| `lib/crafting/form.test.ts` | FV-01..09, FV-14, FV-16 |
+| `components/crafting/MundaneWizard.test.tsx` | FV-10..13, FV-15, LT-01..02 |
+| `lib/crafting/magicForm.test.ts` | MV-01..06, MV-11, MV-14..15, MV-17 |
+| `components/crafting/MagicWizard.test.tsx` | MV-07..10, MV-12..13, MV-16, MV-18 |
+| `lib/crafting/poisonForm.test.ts` | VN-01..04 |
+| `components/crafting/RollD20Button.test.tsx` | LT-03..04 |
+| `components/crafting/CurseWizard.test.tsx` | MW-01..04 |
+| `e2e/fabricacion.spec.ts` | FE-01..14, FE-22..23 |
+| `lib/crafting/campaign.test.ts` | FP-01..06 |
+| `components/crafting/campaign/CampaignCrafting.test.tsx` | CP-01..04 |
+| `e2e/fabricacion-campana.spec.ts` | FE-15..16 |
+| `lib/crafting/share.test.ts` | SV-01..08 |
+| `components/crafting/standalone/standalone.test.tsx` | DZ-01..07 |
+| `e2e/fabricacion-diseños.spec.ts` | FE-17..19 |
+| `components/crafting/custom/custom.test.tsx` | RZ-01..08 |
+| `e2e/fabricacion-personalizada.spec.ts` | FE-20..21 |
 
 **Cobertura de Vitest:** 14,0 % de líneas y 11,5 % de ramas en la Fase 3; 13,9 % y 11,1 % en la Fase 4 (sumó código nuevo de páginas, que se prueba con E2E); 15,0 % y 11,7 % en la Fase 5; 15,3 % y 11,9 % en la Fase 6. Es baja a propósito: las páginas y los paneles se prueban con E2E, que Vitest no mide. Los unitarios cubren la lógica compartida (validación, errores, stores, idioma) y los componentes base.
 
@@ -310,7 +448,7 @@ Estado después de la Fase 4: **F9, F7 y F8 corregidos**. Después de la Fase 6:
 | E-10 | **F8: control sin etiqueta** | Medio | En `/perfil`, el `<input type="file">` del avatar (`sr-only`, `tabindex=-1`) no tiene etiqueta (axe `label`, crítico) |
 | RF4-02 | **Etapa 4: nombre accesible distinto del texto visible** | Bajo | En la tirada grupal, el botón que despliega los modificadores de un objetivo mostraba "1 modificador" pero se llamaba "Modificadores de Centinela" (axe `label-content-name-mismatch`, WCAG 2.5.3). Ahora el nombre empieza con el texto visible y suma el objetivo en un texto solo para lectores de pantalla |
 | LG-03 | **Navegar de un documento legal a otro no hacía nada** | Medio | Solo en el build de producción: un enlace con prefetch (los del pie) desde `/legal/<doc>` o `/legal` a otro documento pedía la página (200) pero no la mostraba. Sin prefetch funcionaba. Se corrigió con un `layout.tsx` y un `loading.tsx` propios en `src/app/legal/`. Existía desde la Fase 7: LG-03 solo navegaba desde el compendio |
-| RF5-05 | **Un clic de la lista a la ficha a veces no navega** (abierto) | Bajo | Intermitente (1 de cada 5 a 10 repeticiones), solo en producción, en dotes y reglas. La traza muestra el pedido RSC de la ficha con 200 y la página que no cambia, con unos 20 prefetch de la lista en curso: el mismo síntoma que LG-03, pero un `loading.tsx` en `biblioteca/pathfinder` no lo corrigió. Pasa con los anuncios apagados y en código que esta tarea no tocó. Pendiente: probar con `prefetch={false}` en las tarjetas de la lista o con otra versión de Next |
+| RF5-05 | **Un clic de la lista a la ficha a veces no navega** (corregido el 2026-12-16) | Medio | Solo en el build de producción, en dotes, reglas y clases: de 6 a 10 fallos cada 25 repeticiones de RF5-05. El clic llegaba al `<Link>`, el pedido RSC de la ficha respondía 200 con el cuerpo completo, los chunks de la ficha se descargaban y nada escribía en el historial, pero la navegación nunca se confirmaba: la lista y su URL quedaban, sin errores. El único límite de carga era el de la raíz. Con `prefetch={false}` en las tarjetas no fallaba (25 de 25), con Next 15.5.31 seguía fallando (10 de 25) y con un `loading.tsx` en `[edicion]` también (6 de 25). Con un `loading.tsx` en cada tipo (`biblioteca/[edicion]/<tipo>/`, el segmento donde se separan la lista y la ficha), 150 de 150 y el prefetch se conserva. Es el mismo caso que LG-03. NL-01 exige ese archivo en cada tipo con ficha |
 
 **Etapa 2 de la reforma:** RF2-05 encontró que una ventana flotante (entonces en `z-[45]`) tapaba el menú de la cuenta y los desplegables de la barra, que viven dentro del header (`z-30`): con una ventana abierta arriba a la derecha no se podía cerrar sesión. Corregido: la capa de ventanas pasó a `z-[25]` (debajo del header y sus menús, encima del contenido) y las ventanas ya no pueden subir por encima de la barra.
 

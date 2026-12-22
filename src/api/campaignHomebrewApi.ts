@@ -2,11 +2,14 @@ import { http } from "@/lib/http";
 import { Feat } from "@/api/featsApi";
 import { Spell } from "@/api/spellsApi";
 import { RuleResponse } from "@/types/rules";
+import type { CodexItem } from "@/types/codex";
 
 export type CampaignHomebrewResponse = {
     spells: Spell[];
     feats: Feat[];
     rules: RuleResponse[];
+    /** Objetos caseros habilitados (tarjetas, como las del Codex). */
+    items: CodexItem[];
 };
 
 const CAMPAIGNS_API = "/api/campaigns";
@@ -72,4 +75,12 @@ export const removeCampaignHomebrewRule = async (
     await http.delete(
         `${CAMPAIGNS_API}/${campaignId}/homebrew/rules/${ruleId}`
     );
+};
+
+export const addCampaignHomebrewItem = async (campaignId: number, itemId: number): Promise<void> => {
+    await http.post(`${CAMPAIGNS_API}/${campaignId}/homebrew/items/${itemId}`);
+};
+
+export const removeCampaignHomebrewItem = async (campaignId: number, itemId: number): Promise<void> => {
+    await http.delete(`${CAMPAIGNS_API}/${campaignId}/homebrew/items/${itemId}`);
 };

@@ -1,3 +1,4 @@
+import { EDITIONS, kindsOf } from "@/lib/codex/editions";
 import { ROUTES } from "@/lib/routes";
 
 /**
@@ -38,8 +39,9 @@ export function adSlot(placement: AdPlacement): string {
   return /^\d{5,20}$/.test(slot) ? slot : "";
 }
 
-const COMPENDIUM = [ROUTES.pf.spells, ROUTES.pf.feats, ROUTES.pf.rules];
-const TOOLS = [ROUTES.tools.initiative, ROUTES.tools.dice];
+/** Listas y fichas del Codex de todas las ediciones (las portadas de cada sistema no llevan). */
+const COMPENDIUM = EDITIONS.flatMap((e) => kindsOf(e.code).map((k) => ROUTES.codex.list(e.slug, k)));
+const TOOLS = [ROUTES.tools.initiative, ROUTES.tools.dice, ROUTES.tools.crafting];
 
 const within = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 

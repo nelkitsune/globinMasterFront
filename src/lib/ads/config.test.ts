@@ -6,11 +6,11 @@ afterEach(() => vi.unstubAllEnvs());
 // AD-01
 describe("adPlacementFor", () => {
   it.each([
-    ["/biblioteca/pathfinder/conjuros", "", "compendium"],
-    ["/biblioteca/pathfinder/conjuros/885", "", "compendium"],
-    ["/biblioteca/pathfinder/conjuros/clase/3", "", "compendium"],
-    ["/biblioteca/pathfinder/dotes", "?page=2", "compendium"],
-    ["/biblioteca/pathfinder/reglas/12", "", "compendium"],
+    ["/biblioteca/pf1/conjuros", "", "compendium"],
+    ["/biblioteca/pf1/conjuros/885", "", "compendium"],
+    ["/biblioteca/pf1/conjuros/clase/3", "", "compendium"],
+    ["/biblioteca/pf1/dotes", "?page=2", "compendium"],
+    ["/biblioteca/pf1/reglas/12", "", "compendium"],
     ["/herramientas/iniciativa", "", "tools"],
     ["/herramientas/tiradas", "", "tools"],
   ])("%s%s lleva anuncios (%s)", (path, search, placement) => {
@@ -32,7 +32,7 @@ describe("adPlacementFor", () => {
     ["/register", ""],
     ["/legal/privacidad", ""],
     ["/acerca", ""],
-    ["/biblioteca/pathfinder/conjurosx", ""],
+    ["/biblioteca/pf1/conjurosx", ""],
   ])("%s%s no lleva anuncios", (path, search) => {
     expect(adPlacementFor(path, search)).toBeNull();
   });

@@ -32,7 +32,7 @@ describe("NavBar", () => {
     expect(within(nav).getByRole("link", { name: "Inicio" })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: "Mis campañas" })).toBeNull();
     await userEvent.click(within(nav).getByRole("button", { name: /Biblioteca/ }));
-    expect(within(nav).getByRole("link", { name: "Conjuros" })).toHaveAttribute("href", "/biblioteca/pathfinder/conjuros");
+    expect(within(nav).getByRole("link", { name: "Conjuros" })).toHaveAttribute("href", "/biblioteca/pf1/conjuros");
     expect(within(nav).queryByRole("link", { name: "Contenido casero" })).toBeNull();
   });
 
@@ -64,7 +64,7 @@ describe("NavBar", () => {
   });
 
   it("NV-04: el grupo queda marcado cuando la ruta es de uno de sus links", () => {
-    pathname = "/biblioteca/pathfinder/dotes/12";
+    pathname = "/biblioteca/pf1/dotes/12";
     useAuthStore.setState({ hydrated: true, isAuthenticated: false, user: null });
     renderWithIntl(<NavBar />);
     const library = within(desktopNav()).getByRole("button", { name: /Biblioteca/ });
@@ -81,6 +81,6 @@ describe("NavBar", () => {
     expect(within(mobile).getByRole("link", { name: "Mis campañas" })).toHaveAttribute("href", "/campanas");
     expect(within(mobile).getByRole("heading", { name: "Herramientas" })).toBeInTheDocument();
     expect(within(mobile).getByRole("heading", { name: "Biblioteca" })).toBeInTheDocument();
-    expect(within(mobile).getByRole("link", { name: "Reglas" })).toHaveAttribute("href", "/biblioteca/pathfinder/reglas");
+    expect(within(mobile).getByRole("link", { name: "Reglas" })).toHaveAttribute("href", "/biblioteca/pf1/reglas");
   });
 });

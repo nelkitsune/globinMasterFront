@@ -248,3 +248,34 @@
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none;
 }
+
+/* Impresión (fabricación, Etapa 7): se imprime el contenido sin la barra, las ventanas flotantes,
+   los anuncios, los botones ni lo marcado con data-print-hide. El pie tampoco: la hoja impresa (PrintSheet) lleva el
+   aviso de Paizo. Lo marcado con
+   data-print-only (la hoja de un resultado impreso) solo aparece en el papel. */
+[data-print-only] {
+  display: none;
+}
+@media print {
+  body > header,
+  header.sticky,
+  body footer,
+  button,
+  [role="tablist"],
+  [data-workspace],
+  .ad-slot,
+  [data-print-hide] {
+    display: none !important;
+  }
+  [data-print-only] {
+    display: block !important;
+  }
+  main#contenido {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  body {
+    background: #fff;
+  }
+}

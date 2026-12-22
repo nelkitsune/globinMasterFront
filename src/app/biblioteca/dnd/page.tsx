@@ -1,28 +1,16 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ComingSoon, PageHeader } from "@/components/ui";
-import { ROUTES } from "@/lib/routes";
+import { SystemPage } from "@/components/codex/SystemPage";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("libraryPage");
-  return { title: t("dnd.title") };
+  const t = await getTranslations("codex");
+  return { title: t("systems.dnd") };
 }
 
-/** Sistema sin contenido todavía: la biblioteca ya tiene su lugar para sumarlo. */
-export default async function DndPage() {
-  const t = await getTranslations("libraryPage");
-  const soon = await getTranslations("comingSoon");
-  return (
-    <>
-      <PageHeader title={t("dnd.title")} back={{ href: ROUTES.library.index, label: t("title") }} />
-      <ComingSoon
-        icon="shield"
-        badge={soon("badge")}
-        title={soon("dnd.title")}
-        text={soon("dnd.text")}
-        backHref={ROUTES.library.index}
-        backLabel={soon("backToLibrary")}
-      />
-    </>
-  );
+/**
+ * Portada de D&D: las ediciones de 5e. Todavía sin contenido oficial (solo el SRD se podría cargar);
+ * cada lista muestra el contenido casero del usuario de esa edición.
+ */
+export default function DndPage() {
+  return <SystemPage system="dnd" />;
 }

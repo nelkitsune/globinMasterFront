@@ -11,3 +11,4 @@ export { Toaster, toast } from "./Toast";
 export { TileGrid, ComingSoon, type TileItem } from "./Tiles";
 export { AppImage } from "./AppImage";
 export { UploadProgress } from "./UploadProgress";
+export { Stepper, type StepItem } from "./Stepper";

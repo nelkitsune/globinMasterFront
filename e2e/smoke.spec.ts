@@ -6,6 +6,6 @@ test("la portada carga en español @mobile", async ({ page }) => {
 });
 
 test("el compendio trae datos reales del backend", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/reglas");
-  await expect(page.getByRole("heading", { name: "Estados" })).toBeVisible();
+  await page.goto("/biblioteca/pf1/reglas");
+  await expect(page.getByRole("checkbox", { name: /^Estados \(/ })).toBeVisible();
 });

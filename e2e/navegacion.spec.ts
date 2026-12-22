@@ -42,14 +42,17 @@ test("RF1-02 Mis campañas separa activas y archivadas con sus totales", async (
 
 test("RF1-03 las rutas viejas redirigen directo a la nueva", async ({ request }) => {
   const cases: Array<[string, string]> = [
-    ["/conjuros/885", "/biblioteca/pathfinder/conjuros/885"],
-    ["/conjuros/clase/3", "/biblioteca/pathfinder/conjuros/clase/3"],
-    ["/dotes", "/biblioteca/pathfinder/dotes"],
-    ["/reglas/1", "/biblioteca/pathfinder/reglas/1"],
+    ["/conjuros/885", "/biblioteca/pf1/conjuros/885"],
+    ["/conjuros/clase/3", "/biblioteca/pf1/conjuros/clase/3"],
+    ["/dotes", "/biblioteca/pf1/dotes"],
+    ["/reglas/1", "/biblioteca/pf1/reglas/1"],
     ["/reglas-caseras", "/biblioteca/contenido-casero"],
     ["/iniciativa", "/herramientas/iniciativa"],
-    ["/spells/885", "/biblioteca/pathfinder/conjuros/885"],
+    ["/spells/885", "/biblioteca/pf1/conjuros/885"],
     ["/dashboard", "/"],
+    // Codex (2026-12-13): la edición pasa a la ruta.
+    ["/biblioteca/pathfinder/dotes/12", "/biblioteca/pf1/dotes/12"],
+    ["/biblioteca/pathfinder/conjuros", "/biblioteca/pf1/conjuros"],
   ];
   for (const [from, to] of cases) {
     const res = await request.get(from, { maxRedirects: 0 });
@@ -74,16 +77,18 @@ test("RF1-04 los desplegables de la barra funcionan con el teclado", async ({ pa
   await page.keyboard.press("Enter");
   await nav.getByRole("link", { name: "Dotes" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/biblioteca\/pathfinder\/dotes$/);
+  await expect(page).toHaveURL(/\/biblioteca\/pf1\/dotes$/);
   await expect(button).toHaveAttribute("aria-expanded", "false");
 });
 
-test("RF1-05 D&D y otros sistemas avisan que vienen más adelante (las tiradas ya no)", async ({ page }) => {
-  for (const path of ["/biblioteca/dnd", "/biblioteca/otros-sistemas"]) {
-    const res = await page.goto(path);
-    expect(res?.status(), path).toBe(200);
-    await expect(page.getByText("Próximamente").first(), path).toBeVisible();
-  }
+test("RF1-05 otros sistemas avisa que viene más adelante (D&D y las tiradas ya no)", async ({ page }) => {
+  const res = await page.goto("/biblioteca/otros-sistemas");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByText("Próximamente").first()).toBeVisible();
+  // D&D (Codex, 2026-12-13): sus ediciones tienen lista, aunque todavía sin contenido oficial.
+  await page.goto("/biblioteca/dnd");
+  await expect(page.getByText("Próximamente")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Conjuros/ }).first()).toHaveAttribute("href", "/biblioteca/dnd5-2014/conjuros");
   await page.goto("/herramientas/tiradas");
   await expect(page.getByText("Próximamente")).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: /Fórmula/ })).toBeVisible();

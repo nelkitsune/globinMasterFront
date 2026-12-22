@@ -229,16 +229,16 @@ test("RF5-04 código nuevo, quitar jugadores, dejar la campaña y reactivarla", 
   await p2.context.close();
 });
 
-test("RF5-05 la biblioteca de Pathfinder conserva su contenido: listas y fichas", async ({ page }) => {
+test("RF5-05 el Codex de PF1 conserva su contenido: listas y fichas", async ({ page }) => {
   for (const [list, detail] of [
-    ["/biblioteca/pathfinder/dotes", /\/biblioteca\/pathfinder\/dotes\/\d+$/],
-    ["/biblioteca/pathfinder/reglas", /\/biblioteca\/pathfinder\/reglas\/\d+$/],
-    ["/biblioteca/pathfinder/conjuros", /\/biblioteca\/pathfinder\/conjuros\/\d+$/],
+    ["/biblioteca/pf1/dotes", /\/biblioteca\/pf1\/dotes\/\d+$/],
+    ["/biblioteca/pf1/reglas", /\/biblioteca\/pf1\/reglas\/\d+$/],
+    ["/biblioteca/pf1/conjuros", /\/biblioteca\/pf1\/conjuros\/\d+$/],
   ] as const) {
     await page.goto(list);
     // La lista de conjuros muestra resultados después de buscar.
-    if (list.endsWith("conjuros")) await page.getByRole("searchbox", { name: "Buscar conjuro por nombre" }).fill("bola");
-    const first = page.locator(`main a[href^="${list}/"]:not([href*="/clase/"])`).first();
+    // Una ficha: ni la lista de una clase ni la introducción del capítulo (el aviso de arriba de las dotes).
+    const first = page.locator(`main a[href^="${list}/"]:not([href*="/clase/"]):not([href$="/introduccion"])`).first();
     await expect(first).toBeVisible();
     // Con la página ya hidratada: un clic antes puede perderse.
     await page.waitForLoadState("networkidle");
@@ -250,8 +250,10 @@ test("RF5-05 la biblioteca de Pathfinder conserva su contenido: listas y fichas"
   const classes = await page.request.get("/api/magic/spell-classes");
   expect(classes.ok()).toBeTruthy();
   const cls = (await classes.json())[0];
-  await page.goto(`/biblioteca/pathfinder/conjuros/clase/${cls.id}`);
+  // La ruta vieja de una clase lleva a la lista filtrada por su código.
+  await page.goto(`/biblioteca/pf1/conjuros/clase/${cls.id}`);
+  await expect(page).toHaveURL(new RegExp(`/biblioteca/pf1/conjuros\\?clase=${cls.code}$`));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText(/No encontramos/)).toHaveCount(0);
-  await expect(page.locator(`main a[href^="/biblioteca/pathfinder/conjuros/"]`).first()).toBeVisible();
+  await expect(page.locator(`main a[href^="/biblioteca/pf1/conjuros/"]`).first()).toBeVisible();
 });

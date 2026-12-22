@@ -20,6 +20,7 @@ export const MIN_SIZE = { w: 320, h: 240 };
 const DEFAULT_SIZE: Record<ToolId, { w: number; h: number }> = {
   initiative: { w: 600, h: 640 },
   dice: { w: 440, h: 520 },
+  crafting: { w: 640, h: 640 },
 };
 /** Alto de la barra de navegación (h-16): las ventanas quedan debajo, así no tapan sus menús. */
 export const HEADER_HEIGHT = 64;

@@ -2,29 +2,32 @@ import { expect, test } from "@playwright/test";
 import { newUser, register } from "./helpers";
 
 test("E-06 buscar una dote por su nombre en inglés con la interfaz en español", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/dotes");
-  await page.getByRole("searchbox", { name: "Buscar dote por nombre" }).or(page.getByLabel("Buscar dote por nombre")).first().fill("Power Attack");
+  await page.goto("/biblioteca/pf1/dotes");
+  await page.getByLabel("Buscar en el Codex").fill("Power Attack");
   await expect(page.getByRole("link", { name: /Ataque poderoso/ }).first()).toBeVisible();
 });
 
 test("E-06 buscar un conjuro por su nombre en inglés", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/conjuros");
-  await page.getByLabel("Buscar conjuro por nombre").first().fill("Fireball");
+  await page.goto("/biblioteca/pf1/conjuros");
+  await page.getByLabel("Buscar en el Codex").fill("Fireball");
   await expect(page.getByRole("link", { name: /Bola de fuego/ }).first()).toBeVisible();
 });
 
-test("E-06 filtrar reglas por apartado", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/reglas");
-  const filtros = page.getByRole("group", { name: "Filtrar por apartado" });
-  await filtros.getByRole("button", { name: /^Estados/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: /Estados/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /Habilidades/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Limpiar filtros" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: /Habilidades/ })).toBeVisible();
+test("E-06 filtrar reglas por categoría (en el servidor y en la URL)", async ({ page }) => {
+  await page.goto("/biblioteca/pf1/reglas");
+  await page.getByRole("checkbox", { name: /^Estados \(/ }).check();
+  await expect(page).toHaveURL(/categoria=PF1_CONDITIONS/);
+  await expect(page.getByRole("status").filter({ hasText: /^43 reglas/ })).toBeVisible();
+  // La URL guarda la búsqueda: al recargar sigue filtrada.
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /^Estados \(/ })).toBeChecked();
+  // Con un solo filtro activo se quita su chip ("Limpiar todo" aparece desde dos).
+  await page.getByRole("button", { name: "Quitar Categoría: Estados" }).click();
+  await expect(page).not.toHaveURL(/categoria=/);
 });
 
 test("E-06 alternar ES/EN en la ficha de un conjuro", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/conjuros/885");
+  await page.goto("/biblioteca/pf1/conjuros/885");
   await expect(page.getByRole("heading", { level: 1, name: "Bola de fuego" })).toBeVisible();
   await page.getByRole("group", { name: "Leer en" }).getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Fireball" })).toBeVisible();
@@ -40,8 +43,8 @@ test("E-05 el idioma de la interfaz persiste al recargar", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("button", { name: /Library/ })).toBeVisible();
   await expect(page.locator("footer").getByRole("link", { name: "Spells" })).toBeVisible();
-  await page.goto("/biblioteca/pathfinder/dotes");
-  await page.getByLabel("Search feats by name").or(page.getByRole("searchbox")).first().fill("Ataque poderoso");
+  await page.goto("/biblioteca/pf1/dotes");
+  await page.getByLabel("Search the Codex").fill("Ataque poderoso");
   await expect(page.getByRole("link", { name: /Power Attack/ }).first()).toBeVisible();
 });
 
@@ -141,6 +144,58 @@ test("E-08 regla casera bilingüe habilitada en la campaña la ve el jugador", a
   await b.getByRole("tab", { name: "Contenido casero" }).click();
   await b.getByRole("link", { name: new RegExp(ruleName) }).first().click();
   await expect(b.getByRole("heading", { level: 1, name: ruleName })).toBeVisible();
+  await ctxA.close();
+  await ctxB.close();
+});
+
+test("E-13 objeto casero duplicado de uno del libro, habilitado en la campaña, lo ve el jugador", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const dm = newUser("itdm");
+  const pj = newUser("itpj");
+  const itemName = `Espada de ensayo ${dm.username.slice(-5)}`;
+  const ctxA = await browser.newContext();
+  const a = await ctxA.newPage();
+  await register(a, dm);
+
+  // Duplicar la espada larga del libro: el formulario llega con sus datos.
+  await a.goto("/biblioteca/pf1/objetos/1421");
+  await a.getByRole("link", { name: "Duplicar como objeto casero" }).click();
+  const form = a.getByRole("dialog", { name: "Duplicar «Espada larga»" });
+  await expect(form.getByRole("textbox", { name: "Nombre" })).toHaveValue("Espada larga");
+  await expect(form.getByRole("textbox", { name: "Amenaza de crítico desde" })).toHaveValue("19");
+  await form.getByRole("textbox", { name: "Nombre" }).fill(itemName);
+  await form.getByRole("textbox", { name: "Daño (M)" }).fill("1d10");
+  await form.getByRole("button", { name: "Crear objeto" }).click();
+  await expect(a.getByRole("tab", { name: /Objetos/ })).toHaveAttribute("aria-selected", "true");
+  await expect(a.getByRole("link", { name: itemName })).toBeVisible();
+
+  await a.goto("/campanas");
+  await a.getByRole("button", { name: "Nueva campaña" }).first().click();
+  await a.getByRole("dialog").getByRole("textbox", { name: "Nombre" }).fill(`Mesa ${dm.username.slice(-5)}`);
+  await a.getByRole("dialog").getByRole("button", { name: "Crear campaña" }).click();
+  await expect(a).toHaveURL(/\/campanas\/\d+$/);
+  const url = a.url();
+  const code = (await a.getByText(/^GM-[A-Z0-9]+$/).first().textContent())!.trim();
+  await a.getByRole("tab", { name: "Contenido casero" }).click();
+  await a.getByRole("button", { name: "Habilitar objeto" }).click();
+  await a.getByRole("dialog").getByRole("listitem").filter({ hasText: itemName }).getByRole("button", { name: "Habilitar" }).click();
+  await a.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+  await expect(a.getByRole("link", { name: itemName })).toBeVisible();
+
+  const ctxB = await browser.newContext();
+  const b = await ctxB.newPage();
+  await register(b, pj);
+  await b.goto("/campanas");
+  await b.getByRole("button", { name: "Unirme con código" }).first().click();
+  await b.getByRole("textbox", { name: "Código de invitación" }).fill(code);
+  await b.getByRole("dialog").getByRole("button", { name: "Unirme" }).click();
+  await expect(b).toHaveURL(url);
+  await b.getByRole("tab", { name: "Contenido casero" }).click();
+  await b.getByRole("link", { name: itemName }).click();
+  await expect(b.getByRole("heading", { level: 1, name: itemName })).toBeVisible();
+  await expect(b.getByText("1d6 (P) · 1d10 (M)")).toBeVisible();
+  // El jugador lo ve, pero no lo puede editar.
+  await expect(b.getByRole("button", { name: "Editar" })).toHaveCount(0);
   await ctxA.close();
   await ctxB.close();
 });

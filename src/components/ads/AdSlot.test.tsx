@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render";
 
-const nav = vi.hoisted(() => ({ pathname: "/biblioteca/pathfinder/conjuros", search: "" }));
+const nav = vi.hoisted(() => ({ pathname: "/biblioteca/pf1/conjuros", search: "" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.pathname,
   useSearchParams: () => new URLSearchParams(nav.search),
@@ -17,7 +17,7 @@ const enable = () => {
 };
 
 beforeEach(() => {
-  nav.pathname = "/biblioteca/pathfinder/conjuros";
+  nav.pathname = "/biblioteca/pf1/conjuros";
   nav.search = "";
   window.adsbygoogle = [];
 });

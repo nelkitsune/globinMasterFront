@@ -48,6 +48,12 @@ export function usePrereqLabel() {
           return p.nombre ?? (p.featId ? t("featNumber", { id: p.featId }) : t("feat"));
         case "CAN_CAST":
           return p.nombre ? t("canCast", { name: p.nombre }) : t("canCastAny");
+        case "MIN_LEVEL":
+          return t("minLevel", { value });
+        case "PROFICIENCY":
+          return p.nombre ? t("proficiency", { name: p.nombre }) : t("kinds.PROFICIENCY");
+        case "TEXT":
+          return p.nombre ?? t("kinds.TEXT");
         default:
           return p.nombre ?? tipo;
       }

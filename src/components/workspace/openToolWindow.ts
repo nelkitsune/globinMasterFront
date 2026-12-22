@@ -3,6 +3,7 @@ import { ROUTES, type ToolId } from "@/lib/routes";
 const POPUP_SIZE: Record<ToolId, { w: number; h: number }> = {
   initiative: { w: 640, h: 760 },
   dice: { w: 480, h: 640 },
+  crafting: { w: 720, h: 820 },
 };
 
 /**

@@ -35,12 +35,12 @@ Combat initiative, a spell and feat compendium, campaigns and homebrew content, 
 |---|---|
 | ⚔️ **Initiative tracker** | Combatants, rolls, turns, rounds and hit points, all on screen during combat |
 | 🎲 **Dice roller** | Formulas (`1d20+5`, `4d6kh3`) with named modifiers, history, group rolls and secret game master rolls. The backend computes them |
-| 📖 **Spell compendium** | Search by name, and each class's spells grouped by level, with filters |
-| 🎯 **Feats** | Search, type filter, pagination and detail pages with prerequisites |
-| 📜 **Rules** | Official rules with their details |
+| ⚒️ **Crafting** | Wizards for crafting mundane and magic items (including custom ones with several effects), poisons, special materials, repairs and cursed items with the PF1 Core Rulebook rules. The server computes cost, time and checks, and every step cites its rule and page. Saved designs, crafter profiles, share link, JSON and printing; in a campaign, with GM approval, checks, charges and inventory |
+| 📖 **Codex** | Spells, feats and rules by system and edition, with combinable filters and counts (books, class and level, domain or bloodline, school, descriptors, components, feat type, prerequisites, category and bonus). The search lives in the URL, so it can be shared |
+| 🎯 **Detail pages** | Sources with book and page, prerequisites with their alternatives ("Meet one of"), ability bonus and caster level, and "No data" when the source doesn't provide a value |
 | 🏰 **Campaigns** | Create one or join with a code; tabs for characters, treasury, experience, homebrew and players |
 | 💰 **Treasury** | Character wallets and shared funds with physical coins (pp, gp, sp, cp), a server preview before confirming, a history with corrections, hidden game master thefts and live updates |
-| 🛠️ **Homebrew** | Your own rules, feats and spells, enabled per campaign |
+| 🛠️ **Homebrew** | Your own rules, feats, spells and items, enabled per campaign. A homebrew item can start from one in the book ("Duplicate") |
 | 👑 **Admin** | A panel to manage official content |
 | 🌐 **Spanish and English** | The interface in both languages, with the choice saved in the browser and in the profile. Official entries can be read in either one |
 
@@ -93,33 +93,42 @@ Final audit results (2026-12-05): 77 Vitest tests, 29 E2E tests with no axe viol
 | `/herramientas` | 🌐 | Table tools index |
 | `/herramientas/iniciativa` | 🌐 / 🔑 | Initiative tracker. With `?campana=<id>` it shows that campaign's saved combat (requires a session and only the game master can use it) |
 | `/herramientas/tiradas` | 🌐 | Dice roller. With `?campana=` (🔑) it rolls in the campaign: players roll public rolls; the game master also secret and group rolls |
-| `/ventana/iniciativa`, `/ventana/tiradas` | 🌐 / 🔑 | The tool alone, with no bar or footer, to use it in a separate browser window. They accept `?campana=` like the ones above |
+| `/herramientas/fabricacion` | 🌐 / 🔑 | Crafting: Calculate · Designs · Profiles · Custom · Rules tabs (Designs, Profiles and Custom need a session). With `?campana=` it uses that campaign's characters and rules |
+| `/herramientas/fabricacion/compartido` | 🌐 | A shared calculation: the request travels in the URL fragment (`#d=…`), which never reaches the server. Not indexed |
+| `/ventana/iniciativa`, `/ventana/tiradas`, `/ventana/fabricacion` | 🌐 / 🔑 | The tool alone, with no bar or footer, to use it in a separate browser window. They accept `?campana=` like the ones above |
 | `/biblioteca` | 🌐 | Reference library by game system |
-| `/biblioteca/pathfinder` | 🌐 | Pathfinder index: rules, feats and spells |
-| `/biblioteca/pathfinder/conjuros` | 🌐 | Search by name and list of caster classes |
-| `/biblioteca/pathfinder/conjuros/clase/[id]` | 🌐 | A class's spells grouped by level, with filters |
-| `/biblioteca/pathfinder/conjuros/[id]` | 🌐 | Spell detail |
-| `/biblioteca/pathfinder/dotes`, `…/dotes/[id]` | 🌐 | Feats with search, type filter and pagination; detail with prerequisites |
-| `/biblioteca/pathfinder/reglas`, `…/reglas/[id]` | 🌐 | Official rules and their details |
-| `/biblioteca/dnd`, `/biblioteca/otros-sistemas` | 🌐 | Systems with no content yet (coming soon) |
+| `/biblioteca/pathfinder`, `/biblioteca/dnd` | 🌐 | Landing page of each system, with its editions |
+| `/biblioteca/[edicion]/{conjuros,dotes,reglas}` | 🌐 | Codex: list with filters, chips, sorting and pagination. `[edicion]` is `pf1`, `pf2r`, `dnd5-2014` or `dnd5-2024`; an edition with no official content says so |
+| `/biblioteca/[edicion]/{conjuros,dotes,reglas}/[id]` | 🌐 | Detail page, server-rendered. Core Rulebook feats carry Devir's text in Spanish, and Leadership and Improved Familiar draw their tables inside the benefit (`bookTables`) |
+| `/biblioteca/[edicion]/conjuros/clase/[id]` | 🌐 | A class's spells grouped by level |
+| `/biblioteca/pf1/{objetos,clases,razas,habilidades,aptitudes,plantillas,tablas}` | 🌐 | Full-PF1 Codex: list with its filters. Classes are split into tabs (`?seccion=`): character (default), prestige, NPC, mythic paths and other. In another edition, 404 (handled by the middleware) |
+| `/biblioteca/pf1/{objetos,…,tablas}/[id]` | 🌐 | Detail page (`TypeView`): a class with its progression table, features by level and linked class skills, a race with modifiers and speeds, an item by category, a table with its linked results, a skill with its table 4-3 data and, in Spanish, the Core Rulebook text as blocks with its tables (`BookBlocks`) |
+| `/biblioteca/pf1/habilidades/introduccion` | 🌐 | The Core Rulebook skills chapter introduction (`/api/codex/sections/PF1_SKILLS_INTRO`): ranks, checks, taking 10 and 20, and tables 4-1 to 4-3. An old rule page for a skill (`/reglas/[id]` with `skillId`) redirects to the skill |
+| `/biblioteca/pf1/dotes/introduccion` | 🌐 | The feats chapter introduction (`PF1_FEATS_INTRO`): prerequisites, feat types and Table 5-1, with each row linked to its feat and indented as in the book. The introductions use `BookIntroView`; in another edition they return 404 |
+| `/biblioteca/pf1/objetos/introduccion` | 🌐 | The equipment chapter introduction (`PF1_EQUIPMENT_INTRO`): wealth, weapons, armor, special materials and goods and services, with Tables 6-4 to 6-9; each row links to its item (or several, like barding) and the table's sections are header rows |
+| `/biblioteca/otros-sistemas` | 🌐 | Systems with no content yet (coming soon) |
 | `/login`, `/register` | 🌐 | Sign in and sign up. Accept `?next=` to return to the original page. Sign-up requires accepting the terms and the privacy policy |
 | `/legal`, `/legal/[doc]` | 🌐 | Terms, privacy, cookies, intellectual property, licenses and credits (OGL with each book's section 15), community guidelines and account deletion (drafts, Spanish only) |
 | `/acerca` | 🌐 | What Goblin Master is, where the content comes from, how it is funded and how to get in touch |
 | `/ads.txt`, `/robots.txt`, `/sitemap.xml` | 🌐 | `ads.txt` only when AdSense is configured (404 otherwise). The sitemap lists the public pages and the compendium entries |
 | `/campanas` | 🔑 | "My campaigns": active, archived and all (with their totals), search, create, and join with a code |
-| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Treasury, Experience, Homebrew and Players. The tab goes in `?tab=` (`personajes`, `tesoreria`, `experiencia`, `contenido`, `jugadores`) |
+| `/campanas/[id]` | 👥 | Detail with tabs: Characters, Treasury, Crafting, Experience, Homebrew and Players. The tab goes in `?tab=` (`personajes`, `tesoreria`, `fabricacion`, `experiencia`, `contenido`, `jugadores`) |
 | `/campanas/[id]/tesoreria/[walletId]` | 👥 | A wallet: balance, operations, who sees the balance and its history. It only opens if the viewer can see the balance |
 | `/campanas/[id]/personajes/[characterId]` | 👥 | The character's sheet as seen from the campaign: data and image, attributes and notes. What can be seen and done is decided by the backend according to the role; a hidden NPC doesn't exist for players |
-| `/biblioteca/contenido-casero` | 🔑 | Your homebrew: rules, feats and spells |
+| `/biblioteca/contenido-casero` | 🔑 | Your homebrew: rules, feats, spells and items. `?duplicarObjeto=<id>` opens the form with a copy of that item |
+| `/biblioteca/contenido-casero/objetos/[id]` | 🔑 | A homebrew item page (visible to its author and to members of the campaigns where it is enabled) |
 | `/perfil` | 🔑 | Avatar, username, user code and language |
 | `/admin` | 👑 | Official content: rules, feats and spells |
 
 - Navigation is organized as **Home · My campaigns · Tools · Library** (the last two are dropdowns), plus the account menu. Every internal route comes from `src/lib/routes.ts`: a new game system is added there and in the Library section of `NavBar.tsx`.
-- Old routes redirect permanently (308) and straight to the new one, with no chains: the library routes from before the redesign (`/conjuros…`, `/dotes…`, `/reglas…`, `/reglas-caseras`, `/iniciativa`) and the original front end's (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`). The list is `LEGACY_ROUTES` in `src/lib/routes.ts`.
+- Old routes redirect permanently (308) and straight to the new one, with no chains: the library routes from before the redesign (`/conjuros…`, `/dotes…`, `/reglas…`, `/reglas-caseras`, `/iniciativa`) and the original front end's (`/campaing`, `/gestorDeIniciativa`, `/miPerfil`, `/homerules/rules`, `/spells`, `/feats`, `/rules`, `/dashboard`, `/admin/*`). `/biblioteca/pathfinder/…` goes to `/biblioteca/pf1/…` (the `/biblioteca/pathfinder` landing page stays). The list is `LEGACY_ROUTES` in `src/lib/routes.ts`.
+- **Codex:** the search state lives in the URL, with Spanish keys (`clase`, `nivelmin`, `libros`, `modo`…) in canonical form; `useCodexQuery` updates it with `history.replaceState`, without requesting the page from the server. Each edition's filters are in `src/lib/codex/filters.ts` and their options come from `/api/codex/facets`; a value that no longer exists is flagged in a chip and not sent. A new edition is added in `src/lib/codex/editions.ts` (plus its filters, if it has its own data). On phones, the filters open in a modal. The full-PF1 types (`TYPE_KINDS`, PF1 only: `kindsOf`) take their options from `/api/codex/{type}/facets` (`facets.groups`); fixed values are translated with `codex.v.<param>.<code>`. An entry that only exists in English shows an "EN" badge in the list, and its page disables the "Español" button and shows a notice.
+- **Homebrew items:** each edition's fields are in `src/lib/items/schema.ts` (`ITEM_SCHEMAS`, only PF1 for now), matching the backend's `ItemSchema`; an edition without a schema offers no homebrew items. Book items interleave their tables after the paragraph they name (`textWithTables`).
 - **Tools in windows:** each tool opens on the page, in a **floating window** inside the app (it can be moved, resized and minimized, and stays open while navigating; the layout is saved in `localStorage`) or in a **separate browser window** (`/ventana/...`), which shares the session through the cookie and syncs with the others through `BroadcastChannel`. Details are in [`GoblinMaster/docs/arquitectura.md`](../GoblinMaster/docs/arquitectura.md#1-herramientas-en-ventanas) (Spanish).
 - **Initiative tracker combat:** the one not linked to a campaign is kept in `sessionStorage` (it survives a reload, not closing the tab). A campaign's combat is stored by the backend (only the last one, `/api/campaigns/{id}/encounter`) and can be continued from another device or started over. "Prepare combat", in the campaign, builds it with its characters.
 - **Roll history:** without a session it stays in `sessionStorage` (`gm:tiradas:local`, last 50) and is cleared on sign-out; with a session, in the account. A campaign's history refreshes every 10 s, and the user's own windows notify each other instantly through `BroadcastChannel("gm:tiradas")`. Secret rolls never reach a player: the backend filters them.
 - **Treasury:** coins are shown as stored (`175 gp · 5 sp`), with their gold equivalent computed with `BigInt`. The front end doesn't compute change or exchanges: "Confirm" is enabled only with an up-to-date server preview, and each request carries its `Idempotency-Key` (the same request retried reuses the key). The GM can **steal** from a character's wallet: with an optional Perception roll, the theft stays hidden from the player (they see their balance drop, not the transaction) until the GM reveals it; if the player notices, the GM goes through with it or foils it. **Live:** `useTreasuryStream` listens to `/api/campaigns/{id}/treasury/stream` (SSE); if it drops, it polls every 30 s and reconnects on its own. Details are in [`GoblinMaster/docs/arquitectura.md`](../GoblinMaster/docs/arquitectura.md#4-tesorería) (Spanish).
+- **Crafting:** the front end computes nothing: each wizard step (`components/crafting/`, with the `Stepper` from `components/ui`) asks the server for a preview and shows the steps with their rule and page; whatever the book doesn't say shows up as "can't be calculated". A design stores the request and the wizard state, and it is recalculated when opened. The share link and the exported JSON come from `src/lib/crafting/share.ts`. When printing, `@media print` (in `globals.css`) hides the bar, footer, tabs and buttons, leaving the `PrintSheet` with the rules used and the Paizo notice. The custom crafter (`components/crafting/custom/`) edits the GM's rulesets with a generic parameter editor, always flags removed rules and calculates with the same wizards: `lib/crafting/rulesetApi.tsx` swaps their endpoints through a context. In a campaign, the "Crafting" tab follows each project to the inventory; checks and charges carry an `Idempotency-Key`, like the treasury. Details in [`GoblinMaster/docs/arquitectura.md`](../GoblinMaster/docs/arquitectura.md#9-fabricación-de-objetos-pf1-libro-básico) (Spanish).
 - **Characters:** the GM creates PCs (for a player) and NPCs, which start hidden until the GM shows them. Each player creates their own PCs, can have several, and can bring them to other campaigns. The sheet adds custom attributes (text, number or yes/no; the GM's can be secret) and notes with five visibilities: GM only, whole table, personal, players only, and player with GM. Details are in [`GoblinMaster/docs/arquitectura.md`](../GoblinMaster/docs/arquitectura.md#2-personajes-ficha-atributos-y-notas) (Spanish).
 - **User switch and windows:** the browser remembers the id of the last signed-in user (`gm:sesion:usuario`, no token or email). If the previous session ended without signing out and someone else signs in, the campaign windows close and the previous user's local combat and rolls are cleared. Leaving a campaign closes its windows, and a language change reaches all of them through `gm:sesion`.
 
@@ -138,7 +147,7 @@ flowchart LR
 - **Single client** (`src/lib/http.ts`): sends the cookies, copies `XSRF-TOKEN` into the `X-XSRF-TOKEN` header on writes, retries GET requests on network failures and, on a `401` with an open session, signs the user out and redirects to `/login`.
 - **Errors** (`src/lib/errors.ts`): parses the backend error format. `getErrorMessage` returns the message to display and `getFieldErrors` the per-field errors shown next to each input.
 - **Session:** the JWT lives in the `HttpOnly` cookie `gm_session`, which JavaScript cannot read. Nothing is stored in `localStorage`. When the app loads, `/auth/me` is requested if the `gm_auth` cookie exists. The admin role comes only from the backend response. `src/middleware.ts` sends anyone without a session who opens `/campanas`, `/perfil`, `/biblioteca/contenido-casero` or `/admin` to the login page, server-side.
-- **Server-rendered detail pages:** the spell, feat and rule detail pages (`/biblioteca/pathfinder/*/[id]`) fetch their data on the server with `src/lib/serverApi.ts` (which forwards the language and the session cookie) and generate their own `<title>` and description. The interactive part lives in the `*View.tsx` next to each page, which receives the initial data; if the server couldn't fetch it, the browser loads it as before.
+- **Server-rendered detail pages:** the spell, feat and rule detail pages (`/biblioteca/[edicion]/*/[id]`) fetch their data on the server with `src/lib/serverApi.ts` (which forwards the language and the session cookie) and generate their own `<title>` and description. The interactive part lives in the `*View.tsx` next to each page, which receives the initial data; if the server couldn't fetch it, the browser loads it as before.
 - **Ads:** `src/lib/ads/config.ts` (variables and which routes carry ads: the compendium and the tools without `?campana=`), `components/ads/AdSlot.tsx` (fixed unit labelled "Publicidad", placed in `AppShell`, below the content; don't put it in section layouts) and `PrivacyChoicesButton` in the footer. With ads on, the CSP adds Google's domains (`buildCsp(nonce, dev, { ads })`). Everything stays off without `NEXT_PUBLIC_ADSENSE_CLIENT`.
 - **Legal documents:** the text lives in `content/legal/es/<slug>.md` and the list in `src/lib/legalDocList.ts`. `src/lib/legalMarkdown.tsx` turns them into React elements, with no raw HTML. Missing data is written as `[COMPLETAR: …]` and notes for the lawyer as `> [!REVISAR]`. When you publish a new version, change the **Versión** date and `LEGAL_TERMS_VERSION` in the backend (a test checks that they match).
 - **Accessibility:** WCAG 2.2 AA checked with axe and with the keyboard (see [`docs/rendimiento-accesibilidad.md`](docs/rendimiento-accesibilidad.md), Spanish). While a modal is open, the rest of the page is `inert`. If you add a text color, check that it reaches 4.5:1 on the palette's surfaces.
@@ -162,13 +171,16 @@ src
 │   ├── campaigns/    campaign detail panels and modals
 │   ├── characters/   character sheet: attributes, notes and avatar
 │   ├── content/      content manager for /biblioteca/contenido-casero and /admin, ES/EN toggle and language tabs
+│   ├── codex/        Codex: list, filter panel, chips, cards, sources, prerequisites and full-PF1 pages (TypeView)
+│   ├── items/        homebrew item form (ItemFormModal): fields by category, from lib/items/schema.ts
 │   ├── spells/       spell detail, list and form
 │   ├── feats/        feat tags and form (with a prerequisite editor)
 │   ├── rules/        rule form
 │   ├── initiative/   initiative tracker
 │   ├── dice/         dice roller: forms, card and history
+│   ├── crafting/     crafting: per-category wizards, explained result, campaign/ (campaign tab) standalone/ (designs, profiles, sharing and printing) and custom/ (custom crafter)
 │   └── treasury/     treasury: cards, operation and theft dialogs, history and the "Live" indicator
-├── hooks/            useAsync (stateful loading), useDebouncedValue, useCopyToClipboard and useTreasuryStream (SSE)
+├── hooks/            useAsync (stateful loading), useDebouncedValue, useCopyToClipboard, useTreasuryStream (SSE) and useCodexQuery (search in the URL)
 ├── i18n/             next-intl setup: locales, cookie and message loading
 ├── lib/              HTTP client, error handling, validation and utilities
 ├── store/            zustand: session (useAuthStore), initiative (useIniciativaStore) and floating windows (useWorkspaceStore)

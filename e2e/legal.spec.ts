@@ -3,7 +3,7 @@ import { PASSWORD, newUser } from "./helpers";
 
 // LG-03
 test("LG-03 los documentos legales se abren desde el pie y muestran el aviso de Paizo", async ({ page }) => {
-  await page.goto("/biblioteca/pathfinder/conjuros");
+  await page.goto("/biblioteca/pf1/conjuros");
   const footer = page.locator("footer");
   await expect(footer.getByText("uses trademarks and/or copyrights owned by Paizo Inc.")).toBeVisible();
   await footer.getByRole("link", { name: "Términos y condiciones" }).click();
@@ -26,7 +26,7 @@ test("LG-03 los documentos legales se abren desde el pie y muestran el aviso de 
   await expect(page).toHaveURL(/\/acerca$/);
   await expect(page.getByRole("heading", { level: 1, name: "Acerca de Goblin Master" })).toBeVisible();
   // Sin AdSense configurado no hay anuncios ni el enlace de preferencias de privacidad.
-  await page.goto("/biblioteca/pathfinder/conjuros");
+  await page.goto("/biblioteca/pf1/conjuros");
   await expect(page.locator("ins.adsbygoogle")).toHaveCount(0);
   await expect(footer.getByRole("button", { name: "Preferencias de privacidad" })).toHaveCount(0);
 

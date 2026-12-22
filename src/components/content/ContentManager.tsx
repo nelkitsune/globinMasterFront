@@ -11,7 +11,7 @@ export type ContentItem = { id: number; name: string; detail?: string; href: str
 
 type Props = {
   /** Tipo de contenido: elige los textos de contentManager.<kind> (con género y número). */
-  kind: "rule" | "feat" | "spell";
+  kind: "rule" | "feat" | "spell" | "item";
   icon: IconName;
   items: ContentItem[] | undefined;
   loading: boolean;

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { TYPE_KINDS, type CodexTypeKind } from "@/lib/codex/editions";
 import { BACKEND_URL } from "@/lib/http";
 import { LEGAL_DOCS } from "@/lib/legalDocList";
 import { ROUTES } from "@/lib/routes";
@@ -39,6 +40,20 @@ async function featIds(): Promise<number[]> {
   return ids;
 }
 
+/** Ids de una lista del Codex, página por página (entrega hasta 50 por página). */
+async function codexIds(kind: CodexTypeKind | "rules"): Promise<number[]> {
+  const ids: number[] = [];
+  for (let page = 0; page < 200; page++) {
+    const data = await getJson<{ items?: Array<{ id?: number; head?: { id: number } }>; total?: number }>(
+      `/api/codex/${kind}?edition=PF1E&size=50&page=${page}`,
+    );
+    if (!data?.items?.length) break;
+    ids.push(...data.items.map((i) => i.head?.id ?? i.id!));
+    if (ids.length >= (data.total ?? 0)) break;
+  }
+  return ids;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const fixed = [
@@ -49,22 +64,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ROUTES.pf.spells,
     ROUTES.pf.feats,
     ROUTES.pf.rules,
+    ...TYPE_KINDS.map((k) => ROUTES.codex.list("pf1", k)),
+    ROUTES.pf.skillsIntro,
+    ROUTES.pf.featsIntro,
+    ROUTES.pf.itemsIntro,
     ROUTES.tools.index,
     ROUTES.tools.initiative,
     ROUTES.tools.dice,
+    ROUTES.tools.crafting,
     "/legal",
     ...LEGAL_DOCS.map((d) => `/legal/${d}`),
   ];
-  const [spells, rules, feats] = await Promise.all([
+  const [spells, rules, feats, ...types] = await Promise.all([
     getJson<Array<{ id: number }>>("/api/magic/spells?official=true"),
-    getJson<Array<{ id: number }>>("/api/rules?official=true"),
+    // Las reglas, del Codex: no lista las páginas que reemplaza una habilidad (redirigen a su ficha).
+    codexIds("rules"),
     featIds(),
+    ...TYPE_KINDS.map(codexIds),
   ]);
   const pages = [
     ...fixed,
     ...(spells ?? []).map((s) => ROUTES.pf.spell(s.id)),
     ...feats.map((id) => ROUTES.pf.feat(id)),
-    ...(rules ?? []).map((r) => ROUTES.pf.rule(r.id)),
+    ...rules.map((id) => ROUTES.pf.rule(id)),
+    ...TYPE_KINDS.flatMap((k, i) => types[i].map((id) => ROUTES.codex.item("pf1", k, id))),
   ];
   return pages.map((p) => ({ url: `${base}${p === "/" ? "" : p}` }));
 }

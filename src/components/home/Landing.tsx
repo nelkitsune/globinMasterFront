@@ -15,6 +15,7 @@ const TOOLS: Array<{ href: string; key: string; icon: TileItem["icon"]; auth?: b
   { href: ROUTES.campaigns, key: "campaigns", icon: "flag", auth: true },
   { href: ROUTES.tools.initiative, key: "initiative", icon: "swords" },
   { href: ROUTES.tools.dice, key: "dice", icon: "dice" },
+  { href: ROUTES.tools.crafting, key: "crafting", icon: "hammer" },
   { href: ROUTES.library.index, key: "library", icon: "book" },
   { href: ROUTES.library.homebrew, key: "homebrew", icon: "scroll", auth: true },
 ];

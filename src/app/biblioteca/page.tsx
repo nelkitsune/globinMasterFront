@@ -22,7 +22,7 @@ export default async function BibliotecaPage() {
           headingLevel={3}
           items={[
             { href: ROUTES.library.pathfinder, icon: "book", title: t("pathfinder.title"), text: t("pathfinder.text"), note: t("pathfinder.edition") },
-            { href: ROUTES.library.dnd, icon: "shield", title: t("dnd.title"), text: t("dnd.text"), badge: soon("badge") },
+            { href: ROUTES.library.dnd, icon: "shield", title: t("dnd.title"), text: t("dnd.text"), note: t("dnd.edition") },
             { href: ROUTES.library.others, icon: "sparkles", title: t("others.title"), text: t("others.text"), badge: soon("badge") },
           ]}
         />
