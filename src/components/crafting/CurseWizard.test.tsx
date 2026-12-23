@@ -16,7 +16,6 @@ import { renderWithIntl } from "@/test/render";
 import type { CurseResult, MagicCraftOptions, MundaneCraftOptions } from "@/types/crafting";
 import { CurseResultView } from "./CurseResultView";
 import { CurseWizard } from "./CurseWizard";
-import { PoisonWizard } from "./PoisonWizard";
 
 /** MW-01..04: objetos malditos y venenos en la herramienta de fabricación (Etapa 4). */
 
@@ -119,17 +118,5 @@ describe("CurseResultView", () => {
     expect(screen.getByText("CD para quitar la maldición").nextSibling).toHaveTextContent("19");
     expect(screen.getByRole("heading", { name: "Objetos malditos específicos que podría dar" })).toBeInTheDocument();
     expect(screen.getByText(/creación: cualquier arma mágica/)).toBeInTheDocument();
-  });
-});
-
-describe("PoisonWizard", () => {
-  it("MW-04: el paso del veneno pide elegir uno de la biblioteca", async () => {
-    const user = userEvent.setup();
-    renderWithIntl(<PoisonWizard onCategory={vi.fn()} />);
-    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
-    expect(screen.getByRole("heading", { name: "Veneno" })).toBeInTheDocument();
-    expect(screen.getByText(/Artesanía \(alquimia\), con la CD de su salvación de Fortaleza/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Siguiente" }));
-    expect(screen.getByText("Elegí un veneno de la biblioteca.")).toBeInTheDocument();
   });
 });

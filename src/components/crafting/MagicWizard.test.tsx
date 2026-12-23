@@ -12,12 +12,13 @@ vi.mock("@/api/craftingApi", () => ({
 vi.mock("@/api/codexApi", () => ({ searchCodex: vi.fn() }));
 
 import { calculateMagic, getMagicOptions } from "@/api/craftingApi";
+import { searchCodex } from "@/api/codexApi";
 import { renderWithIntl } from "@/test/render";
 import type { MagicCraftOptions, MagicCraftResult } from "@/types/crafting";
 import { MagicResult } from "./MagicResult";
 import { MagicWizard } from "./MagicWizard";
 
-/** MV-07..10 y MV-12..13: asistente de objetos mágicos (formularios por tipo, diseñador, pedido y resultado). */
+/** MV-07..10, MV-12..13, MV-16, MV-18 y MV-20: asistente de objetos mágicos (formularios por tipo, diseñador, pedido y resultado). */
 
 const options: MagicCraftOptions = {
   edition: "PF1E",
@@ -52,9 +53,9 @@ const options: MagicCraftOptions = {
   repair: true,
   materials: [
     { code: "MITHRAL", name: "mithril", rule: "R-MAT-40", requires: "MOSTLY_METAL", requiresText: "El objeto es principalmente de metal",
-      masterworkIncluded: true, targets: ["ARMOR_LIGHT", "ANY"], firstEnhancement: false },
+      masterworkIncluded: true, targets: ["ARMOR_LIGHT", "ANY"], firstEnhancement: false, perPoundTargets: ["ANY"] },
     { code: "DRAGONHIDE", name: "piel de dragón", rule: "R-MAT-50", requires: "ARMOR_OR_SHIELD", requiresText: "Solo armaduras y escudos",
-      masterworkIncluded: true, targets: ["ARMOR", "SHIELD"], firstEnhancement: false },
+      masterworkIncluded: true, targets: ["ARMOR", "SHIELD"], firstEnhancement: false, perPoundTargets: [] },
   ],
 };
 
@@ -221,6 +222,8 @@ describe("MagicWizard", () => {
     await user.click(screen.getByLabelText(/No, no ocupa espacio/));
     // Con dos efectos sin espacio aparece la opción de efectos parecidos.
     expect(screen.getByLabelText(/Los efectos son parecidos/)).toBeInTheDocument();
+    // El conjuro de un efecto arranca en la biblioteca; acá se escribe a mano.
+    await user.click(screen.getByLabelText("Escribirlo a mano"));
     await user.type(screen.getAllByLabelText(/Nivel de conjuro/)[0], "1");
     await user.selectOptions(screen.getByLabelText(/Duración del conjuro/), "DAY_OR_MORE");
     await waitFor(() =>
@@ -236,6 +239,37 @@ describe("MagicWizard", () => {
     await waitFor(() => expect(within(preview).getByText("11.250 po")).toBeInTheDocument());
   });
 
+  it("MV-20: un efecto continuo toma el conjuro de la biblioteca (sin nivel a mano) y el ⓘ explica el campo", async () => {
+    const user = userEvent.setup();
+    const seeInvisible = { id: 2001, name: "Ver lo invisible", levels: [{ kind: "CLASS", code: "WIZARD", name: "Mago", level: 2 }] };
+    vi.mocked(searchCodex).mockResolvedValue({ items: [seeInvisible], total: 1 } as never);
+    renderWithIntl(<MagicWizard onCategory={vi.fn()} />);
+    await toItemStep(user);
+    await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "WONDROUS");
+    await user.type(screen.getByLabelText(/Nivel de lanzador del objeto/), "3");
+    await user.selectOptions(screen.getByLabelText(/^Efecto 1/), "continuous");
+    // Con la biblioteca no se pide el nivel: lo pone el conjuro.
+    expect(screen.getByLabelText("Buscar en la biblioteca")).toBeChecked();
+    expect(screen.queryByLabelText(/Nivel de conjuro/)).not.toBeInTheDocument();
+    // El ⓘ del efecto se abre y explica la Tabla 15-29.
+    const infos = screen.getAllByRole("button", { name: "Más información" });
+    const effectInfo = infos.find((b) => b.getAttribute("aria-describedby") && document.getElementById(b.getAttribute("aria-describedby")!)?.textContent?.startsWith("Efecto 1"));
+    expect(effectInfo).toBeDefined();
+    await user.click(effectInfo!);
+    expect(screen.getByText(/según la Tabla 15-29/)).toBeVisible();
+    await user.type(screen.getByLabelText("Buscar el conjuro"), "ver");
+    await user.click(await screen.findByRole("radio", { name: /Ver lo invisible/ }));
+    expect(screen.getByText("Nivel según la clase: Mago 2")).toBeInTheDocument();
+    await user.click(screen.getByLabelText(/No, no ocupa espacio/));
+    await user.selectOptions(screen.getByLabelText(/Duración del conjuro/), "DAY_OR_MORE");
+    await waitFor(() =>
+      expect(calculateMagic).toHaveBeenLastCalledWith(expect.objectContaining({
+        type: "WONDROUS", casterLevel: 3,
+        effects: [expect.objectContaining({ row: "continuous", spellId: 2001, duration: "DAY_OR_MORE" })],
+      }))
+    );
+  });
+
   it("MV-09: el paso de categoría cambia de asistente", async () => {
     const user = userEvent.setup();
     const onCategory = vi.fn();
@@ -243,10 +277,10 @@ describe("MagicWizard", () => {
     expect(await screen.findByLabelText(/Objeto mágico/)).toBeChecked();
     await user.click(screen.getByLabelText(/Objeto mundano/));
     expect(onCategory).toHaveBeenCalledWith("mundane");
-    // Todas las categorías ya se eligen (los materiales especiales, desde la Etapa 5).
-    expect(screen.getByLabelText(/Objeto maldito/)).toBeEnabled();
-    await user.click(screen.getByLabelText(/Material especial/));
-    expect(onCategory).toHaveBeenCalledWith("material");
+    // Cuatro categorías: los venenos y los materiales especiales van dentro de «Objeto mundano».
+    expect(screen.getAllByRole("radio")).toHaveLength(4);
+    await user.click(screen.getByLabelText(/Objeto maldito/));
+    expect(onCategory).toHaveBeenCalledWith("cursed");
     await user.click(screen.getByLabelText(/Reparar un objeto mágico/));
     expect(onCategory).toHaveBeenCalledWith("repair");
   });

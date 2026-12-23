@@ -24,7 +24,19 @@ export interface EffectDraft {
   duration: string;
   componentGp: string;
   customFactor: string;
+  /**
+   * Solo en los efectos de conjuro: de dónde sale el conjuro. Sin valor, a mano (los diseños guardados antes de
+   * esto), salvo que haya un conjuro elegido.
+   */
+  source?: MagicSource;
+  spell?: CodexSpell | null;
+  spellClass?: string;
+  /** A mano: el nombre del conjuro, opcional (solo para la explicación del resultado). */
+  spellName?: string;
 }
+
+/** El efecto de conjuro toma el conjuro de la biblioteca. */
+export const effectFromLibrary = (x: EffectDraft): boolean => x.source === "library" || !!x.spell;
 
 export interface StaffSpellDraft {
   name: string;
@@ -122,6 +134,10 @@ export const EMPTY_EFFECT: EffectDraft = {
   duration: "",
   componentGp: "",
   customFactor: "",
+  source: "library",
+  spell: null,
+  spellClass: "",
+  spellName: "",
 };
 
 export const EMPTY_STAFF_SPELL: StaffSpellDraft = {
@@ -254,7 +270,12 @@ export function isCustomFactor(text: string): boolean {
  * materiales especiales (para saber qué confirmación pide cada uno). Los errores del material van con el prefijo
  * `material.` y son claves de `crafting.errors.*`.
  */
-export function validateMagicStep(step: MagicStepKey, f: MagicCraftForm, type: MagicTypeInfo | undefined, materials: MaterialOption[] = []): MagicErrors {
+/**
+ * {@code spellRows}: las filas de la Tabla 15-29 que reproducen un conjuro (modo SPELL), donde el conjuro puede
+ * salir de la biblioteca.
+ */
+export function validateMagicStep(step: MagicStepKey, f: MagicCraftForm, type: MagicTypeInfo | undefined, materials: MaterialOption[] = [],
+  spellRows: readonly string[] = []): MagicErrors {
   const e: MagicErrors = {};
   if (step === "item") {
     if (!f.type || !type) {
@@ -310,7 +331,9 @@ export function validateMagicStep(step: MagicStepKey, f: MagicCraftForm, type: M
         if (f.effects.length === 0) e.effects = "effectsRequired";
         f.effects.forEach((x, i) => {
           if (!x.row) e[`effects.${i}.row`] = "effectRow";
-          if (parseIntIn(x.value, 0, 40) === null) e[`effects.${i}.value`] = "effectValue";
+          if (spellRows.includes(x.row) && effectFromLibrary(x)) {
+            if (!x.spell) e[`effects.${i}.spell`] = "spellRequired";
+          } else if (parseIntIn(x.value, 0, 40) === null) e[`effects.${i}.value`] = "effectValue";
           if (x.casterLevel.trim() !== "" && parseIntIn(x.casterLevel, 1, 20) === null) e[`effects.${i}.casterLevel`] = "casterLevel";
           if (x.chargesPerDay.trim() !== "" && parseIntIn(x.chargesPerDay, 1, 10) === null) e[`effects.${i}.chargesPerDay`] = "chargesPerDay";
           if (!optionalAmount(x.componentGp)) e[`effects.${i}.componentGp`] = "amount";
@@ -345,10 +368,11 @@ function text(t: string): string | undefined {
 export function buildMagicRequest(
   f: MagicCraftForm,
   type: MagicTypeInfo | undefined,
-  opts: { preview?: boolean; materials?: MaterialOption[]; prerequisites?: string[] } = {},
+  opts: { preview?: boolean; materials?: MaterialOption[]; prerequisites?: string[]; spellRows?: readonly string[] } = {},
 ): MagicCraftRequest | null {
   const steps: MagicStepKey[] = opts.preview ? ["item"] : ["item", "crafter", "conditions"];
-  for (const s of steps) if (hasErrors(validateMagicStep(s, f, type, opts.materials))) return null;
+  const spellRows = opts.spellRows ?? [];
+  for (const s of steps) if (hasErrors(validateMagicStep(s, f, type, opts.materials, spellRows))) return null;
   if (!type || !f.type) return null;
   const req: MagicCraftRequest = { edition: "PF1E", type: f.type, casterLevel: int(f.casterLevel) };
   const form: MagicForm = type.form;
@@ -406,15 +430,25 @@ export function buildMagicRequest(
       if (f.publishedSource === "library" && f.publishedItem) req.itemId = f.publishedItem.head.id;
       else req.publishedPriceCp = parseGp(f.publishedGp) ?? undefined;
     } else {
-      req.effects = f.effects.map((x): MagicEffectRequest => ({
-        row: x.row,
-        value: Number(x.value),
-        casterLevel: int(x.casterLevel),
-        chargesPerDay: int(x.chargesPerDay),
-        duration: text(x.duration),
-        componentGp: text(x.componentGp),
-        customFactor: text(x.customFactor),
-      }));
+      req.effects = f.effects.map((x): MagicEffectRequest => {
+        const spell = spellRows.includes(x.row);
+        const lib = spell && effectFromLibrary(x) && !!x.spell;
+        const out: MagicEffectRequest = {
+          row: x.row,
+          // Con un conjuro de la biblioteca, el nivel lo pone el servidor.
+          value: lib ? undefined : Number(x.value),
+          casterLevel: int(x.casterLevel),
+          chargesPerDay: int(x.chargesPerDay),
+          duration: text(x.duration),
+          componentGp: text(x.componentGp),
+          customFactor: text(x.customFactor),
+        };
+        if (lib && x.spell) {
+          out.spellId = x.spell.id;
+          if (x.spellClass) out.spellClass = x.spellClass;
+        } else if (spell && x.spellName?.trim()) out.spellName = x.spellName.trim();
+        return out;
+      });
       if (type.slotted === null) req.slotted = f.slotted === "yes";
       req.similar = f.similar;
       req.restriction = f.restriction;

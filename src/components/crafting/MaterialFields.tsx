@@ -6,7 +6,10 @@ import {
   MATERIAL_HANDLINGS,
   MATERIAL_KINDS,
   isDoubleWeapon,
+  materialPerPound,
+  materialTargetOf,
   needsComposition,
+  type MaterialTarget,
   type MaterialErrors,
   type MaterialForm,
 } from "@/lib/crafting/materialForm";
@@ -17,8 +20,10 @@ import { Radio } from "./CategoryStep";
 import { RuleTag } from "./CraftResult";
 
 /**
- * Elegir un material especial (R-MAT). Con un objeto de la biblioteca solo pide el material, la confirmación de
- * qué está hecho y, en un arma doble, si va en las dos cabezas; a mano pide también el tipo de objeto y el peso.
+ * Elegir un material especial (R-MAT). Con un objeto de la biblioteca pide el material, la confirmación de qué está
+ * hecho y, en un arma doble, si va en las dos cabezas; a mano pide también el tipo de objeto. Si el material se cobra
+ * por libra para ese objeto (mithril o madera oscura en algo que no es armadura ni escudo), pide cuánto material
+ * lleva: con un objeto de la biblioteca viene su peso y se puede bajar (un objeto con solo partes de metal).
  */
 export function MaterialFields({ value, onChange, options, manual, item, errors, required, kind: fixedKind, className }: {
   value: MaterialForm;
@@ -39,6 +44,11 @@ export function MaterialFields({ value, onChange, options, manual, item, errors,
   const option = options.find((o) => o.code === value.code);
   const kind = fixedKind ?? value.kind;
   const doubleWeapon = manual ? kind === "DOUBLE_WEAPON" : isDoubleWeapon(item);
+  const target: MaterialTarget | null = manual
+    ? (kind ? { kind, handling: value.handling, armorCategory: value.armorCategory, heads: value.heads } : null)
+    : item ? materialTargetOf(item, value.heads) : null;
+  const perPound = materialPerPound(option, target);
+  const itemWeight = !manual && item?.weight ? String(item.weight).replace(".", ",") : "";
 
   return (
     <fieldset className={`flex flex-col gap-4 rounded-[var(--radius-card)] border border-line p-4 ${className ?? ""}`}>
@@ -47,7 +57,7 @@ export function MaterialFields({ value, onChange, options, manual, item, errors,
         error={err("code")} required={required}>
         {(p) => (
           <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={value.code}
-            onChange={(e) => onChange({ code: e.target.value, composition: false })}>
+            onChange={(e) => onChange({ code: e.target.value, composition: false, ...(manual ? {} : { weight: itemWeight }) })}>
             <option value="">{required ? t("choose") : t("none")}</option>
             {options.map((o) => <option key={o.code} value={o.code}>{o.name}</option>)}
           </Select>
@@ -82,7 +92,7 @@ export function MaterialFields({ value, onChange, options, manual, item, errors,
             </Field>
           )}
           {kind === "WEAPON" ? (
-            <Field label={t("handling")} hint={t("handlingHint")}>
+            <Field label={t("handling")} info={t("handlingHint")}>
               {(p) => (
                 <Select id={p.id} aria-describedby={p.describedBy} value={value.handling}
                   onChange={(e) => onChange({ handling: e.target.value as MaterialForm["handling"] })}>
@@ -103,11 +113,21 @@ export function MaterialFields({ value, onChange, options, manual, item, errors,
               )}
             </Field>
           ) : null}
-          <Field label={t("weight")} hint={t("weightHint")} error={err("weight")}>
-            {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={value.weight}
-              onChange={(e) => onChange({ weight: e.target.value })} />}
-          </Field>
+          {perPound ? (
+            <Field label={t("weight")} info={t("weightHint")} error={err("weight")}>
+              {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={value.weight}
+                onChange={(e) => onChange({ weight: e.target.value })} />}
+            </Field>
+          ) : null}
         </div>
+      ) : null}
+
+      {!manual && value.code && perPound ? (
+        <Field className="max-w-xs" label={t("partWeight")} error={err("weight")}
+          hint={item?.weight ? t("partWeightHint", { weight: itemWeight }) : t("partWeightHintNone")}>
+          {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={value.weight}
+            onChange={(e) => onChange({ weight: e.target.value })} />}
+        </Field>
       ) : null}
 
       {value.code && doubleWeapon ? (

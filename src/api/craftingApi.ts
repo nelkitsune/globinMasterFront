@@ -7,6 +7,7 @@ import type {
   MagicCraftOptions,
   MagicCraftRequest,
   MagicCraftResult,
+  MundaneCatalog,
   MundaneCraftOptions,
   MundaneCraftRequest,
   MundaneCraftResult,
@@ -19,6 +20,17 @@ export const listCraftingRules = async (edition: EditionCode = "PF1E"): Promise<
 /** Filas de la Tabla 4-4 y opciones del asistente de objetos mundanos. */
 export const getMundaneOptions = async (edition: EditionCode = "PF1E"): Promise<MundaneCraftOptions> =>
   (await http.get<MundaneCraftOptions>("/api/crafting/mundane/options", { params: { edition } })).data;
+
+/** Objetos mundanos para explorar por grupo y subgrupo (página desde 0). Público. */
+export const listMundaneItems = async (params: {
+  group?: string;
+  sub?: string;
+  q?: string;
+  page?: number;
+  size?: number;
+  edition?: EditionCode;
+}): Promise<MundaneCatalog> =>
+  (await http.get<MundaneCatalog>("/api/crafting/mundane/items", { params: { edition: "PF1E", ...params } })).data;
 
 /** Calcula en el servidor (es la autoridad). Público: sin sesión no guarda nada. */
 export const calculateMundane = async (body: MundaneCraftRequest): Promise<MundaneCraftResult> =>

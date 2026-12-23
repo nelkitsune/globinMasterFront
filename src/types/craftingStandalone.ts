@@ -3,7 +3,6 @@ import type { CampaignCalculation, CrafterProfileData, NamedRef, ProjectKind } f
 import type { CraftForm } from "@/lib/crafting/form";
 import type { MagicCraftForm } from "@/lib/crafting/magicForm";
 import type { MaterialForm } from "@/lib/crafting/materialForm";
-import type { PoisonForm } from "@/lib/crafting/poisonForm";
 
 /** Herramienta de fabricación sin campaña (Etapa 7): perfiles propios y diseños guardados. */
 
@@ -23,13 +22,13 @@ export type StandaloneCalculation = CampaignCalculation;
 
 /**
  * Estado del asistente para volver a abrirlo. El backend lo guarda sin interpretarlo; el front lo valida al leerlo
- * (un borrador viejo o roto se ignora y el diseño se ve igual).
+ * (un borrador viejo o roto se ignora y el diseño se ve igual). Los venenos y los materiales especiales van en el
+ * asistente mundano: `mat` solo con «Hacerlo de un material especial». Los borradores viejos `material` y `poison`
+ * los convierte `readDraft` (`lib/crafting/share.ts`).
  */
 export type WizardDraft =
-  | { wizard: "mundane"; form: CraftForm }
-  | { wizard: "material"; form: CraftForm; mat: MaterialForm }
-  | { wizard: "magic" | "repair"; form: MagicCraftForm }
-  | { wizard: "poison"; form: PoisonForm };
+  | { wizard: "mundane"; form: CraftForm; mat?: MaterialForm }
+  | { wizard: "magic" | "repair"; form: MagicCraftForm };
 
 export type WizardKind = WizardDraft["wizard"];
 

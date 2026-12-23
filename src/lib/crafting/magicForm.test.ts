@@ -13,7 +13,7 @@ import {
   type MagicCraftForm,
 } from "./magicForm";
 
-/** MV-01..06 y MV-11: formulario de objetos mágicos (validación por paso y pedido al servidor). */
+/** MV-01..06, MV-11, MV-14..15, MV-17 y MV-19: formulario de objetos mágicos (validación por paso y pedido al servidor). */
 
 const type = (key: MagicTypeInfo["key"], form: MagicTypeInfo["form"], slotted: boolean | null = null): MagicTypeInfo => ({
   key, label: key, feat: "F", featLabel: "Dote", featCl: 1, skills: [], pricing: "OFFICIAL", pricingLabel: "Oficial",
@@ -96,6 +96,30 @@ describe("magicForm", () => {
     const manual = form({ type: "WONDROUS", effectsMode: "published", publishedSource: "manual", publishedGp: "1000" });
     expect(validateMagicStep("item", manual, WONDROUS).casterLevel).toBe("casterLevelRequired");
     expect(buildMagicRequest({ ...manual, casterLevel: "5" }, WONDROUS)).toMatchObject({ publishedPriceCp: 100000, casterLevel: 5 });
+  });
+
+  it("MV-19: el conjuro de un efecto de conjuro viaja por id (sin nivel); a mano, con nivel y nombre; un diseño viejo abre a mano", () => {
+    const seeInvisible = { id: 2001, name: "Ver lo invisible", levels: [] } as unknown as CodexSpell;
+    const rows = ["continuous", "commandWord"];
+    const lib = form({ type: "WONDROUS", casterLevel: "3", slotted: "no", effects: [{ ...EMPTY_EFFECT, row: "continuous", duration: "DAY_OR_MORE" }] });
+    expect(validateMagicStep("item", lib, WONDROUS, [], rows)).toEqual({ "effects.0.spell": "spellRequired" });
+    const picked = { ...lib, effects: [{ ...lib.effects[0], spell: seeInvisible, spellClass: "WIZARD" }] };
+    expect(validateMagicStep("item", picked, WONDROUS, [], rows)).toEqual({});
+    expect(buildMagicRequest(picked, WONDROUS, { spellRows: rows })?.effects).toEqual([
+      expect.objectContaining({ row: "continuous", value: undefined, spellId: 2001, spellClass: "WIZARD" }),
+    ]);
+    const manual = { ...lib, effects: [{ ...lib.effects[0], source: "manual" as const, value: "2", spellName: " Propio " }] };
+    const sent = buildMagicRequest(manual, WONDROUS, { spellRows: rows })?.effects?.[0];
+    expect(sent).toMatchObject({ value: 2, spellName: "Propio" });
+    expect(sent?.spellId).toBeUndefined();
+    // Un efecto guardado antes de esto no tiene source: se abre a mano y valida el nivel.
+    const old = { row: "continuous", value: "", casterLevel: "", chargesPerDay: "", duration: "DAY_OR_MORE", componentGp: "", customFactor: "" };
+    expect(validateMagicStep("item", form({ type: "WONDROUS", casterLevel: "3", slotted: "no", effects: [old] }), WONDROUS, [], rows))
+      .toEqual({ "effects.0.value": "effectValue" });
+    // Una fila que no es de conjuro ignora la biblioteca y no manda el nombre.
+    const square = buildMagicRequest(form({ type: "WONDROUS", casterLevel: "3", slotted: "no", effects: [{ ...EMPTY_EFFECT, row: "resistance", value: "2", spellName: "x" }] }), WONDROUS, { spellRows: rows });
+    expect(square?.effects?.[0]).toMatchObject({ row: "resistance", value: 2 });
+    expect(square?.effects?.[0].spellName).toBeUndefined();
   });
 
   it("MV-14: un conjuro del bastón de la biblioteca viaja por id y clase, sin pedir el nivel; a mano, como siempre", () => {

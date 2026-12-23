@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui";
 
-export type CraftCategory = "mundane" | "magic" | "repair" | "cursed" | "poison" | "material";
+/** Los venenos y los materiales especiales van dentro de «Objeto mundano» (se fabrican con Artesanía). */
+export type CraftCategory = "mundane" | "magic" | "repair" | "cursed";
 
 /** Categorías del paso 1. */
 const CATEGORIES: { key: CraftCategory; ready: boolean }[] = [
@@ -11,8 +12,6 @@ const CATEGORIES: { key: CraftCategory; ready: boolean }[] = [
   { key: "magic", ready: true },
   { key: "repair", ready: true },
   { key: "cursed", ready: true },
-  { key: "poison", ready: true },
-  { key: "material", ready: true },
 ];
 
 export function Radio({ name, value, checked, onChange, label, hint, disabled }: {

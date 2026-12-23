@@ -12,7 +12,10 @@ import {
   EMPTY_FORM,
   STEPS,
   allowsMasterwork,
+  allowsRepair,
   buildRequest,
+  isPoisonForm,
+  masterworkKindsFor,
   needsComplexity,
   rowOf,
   validateStep,
@@ -21,7 +24,7 @@ import {
 } from "@/lib/crafting/form";
 import {
   EMPTY_MATERIAL,
-  MATERIAL_CATEGORIES,
+  allowsMaterial,
   materialRequest,
   validateMaterial,
   type MaterialErrors,
@@ -34,16 +37,19 @@ import { RollD20Button } from "./RollD20Button";
 import { CraftResult } from "./CraftResult";
 import { ItemPicker } from "./ItemPicker";
 import { MaterialFields } from "./MaterialFields";
+import { PoisonSummary } from "./PoisonSummary";
 
 /**
  * Asistente de Artesanía (objetos mundanos, libro básico págs. 90-91). Seis pasos: categoría, objeto,
  * opciones, fabricante, condiciones y resultado. Cada cambio pide una vista previa al servidor, que es el
- * que calcula; el front solo valida lo que se escribe. Con `material`, es la categoría «Material especial»
- * (R-MAT): solo armas, armaduras y escudos, y el material es obligatorio en el paso de opciones.
+ * que calcula; el front solo valida lo que se escribe.
+ *
+ * Las opciones dependen del objeto: un veneno (R-VEN) solo pide las dosis y «uso de venenos»; la gran calidad
+ * aparece en armas, armaduras, escudos y herramientas; el material especial (R-MAT), en lo que puede ser de metal
+ * o de madera; reparar, en lo que no se gasta al usarse.
  */
-export function MundaneWizard({ onCategory, material: materialMode = false, onUse, useLabel, initialDraft, resultActions }: {
+export function MundaneWizard({ onCategory, onUse, useLabel, initialDraft, resultActions }: {
   onCategory?: (c: CraftCategory) => void;
-  material?: boolean;
   /** En una campaña, el resultado ofrece pasar el pedido a una fabricación (Etapa 6). */
   onUse?: (req: MundaneCraftRequest) => void;
   useLabel?: string;
@@ -58,8 +64,7 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
   const locale = useLocale();
   const api = useCraftingApi();
   const options = useAsync(() => api.getMundaneOptions("PF1E"), [api]);
-  const initial = initialDraft && (initialDraft.wizard === "mundane" || initialDraft.wizard === "material")
-    && initialDraft.wizard === (materialMode ? "material" : "mundane") ? initialDraft : null;
+  const initial = initialDraft?.wizard === "mundane" ? initialDraft : null;
   const [form, setForm] = useState<CraftForm>(() => (initial ? { ...EMPTY_FORM, ...initial.form } : EMPTY_FORM));
   const [step, setStep] = useState(initial ? STEPS.length - 2 : 0);
   const [reached, setReached] = useState(initial ? STEPS.length - 2 : 0);
@@ -69,12 +74,14 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
   const [result, setResult] = useState<MundaneCraftResult | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [calcError, setCalcError] = useState<string | null>(null);
-  const [mat, setMat] = useState<MaterialForm>(() =>
-    initial?.wizard === "material" ? { ...EMPTY_MATERIAL, ...initial.mat } : EMPTY_MATERIAL);
+  const [mat, setMat] = useState<MaterialForm>(() => (initial?.mat ? { ...EMPTY_MATERIAL, ...initial.mat } : EMPTY_MATERIAL));
   const [matErrors, setMatErrors] = useState<MaterialErrors>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [lastReq, setLastReq] = useState<MundaneCraftRequest | null>(null);
-  const category: CraftCategory = materialMode ? "material" : "mundane";
+  const category: CraftCategory = "mundane";
+  const rows = options.data?.rows ?? [];
+  const manualSkill = form.source === "manual" ? rows.find((r) => r.key === form.dcRow)?.skill ?? null : null;
+  const materialAllowed = !isPoisonForm(form) && allowsMaterial(form.item, { manual: form.source === "manual", rowSkill: manualSkill });
 
   const setMaterial = (patch: Partial<MaterialForm>) => {
     setMat((m) => ({ ...m, ...patch }));
@@ -85,11 +92,11 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
     });
   };
 
-  /** El pedido con el material, si es la categoría «Material especial». */
+  /** El pedido, con el material si se marcó «Hacerlo de un material especial». */
   const request = (opts: { preview?: boolean } = {}): MundaneCraftRequest | null => {
     const req = buildRequest(form, opts);
-    if (!req || !materialMode) return req;
-    const m = materialRequest(mat, { manual: form.source === "manual", item: form.item });
+    if (!req || !form.withMaterial || !materialAllowed) return req;
+    const m = materialRequest(mat, { manual: form.source === "manual", item: form.item, options: options.data?.materials });
     if (m) req.material = m;
     return req;
   };
@@ -101,7 +108,7 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
 
   // Vista previa: precio, CD y materia prima mientras se completa el asistente.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const previewReq = useMemo(() => JSON.stringify(request({ preview: true })), [form, mat, materialMode]);
+  const previewReq = useMemo(() => JSON.stringify(request({ preview: true })), [form, mat, materialAllowed, options.data]);
   useEffect(() => {
     const req = JSON.parse(previewReq);
     if (!req) {
@@ -124,6 +131,24 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
   const row = rowOf(form, preview?.row?.key);
   const skill = form.source === "manual" ? options.data?.rows.find((r) => r.key === form.dcRow)?.skill : preview?.row?.skill;
   const stepKey = STEPS[step];
+  const poisonMode = isPoisonForm(form);
+  const masterworkTool = form.source === "library" ? preview?.masterworkTool ?? null : null;
+  const availableMasterwork = (options.data?.masterwork ?? []).map((o) => o.key);
+  const manualMasterwork = masterworkKindsFor(form, rows, availableMasterwork);
+  const repairAllowed = allowsRepair(form, rows);
+
+  // Lo que el objeto elegido no admite se desmarca: así no viaja en el pedido una opción que no se ve.
+  useEffect(() => {
+    if (form.repair && !repairAllowed) setForm((f) => ({ ...f, repair: false }));
+  }, [form.repair, repairAllowed]);
+  useEffect(() => {
+    if (form.source === "manual" && form.masterworkKind !== "NONE" && options.data && !manualMasterwork.includes(form.masterworkKind)) {
+      setForm((f) => ({ ...f, masterworkKind: "NONE", masterworkPrice: "" }));
+    }
+  }, [form.source, form.masterworkKind, manualMasterwork, options.data]);
+  useEffect(() => {
+    if (form.withMaterial && !materialAllowed) setForm((f) => ({ ...f, withMaterial: false }));
+  }, [form.withMaterial, materialAllowed]);
 
   // El progreso en po solo vale en Artesanía (alquimia): si el objeto cambia a otra habilidad, se desmarca.
   useEffect(() => {
@@ -139,8 +164,8 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
   const next = async () => {
     const e = validateStep(stepKey, form, preview?.row?.key);
     setErrors(e);
-    const me = materialMode && stepKey === "options"
-      ? validateMaterial(mat, { manual: form.source === "manual", required: true, options: options.data?.materials ?? [] })
+    const me = form.withMaterial && materialAllowed && stepKey === "options"
+      ? validateMaterial(mat, { manual: form.source === "manual", required: true, options: options.data?.materials ?? [], item: form.item })
       : {};
     setMatErrors(me);
     if (Object.values(e).some(Boolean) || Object.values(me).some(Boolean)) return;
@@ -208,15 +233,18 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
             <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
               <legend className="mb-2 text-sm text-ink-soft">{t("item.sourceLegend")}</legend>
               <Radio name="origen" value="library" checked={form.source === "library"} onChange={() => set("source", "library")} label={t("item.library")} />
-              <Radio name="origen" value="manual" checked={form.source === "manual"} onChange={() => { set("source", "manual"); set("dcRow", ""); }} label={t("item.manual")} />
+              <Radio name="origen" value="manual" checked={form.source === "manual"} onChange={() => { setForm((f) => ({ ...f, source: "manual", dcRow: "", withMaterial: false })); setMat(EMPTY_MATERIAL); }} label={t("item.manual")} />
             </fieldset>
             {form.source === "library" ? (
               <>
-                <ItemPicker value={form.item} locale={locale} categories={materialMode ? MATERIAL_CATEGORIES : undefined}
-                  onChange={(item) => { set("item", item); set("dcRow", ""); set("masterwork", false); setMaterial({ heads: "BOTH" }); }} />
+                <ItemPicker browse value={form.item} locale={locale}
+                  onChange={(item) => {
+                    setForm((f) => ({ ...f, item, dcRow: "", masterwork: false, withMaterial: false, poisonUse: false, repair: false }));
+                    setMat(EMPTY_MATERIAL);
+                  }} />
                 {err("item") ? <p className="text-sm text-blood">{err("item")}</p> : null}
                 {needsComplexity(form.item) ? (
-                  <Field label={t("item.complexity")} hint={t("item.complexityHint")} error={err("dcRow")} required>
+                  <Field label={t("item.complexity")} info={t("item.complexityHint")} error={err("dcRow")} required>
                     {(p) => (
                       <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={form.dcRow} onChange={(e) => set("dcRow", e.target.value)}>
                         <option value="">{t("choose")}</option>
@@ -228,7 +256,7 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
               </>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("item.row")} hint={t("item.rowHint")} error={err("dcRow")} required className="sm:col-span-2">
+                <Field label={t("item.row")} info={t("item.rowHint")} error={err("dcRow")} required className="sm:col-span-2">
                   {(p) => (
                     <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={form.dcRow} onChange={(e) => set("dcRow", e.target.value)}>
                       <option value="">{t("choose")}</option>
@@ -238,7 +266,7 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
                     </Select>
                   )}
                 </Field>
-                <Field label={t("item.price")} hint={t("item.priceHint")} error={err("price")} required>
+                <Field label={t("item.price")} info={t("item.priceHint")} error={err("price")} required>
                   {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={form.price} onChange={(e) => set("price", e.target.value)} />}
                 </Field>
                 {form.dcRow === ARMOR_ROW ? (
@@ -261,13 +289,19 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
           </>
         ) : null}
 
-        {stepKey === "options" ? (
+        {stepKey === "options" && poisonMode ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            {materialMode ? (
-              <MaterialFields className="sm:col-span-2" value={mat} onChange={setMaterial} options={opts.materials}
-                manual={form.source === "manual"} item={form.item} errors={matErrors} required />
-            ) : null}
-            <Field label={t("options.quantity")} hint={t("options.quantityHint")} error={err("quantity")}>
+            <Field label={t("options.doses")} info={t("options.dosesHint")} error={err("quantity")}>
+              {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />}
+            </Field>
+            <Checkbox className="sm:col-span-2" label={t("poison.poisonUse")} description={t("poison.poisonUseHint")}
+              checked={form.poisonUse} onChange={(e) => set("poisonUse", e.target.checked)} />
+          </div>
+        ) : null}
+
+        {stepKey === "options" && !poisonMode ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("options.quantity")} info={t("options.quantityHint")} error={err("quantity")}>
               {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />}
             </Field>
             {row !== null && COMPOSITE_ROWS.includes(row) ? (
@@ -275,23 +309,33 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
                 {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.strength} onChange={(e) => set("strength", e.target.value)} />}
               </Field>
             ) : null}
-            {allowsMasterwork(form) ? (
-              form.source === "library" ? (
-                <Checkbox className="sm:col-span-2" label={t("options.masterwork")} description={t("options.masterworkHint")}
-                  checked={form.masterwork} onChange={(e) => set("masterwork", e.target.checked)} />
-              ) : (
+            {form.source === "library" && allowsMasterwork(form, { tool: masterworkTool }) ? (
+              <Checkbox className="sm:col-span-2" label={t("options.masterwork")}
+                description={masterworkTool
+                  ? t("options.masterworkToolHint", { extra: masterworkTool.component.text, name: masterworkTool.name })
+                  : t("options.masterworkHint")}
+                checked={form.masterwork} onChange={(e) => set("masterwork", e.target.checked)} />
+            ) : null}
+            {form.source === "manual" && manualMasterwork.length > 0 ? (
+              <>
                 <Field label={t("options.masterworkKind")}>
                   {(p) => (
                     <Select id={p.id} value={form.masterworkKind} onChange={(e) => set("masterworkKind", e.target.value as CraftForm["masterworkKind"])}>
-                      {opts.masterwork.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                      {opts.masterwork.filter((o) => o.key === "NONE" || manualMasterwork.includes(o.key as CraftForm["masterworkKind"]))
+                        .map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
                     </Select>
                   )}
                 </Field>
-              )
+                {form.masterworkKind === "TOOL" ? (
+                  <Field label={t("options.masterworkPrice")} info={t("options.masterworkPriceHint")} error={err("masterworkPrice")} required>
+                    {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={form.masterworkPrice} onChange={(e) => set("masterworkPrice", e.target.value)} />}
+                  </Field>
+                ) : null}
+              </>
             ) : null}
             {row === ARMOR_ROW ? (
               <>
-                <Field label={t("options.size")} hint={t("options.sizeHint")}>
+                <Field label={t("options.size")} info={t("options.sizeHint")}>
                   {(p) => (
                     <Select id={p.id} aria-describedby={p.describedBy} value={form.size} onChange={(e) => set("size", e.target.value)}>
                       {opts.sizes.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
@@ -303,7 +347,7 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
             ) : null}
             {row !== null && opts.weaponSizeRows.includes(row) ? (
               <>
-                <Field label={t("options.weaponSize")} hint={t("options.weaponSizeHint")}>
+                <Field label={t("options.weaponSize")} info={t("options.weaponSizeHint")}>
                   {(p) => (
                     <Select id={p.id} aria-describedby={p.describedBy} value={form.size} onChange={(e) => set("size", e.target.value)}>
                       {opts.weaponSizes.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
@@ -328,14 +372,26 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
                 ) : null}
               </>
             ) : null}
-            <Checkbox className="sm:col-span-2" label={t("options.repair")} description={t("options.repairHint")}
-              checked={form.repair} onChange={(e) => set("repair", e.target.checked)} />
+            {materialAllowed && opts.materials.length > 0 ? (
+              <div className="flex flex-col gap-3 sm:col-span-2">
+                <Checkbox label={t("options.withMaterial")} description={t("options.withMaterialHint")}
+                  checked={form.withMaterial} onChange={(e) => { set("withMaterial", e.target.checked); if (!e.target.checked) setMat(EMPTY_MATERIAL); }} />
+                {form.withMaterial ? (
+                  <MaterialFields value={mat} onChange={setMaterial} options={opts.materials}
+                    manual={form.source === "manual"} item={form.item} errors={matErrors} required />
+                ) : null}
+              </div>
+            ) : null}
+            {repairAllowed ? (
+              <Checkbox className="sm:col-span-2" label={t("options.repair")} description={t("options.repairHint")}
+                checked={form.repair} onChange={(e) => set("repair", e.target.checked)} />
+            ) : null}
           </div>
         ) : null}
 
         {stepKey === "crafter" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("crafter.skillBonus", { skill: preview?.row?.skillName ?? t("crafter.craft") })} hint={t("crafter.skillBonusHint")} error={err("skillBonus")} required>
+            <Field label={t("crafter.skillBonus", { skill: preview?.row?.skillName ?? t("crafter.craft") })} info={t("crafter.skillBonusHint")} error={err("skillBonus")} required>
               {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.skillBonus} onChange={(e) => set("skillBonus", e.target.value)} />}
             </Field>
             <Field label={t("crafter.tools")}>
@@ -384,14 +440,19 @@ export function MundaneWizard({ onCategory, material: materialMode = false, onUs
           </div>
         ) : null}
 
-        {stepKey === "result" && result ? <CraftResult result={result} /> : null}
+        {stepKey === "result" && result ? (
+          <>
+            {result.poison ? <PoisonSummary poison={result.poison} /> : null}
+            <CraftResult result={result} />
+          </>
+        ) : null}
       </section>
 
       {stepKey === "result" && resultActions && lastReq
         ? resultActions({
           kind: "MUNDANE",
           request: lastReq,
-          draft: materialMode ? { wizard: "material", form, mat } : { wizard: "mundane", form },
+          draft: form.withMaterial ? { wizard: "mundane", form, mat } : { wizard: "mundane", form },
           suggestedName: result?.item?.name ?? null,
           rules: result?.rules ?? [],
         })

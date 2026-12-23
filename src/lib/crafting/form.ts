@@ -1,5 +1,12 @@
 import type { CodexItem } from "@/types/codex";
-import type { CraftMasterwork, CraftPeriod, CraftTools, MundaneCraftRequest } from "@/types/crafting";
+import type {
+  CraftMasterwork,
+  CraftMasterworkTool,
+  CraftPeriod,
+  CraftRowInfo,
+  CraftTools,
+  MundaneCraftRequest,
+} from "@/types/crafting";
 
 /**
  * Estado del asistente de objetos mundanos y su conversión al pedido de la API. El front no calcula
@@ -24,6 +31,12 @@ export interface CraftForm {
   masterwork: boolean;
   /** A mano: qué tipo de gran calidad. */
   masterworkKind: CraftMasterwork;
+  /** A mano, herramienta de gran calidad: cuánto cuesta de más, en po (R-MUN-34). */
+  masterworkPrice: string;
+  /** Lleva un material especial (los datos del material van aparte, en `MaterialForm`). */
+  withMaterial: boolean;
+  /** Veneno (R-VEN-04): el fabricante tiene «uso de venenos». */
+  poisonUse: boolean;
   size: string;
   humanoid: boolean;
   /** Multiplicador de un arma de un tamaño que el libro no da (D-10), como lo escribe el usuario. */
@@ -51,6 +64,9 @@ export const EMPTY_FORM: CraftForm = {
   strength: "0",
   masterwork: false,
   masterworkKind: "NONE",
+  masterworkPrice: "",
+  withMaterial: false,
+  poisonUse: false,
   size: "MEDIUM",
   humanoid: true,
   sizeMultiplier: "",
@@ -106,15 +122,51 @@ export function parseIntIn(text: string, min: number, max: number): number | nul
   return n >= min && n <= max ? n : null;
 }
 
-/** Un objeto de la biblioteca necesita que el usuario elija la complejidad (la tabla no lo nombra). */
-export function needsComplexity(item: CodexItem | null): boolean {
-  return item !== null && !AUTO_CATEGORIES.includes(item.category);
+/** Un veneno de la biblioteca (Tabla 16-2): se fabrica con Artesanía (alquimia) y su CD de Fortaleza (R-VEN). */
+export function isPoison(item: CodexItem | null): boolean {
+  return item !== null && item.subtype?.code === "poison";
 }
 
-/** El objeto admite gran calidad (armas, armaduras y escudos). */
-export function allowsMasterwork(form: CraftForm): boolean {
-  if (form.source === "library") return form.item !== null && AUTO_CATEGORIES.includes(form.item.category);
-  return true;
+/** El formulario es de un veneno: no tiene gran calidad, tamaño, material ni reparación. */
+export function isPoisonForm(form: CraftForm): boolean {
+  return form.source === "library" && isPoison(form.item);
+}
+
+/** Un objeto de la biblioteca necesita que el usuario elija la complejidad (la tabla no lo nombra). */
+export function needsComplexity(item: CodexItem | null): boolean {
+  return item !== null && !AUTO_CATEGORIES.includes(item.category) && !isPoison(item);
+}
+
+/** La fila a mano elegida, con sus datos (qué gran calidad admite, si se repara). */
+function manualRow(form: CraftForm, rows: CraftRowInfo[]): CraftRowInfo | undefined {
+  return form.source === "manual" ? rows.find((r) => r.key === form.dcRow) : undefined;
+}
+
+/**
+ * Tipos de gran calidad que se ofrecen a mano (R-MUN-18: armas, armaduras, escudos y herramientas), según la fila
+ * elegida y lo que el servidor tiene cargado (`available`). Vacío en alquimia y trampas.
+ */
+export function masterworkKindsFor(form: CraftForm, rows: CraftRowInfo[], available: string[]): CraftMasterwork[] {
+  const row = manualRow(form, rows);
+  return row ? row.masterwork.filter((k) => available.includes(k)) : [];
+}
+
+/**
+ * El objeto admite gran calidad. Biblioteca: armas, armaduras y escudos, y las herramientas que tienen versión de
+ * gran calidad (`tool`, lo dice el servidor en la vista previa). A mano: si la fila admite algún tipo.
+ */
+export function allowsMasterwork(form: CraftForm, ctx: { rows?: CraftRowInfo[]; tool?: CraftMasterworkTool | null; available?: string[] } = {}): boolean {
+  if (form.source === "library") {
+    if (!form.item || isPoison(form.item)) return false;
+    return AUTO_CATEGORIES.includes(form.item.category) || Boolean(ctx.tool);
+  }
+  return masterworkKindsFor(form, ctx.rows ?? [], ctx.available ?? []).length > 0;
+}
+
+/** Se puede reparar: no lo que se gasta al usarse (consumibles, alquimia, venenos). */
+export function allowsRepair(form: CraftForm, rows: CraftRowInfo[] = []): boolean {
+  if (form.source === "library") return form.item !== null && form.item.category !== "CONSUMABLE" && !isPoison(form.item);
+  return manualRow(form, rows)?.repairable ?? false;
 }
 
 /** Fila de la tabla que corresponde al formulario, si ya se sabe (a mano siempre; con objeto, la que devolvió el servidor). */
@@ -148,6 +200,10 @@ export function validateStep(step: StepKey, form: CraftForm, serverRow?: string 
   }
   if (step === "options") {
     if (parseIntIn(form.quantity, 1, 10_000) === null) e.quantity = "quantityInvalid";
+    if (isPoisonForm(form)) return e;
+    if (form.source === "manual" && form.masterworkKind === "TOOL" && (parseGp(form.masterworkPrice) ?? 0) <= 0) {
+      e.masterworkPrice = "masterworkPriceInvalid";
+    }
     if (row !== null && COMPOSITE_ROWS.includes(row) && parseIntIn(form.strength, 0, 10) === null) e.strength = "strengthInvalid";
     if (form.size !== "MEDIUM" && form.sizeMultiplier.trim() && !isMultiplier(form.sizeMultiplier)) e.sizeMultiplier = "sizeMultiplierInvalid";
   }
@@ -166,11 +222,14 @@ export function validateStep(step: StepKey, form: CraftForm, serverRow?: string 
  */
 export function buildRequest(form: CraftForm, opts: { preview?: boolean } = {}): MundaneCraftRequest | null {
   const req: MundaneCraftRequest = { edition: "PF1E" };
+  const poison = isPoisonForm(form);
   if (form.source === "library") {
     if (!form.item) return null;
     req.itemId = form.item.head.id;
-    if (form.dcRow) req.dcRow = form.dcRow;
-    if (form.masterwork && allowsMasterwork(form)) req.masterwork = "WEAPON";
+    if (form.dcRow && !poison) req.dcRow = form.dcRow;
+    // El tipo de gran calidad (arma, armadura, herramienta…) lo deduce el servidor del objeto.
+    const masterworkable = AUTO_CATEGORIES.includes(form.item.category) || form.item.subtype?.code === "tool";
+    if (form.masterwork && !poison && masterworkable) req.masterwork = "WEAPON";
   } else {
     const cp = parseGp(form.price);
     if (!form.dcRow || cp === null) return null;
@@ -183,14 +242,24 @@ export function buildRequest(form: CraftForm, opts: { preview?: boolean } = {}):
     }
     if (COMPOSITE_ROWS.includes(form.dcRow)) req.bow = form.bow;
     if (form.masterworkKind !== "NONE") req.masterwork = form.masterworkKind;
+    if (form.masterworkKind === "TOOL") {
+      const extra = parseGp(form.masterworkPrice);
+      if (extra !== null && extra > 0) req.masterworkPriceCp = extra;
+      else if (!opts.preview) return null;
+      else delete req.masterwork;
+    }
   }
   req.quantity = parseIntIn(form.quantity, 1, 10_000) ?? 1;
-  const strength = parseIntIn(form.strength, 0, 10);
-  if (strength) req.strength = strength;
-  if (form.size !== "MEDIUM") req.size = form.size;
-  if (!form.humanoid) req.humanoid = false;
-  if (form.size !== "MEDIUM" && isMultiplier(form.sizeMultiplier)) req.sizeMultiplier = form.sizeMultiplier.trim();
-  if (form.repair) req.repair = true;
+  if (poison) {
+    if (form.poisonUse) req.poisonUse = true;
+  } else {
+    const strength = parseIntIn(form.strength, 0, 10);
+    if (strength) req.strength = strength;
+    if (form.size !== "MEDIUM") req.size = form.size;
+    if (!form.humanoid) req.humanoid = false;
+    if (form.size !== "MEDIUM" && isMultiplier(form.sizeMultiplier)) req.sizeMultiplier = form.sizeMultiplier.trim();
+    if (form.repair) req.repair = true;
+  }
   const bonus = parseIntIn(form.skillBonus, -200, 200);
   if (bonus === null && !opts.preview) return null;
   req.skillBonus = bonus ?? 0;

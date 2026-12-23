@@ -6,10 +6,12 @@ vi.mock("@/api/craftingApi", () => ({
   getMundaneOptions: vi.fn(),
   calculateMundane: vi.fn(),
   listCraftingRules: vi.fn(),
+  listMundaneItems: vi.fn(),
 }));
 vi.mock("@/api/codexApi", () => ({ searchCodex: vi.fn() }));
 
-import { calculateMundane, getMundaneOptions } from "@/api/craftingApi";
+import { calculateMundane, getMundaneOptions, listMundaneItems } from "@/api/craftingApi";
+import type { CodexItem } from "@/types/codex";
 import { renderWithIntl } from "@/test/render";
 import type { MundaneCraftOptions, MundaneCraftResult } from "@/types/crafting";
 import { Stepper } from "@/components/ui";
@@ -21,12 +23,13 @@ import { MundaneWizard } from "./MundaneWizard";
 const options: MundaneCraftOptions = {
   edition: "PF1E",
   rows: [
-    { key: "martialWeapon", name: "Arma cuerpo a cuerpo o arrojadiza marcial", skill: "craft.weapons", skillName: "Artesanía (armas)", dc: 15, manual: false },
-    { key: "armorOrShield", name: "Armadura o escudo", skill: "craft.armor", skillName: "Artesanía (armaduras)", dc: 10, manual: false },
-    { key: "typical", name: "Objeto típico (olla de hierro)", skill: "craft.other", skillName: "Artesanía", dc: 10, manual: true },
+    { key: "martialWeapon", name: "Arma cuerpo a cuerpo o arrojadiza marcial", skill: "craft.weapons", skillName: "Artesanía (armas)", dc: 15, manual: false, masterwork: ["WEAPON", "DOUBLE_WEAPON", "AMMO"], repairable: true },
+    { key: "armorOrShield", name: "Armadura o escudo", skill: "craft.armor", skillName: "Artesanía (armaduras)", dc: 10, manual: false, masterwork: ["ARMOR", "SHIELD"], repairable: true },
+    { key: "typical", name: "Objeto típico (olla de hierro)", skill: "craft.other", skillName: "Artesanía", dc: 10, manual: true, masterwork: ["TOOL"], repairable: true },
+    { key: "acid", name: "Ácido", skill: "craft.alchemy", skillName: "Artesanía (alquimia)", dc: 15, manual: false, masterwork: [], repairable: false },
   ],
   sizes: [{ key: "MEDIUM", label: "Mediano" }, { key: "LARGE", label: "Grande" }],
-  masterwork: [{ key: "NONE", label: "Normal" }, { key: "WEAPON", label: "Arma de gran calidad" }],
+  masterwork: [{ key: "NONE", label: "Normal" }, { key: "WEAPON", label: "Arma de gran calidad" }, { key: "TOOL", label: "Herramienta de gran calidad" }],
   tools: [{ key: "NORMAL", label: "Herramientas de artesano" }],
   takeTen: true,
   takeTwenty: false,
@@ -41,9 +44,9 @@ const options: MundaneCraftOptions = {
   ],
   materials: [
     { code: "MITHRAL", name: "mithril", rule: "R-MAT-40", requires: "MOSTLY_METAL", requiresText: "El objeto es principalmente de metal",
-      masterworkIncluded: true, targets: ["ARMOR_LIGHT", "ANY"], firstEnhancement: false },
+      masterworkIncluded: true, targets: ["ARMOR_LIGHT", "ANY"], firstEnhancement: false, perPoundTargets: ["ANY"] },
     { code: "DRAGONHIDE", name: "piel de dragón", rule: "R-MAT-50", requires: "ARMOR_OR_SHIELD", requiresText: "Solo armaduras y escudos",
-      masterworkIncluded: true, targets: ["ARMOR", "SHIELD"], firstEnhancement: false },
+      masterworkIncluded: true, targets: ["ARMOR", "SHIELD"], firstEnhancement: false, perPoundTargets: [] },
   ],
 };
 
@@ -74,11 +77,13 @@ const result: MundaneCraftResult = {
   poison: null,
   material: null,
   batch: null,
+  masterworkTool: null,
 };
 
 beforeEach(() => {
   vi.mocked(getMundaneOptions).mockResolvedValue(options);
   vi.mocked(calculateMundane).mockResolvedValue(result);
+  vi.mocked(listMundaneItems).mockResolvedValue({ items: [], total: 0, page: 0, size: 20, all: 0, groups: [] });
 });
 
 describe("Stepper", () => {
@@ -159,15 +164,18 @@ describe("MundaneWizard", () => {
 });
 
 describe("MundaneWizard con material especial", () => {
-  it("MF-01: el material es obligatorio, pide la confirmación y el tipo a mano, y va en el pedido", async () => {
+  it("MF-01: con la casilla marcada, el material es obligatorio, pide la confirmación y el tipo a mano, y va en el pedido", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<MundaneWizard material />);
-    expect(await screen.findByLabelText(/Material especial/)).toBeChecked();
+    renderWithIntl(<MundaneWizard />);
+    // Ya no es una categoría aparte: va dentro de «Objeto mundano».
+    expect(await screen.findByLabelText(/Objeto mundano/)).toBeChecked();
+    expect(screen.queryByLabelText(/^Material especial/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     await user.click(screen.getByLabelText("Lo cargo a mano"));
     await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "martialWeapon");
     await user.type(screen.getByLabelText(/Precio \(po\)/), "15");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByLabelText(/Hacerlo de un material especial/));
     // Sin material no avanza.
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(screen.getByText("Elegí un material.")).toBeInTheDocument();
@@ -189,15 +197,138 @@ describe("MundaneWizard con material especial", () => {
 
   it("MF-02: la piel de dragón no pide confirmación de metal ni madera", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<MundaneWizard material />);
+    renderWithIntl(<MundaneWizard />);
     await user.click(await screen.findByRole("button", { name: "Siguiente" }));
     await user.click(screen.getByLabelText("Lo cargo a mano"));
     await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "armorOrShield");
     await user.type(screen.getByLabelText(/Precio \(po\)/), "250");
     await user.type(screen.getByLabelText(/Bonificador a la CA/), "7");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByLabelText(/Hacerlo de un material especial/));
     await user.selectOptions(screen.getByLabelText(/^Material/), "DRAGONHIDE");
-    expect(screen.queryByRole("checkbox", { name: /metal|madera/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /El objeto es/ })).not.toBeInTheDocument();
+  });
+});
+
+/** OB-01..04: las opciones dependen del objeto (gran calidad, reparar, material especial y veneno). */
+describe("MundaneWizard según el objeto", () => {
+  const codexItem = (over: Partial<CodexItem>): CodexItem => ({
+    head: { id: 1, name: "Objeto" }, category: "GEAR", subtype: null, priceCp: 500, weight: 2, handling: null,
+    damageSmall: null, damageMedium: null, critRange: null, critMult: null, rangeFt: null, armorType: null, armorBonus: null,
+    maxDex: null, armorCheckPenalty: null, spellFailure: null, slot: null, casterLevel: null, auraSchool: null,
+    damageTypes: [], weaponGroups: [], properties: [], ...over,
+  } as CodexItem);
+
+  const pick = async (user: ReturnType<typeof userEvent.setup>, item: CodexItem) => {
+    vi.mocked(listMundaneItems).mockResolvedValue({ items: [item], total: 1, page: 0, size: 20, all: 1, groups: [] });
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Objeto" })).toHaveFocus());
+    await user.type(screen.getByRole("searchbox"), item.head.name.slice(0, 4));
+    await user.click(await screen.findByRole("radio", { name: new RegExp(item.head.name) }));
+  };
+
+  it("OB-01: un ácido no ofrece gran calidad, material ni reparar", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<MundaneWizard />);
+    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByLabelText("Lo cargo a mano"));
+    await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "acid");
+    await user.type(screen.getByLabelText(/Precio \(po\)/), "10");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("heading", { name: "Opciones" })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Gran calidad/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Hacerlo de un material especial/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Reparar en vez de fabricar/)).not.toBeInTheDocument();
+    // Un arma sí lo ofrece todo.
+    await user.click(screen.getByRole("button", { name: "Atrás" }));
+    await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "martialWeapon");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByLabelText(/Gran calidad/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Hacerlo de un material especial/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Reparar en vez de fabricar/)).toBeInTheDocument();
+  });
+
+  it("OB-02: a mano, un objeto común ofrece solo la herramienta de gran calidad y pide cuánto cuesta de más", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<MundaneWizard />);
+    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByLabelText("Lo cargo a mano"));
+    await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "typical");
+    await user.type(screen.getByLabelText(/Precio \(po\)/), "5");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    const select = screen.getByLabelText(/Gran calidad/);
+    expect(within(select).queryByRole("option", { name: "Arma de gran calidad" })).not.toBeInTheDocument();
+    await user.selectOptions(select, "TOOL");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByText("Ingresá un precio mayor que 0, con hasta 2 decimales.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Precio extra de la versión de gran calidad/), "50");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("heading", { name: "Fabricante" })).toBeInTheDocument();
+    await waitFor(() => expect(calculateMundane).toHaveBeenLastCalledWith(expect.objectContaining({
+      dcRow: "typical", masterwork: "TOOL", masterworkPriceCp: 5000,
+    })));
+  });
+
+  it("OB-03: un veneno de la biblioteca pide las dosis y «uso de venenos», y el resultado muestra su CD", async () => {
+    const poison = codexItem({ head: { id: 1984, name: "Veneno de escorpión" } as CodexItem["head"], category: "CONSUMABLE",
+      subtype: { code: "poison", name: "Veneno" }, priceCp: 20000 });
+    vi.mocked(calculateMundane).mockResolvedValue({
+      ...result, poison: { fortDc: 18, delivery: "injury", deliveryName: "Herida", exposureFaces: 1, poisonUse: true },
+    });
+    const user = userEvent.setup();
+    renderWithIntl(<MundaneWizard />);
+    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
+    await pick(user, poison);
+    // No pide la complejidad: la CD es la de Fortaleza del veneno.
+    expect(screen.queryByLabelText(/Complejidad/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByLabelText(/Dosis/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Gran calidad|De gran calidad/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Hacerlo de un material especial/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Reparar en vez de fabricar/)).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText(/uso de venenos/));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Fabricante" })).toHaveFocus());
+    await user.type(screen.getByLabelText(/Bonificador de/), "12");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Calcular" }));
+    expect(await screen.findByRole("heading", { name: "Resultado" })).toBeInTheDocument();
+    expect(calculateMundane).toHaveBeenLastCalledWith({
+      edition: "PF1E", itemId: 1984, quantity: 1, poisonUse: true, skillBonus: 12,
+    });
+    expect(screen.getByText("18")).toBeInTheDocument();
+  });
+
+  it("OB-04: una herramienta con versión de gran calidad la ofrece con la diferencia; el mithril pide cuánto material lleva", async () => {
+    const tool = codexItem({ head: { id: 1028, name: "Herramientas de artesano" } as CodexItem["head"], subtype: { code: "tool", name: "Herramienta" },
+      priceCp: 500, weight: 5 });
+    vi.mocked(calculateMundane).mockResolvedValue({
+      ...result, row: options.rows[2],
+      masterworkTool: { itemId: 1029, name: "Herramientas de artesano de gran calidad", price: money(5500, "55 po"), component: money(5000, "50 po") },
+    });
+    const user = userEvent.setup();
+    renderWithIntl(<MundaneWizard />);
+    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
+    await pick(user, tool);
+    await user.selectOptions(screen.getByLabelText(/Complejidad/), "typical");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(await screen.findByText(/cuesta 50 po más/)).toBeInTheDocument();
+    await user.click(screen.getByLabelText(/De gran calidad/));
+    await user.click(screen.getByLabelText(/Hacerlo de un material especial/));
+    await user.selectOptions(screen.getByLabelText(/^Material/), "MITHRAL");
+    const weight = screen.getByLabelText(/Cuánto material lleva/);
+    expect(weight).toHaveValue("5");
+    await user.clear(weight);
+    await user.type(weight, "6");
+    await user.click(screen.getByLabelText(/El objeto es principalmente de metal/));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByText("El material no puede pesar más que el objeto entero.")).toBeInTheDocument();
+    await user.clear(weight);
+    await user.type(weight, "2");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(screen.getByRole("heading", { name: "Fabricante" })).toBeInTheDocument();
+    await waitFor(() => expect(calculateMundane).toHaveBeenLastCalledWith(expect.objectContaining({
+      itemId: 1028, masterwork: "WEAPON", material: { code: "MITHRAL", composition: true, weightLb: "2" },
+    })));
   });
 });
 
@@ -215,7 +346,7 @@ describe("CraftResult", () => {
   it("LT-01: la casilla del progreso en po aparece solo en Artesanía (alquimia) y viaja en el pedido", async () => {
     vi.mocked(getMundaneOptions).mockResolvedValue({
       ...options,
-      rows: [...options.rows, { key: "acid", name: "Ácido", skill: "craft.alchemy", skillName: "Artesanía (alquimia)", dc: 15, manual: false }],
+      rows: [...options.rows],
     });
     const user = userEvent.setup();
     renderWithIntl(<MundaneWizard />);
@@ -231,9 +362,12 @@ describe("CraftResult", () => {
     await user.click(screen.getByRole("button", { name: "Atrás" }));
     await user.selectOptions(screen.getByLabelText(/Tipo de objeto/), "acid");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    // El asistente pasa el foco al título del paso en el cuadro siguiente: se espera antes de escribir.
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Opciones" })).toHaveFocus());
     await user.clear(screen.getByLabelText(/Cantidad/));
     await user.type(screen.getByLabelText(/Cantidad/), "10");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Fabricante" })).toHaveFocus());
     await user.click(screen.getByLabelText(/Mido el progreso en po/));
     await user.type(screen.getByLabelText(/Bonificador de/), "10");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));

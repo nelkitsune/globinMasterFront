@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ROUTES, type ToolId } from "@/lib/routes";
 import { cn } from "@/lib/cn";
+import { panelShift } from "@/lib/panelShift";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
 import { Alert, Button, ButtonLink, Icon, buttonClasses, type IconName } from "@/components/ui";
 import { openToolWindow } from "./openToolWindow";
@@ -138,11 +139,4 @@ export function ToolLaunchButtons({ tool, campaignId = null, campaignName, hideP
   );
 }
 
-const MARGIN = 8;
-
-/** Cuánto correr el panel (en px, relativo al botón) para que quede dentro del ancho visible. */
-export function panelShift(anchorLeft: number, panelWidth: number, viewportWidth: number): number {
-  const overflow = anchorLeft + panelWidth - (viewportWidth - MARGIN);
-  if (overflow <= 0) return 0;
-  return -Math.min(overflow, Math.max(0, anchorLeft - MARGIN));
-}
+export { panelShift };

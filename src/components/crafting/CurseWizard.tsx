@@ -121,7 +121,7 @@ export function CurseWizard({ onCategory }: { onCategory?: (c: CraftCategory) =>
           <div className="flex flex-col gap-4">
             <p className="text-sm text-ink-soft">{tc("intro")}</p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={tc("type")} hint={tc("typeHint")}>
+              <Field label={tc("type")} info={tc("typeHint")}>
                 {(p) => (
                   <Select id={p.id} aria-describedby={p.describedBy} value={type} onChange={(e) => setType(e.target.value as MagicItemType | "")}>
                     <option value="">{tc("anyType")}</option>
@@ -129,13 +129,13 @@ export function CurseWizard({ onCategory }: { onCategory?: (c: CraftCategory) =>
                   </Select>
                 )}
               </Field>
-              <Field label={tc("casterLevel")} hint={tc("casterLevelHint")} error={errors.casterLevel}>
+              <Field label={tc("casterLevel")} info={tc("casterLevelHint")} error={errors.casterLevel}>
                 {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={casterLevel} onChange={(e) => setCasterLevel(e.target.value)} />}
               </Field>
               <Field label={tc("first")} hint={tc("firstHint")} error={errors.first}>
                 {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={first} onChange={(e) => setFirst(e.target.value)} />}
               </Field>
-              <Field label={tc("second")} hint={tc("secondHint")} error={errors.second}>
+              <Field label={tc("second")} info={tc("secondHint")} error={errors.second}>
                 {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={second} onChange={(e) => setSecond(e.target.value)} />}
               </Field>
             </div>

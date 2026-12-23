@@ -36,7 +36,6 @@ import type { CraftCategory } from "../CategoryStep";
 import { CurseWizard } from "../CurseWizard";
 import { MagicWizard } from "../MagicWizard";
 import { MundaneWizard } from "../MundaneWizard";
-import { PoisonWizard } from "../PoisonWizard";
 import { AddRuleDialog, type NewRule } from "./AddRuleDialog";
 import { RuleCard, type RuleAction } from "./RuleCard";
 import { SharePanel } from "./SharePanel";
@@ -236,12 +235,10 @@ export function RulesetView({ id, onBack, onChanged }: { id: number; onBack: () 
           <div key={`${craftCategory}-${s.version}`}>
             {craftCategory === "magic" || craftCategory === "repair" ? (
               <MagicWizard repair={craftCategory === "repair"} onCategory={setCraftCategory} />
-            ) : craftCategory === "poison" ? (
-              <PoisonWizard onCategory={setCraftCategory} />
             ) : craftCategory === "cursed" ? (
               <CurseWizard onCategory={setCraftCategory} />
             ) : (
-              <MundaneWizard material={craftCategory === "material"} onCategory={setCraftCategory} />
+              <MundaneWizard onCategory={setCraftCategory} />
             )}
           </div>
         </RulesetApiProvider>

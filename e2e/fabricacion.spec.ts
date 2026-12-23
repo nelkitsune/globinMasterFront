@@ -4,8 +4,11 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * FE-01..04: herramienta de fabricación, objetos mundanos (Etapa 2); FE-05..09, objetos mágicos, munición y reparación
  * (Etapa 3, D-29 y D-30); FE-10..12, venenos y objetos malditos (Etapa 4); FE-13..14, materiales especiales
- * (Etapa 5); FE-22, varias unidades a la vez y el d20 tirado por el servidor (mejoras, Etapa A); FE-23, requisitos
- * del libro como casillas (mejoras, Etapa B); FE-24, aptitudes según el tipo de arma (mejoras, Etapa C).
+ * (Etapa 5; desde la UX, Etapa 1, venenos y materiales van dentro de «Objeto mundano»); FE-22, varias unidades a la
+ * vez y el d20 tirado por el servidor (mejoras, Etapa A); FE-23, requisitos del libro como casillas (mejoras, Etapa B); FE-24, aptitudes según el tipo de arma (mejoras, Etapa C);
+ * FE-25, opciones según el objeto (UX, Etapa 1).
+ * FE-26, el ⓘ de los campos y el conjuro de un efecto elegido de la biblioteca (UX, Etapa 2).
+ * FE-27, la lista de objetos mundanos para explorar por grupos (UX, Etapa 3).
  * Sin sesión: calcular es público.
  * Los números son los ejemplos EM-1 y EM-2 de docs/internos/fabricacion/01-reglas.md.
  */
@@ -80,7 +83,7 @@ test("FE-04 espada larga Enorme: el libro no da el precio, se usa el multiplicad
 
 test("FE-03 la pestaña de reglas muestra fuente, página, estado y la decisión del usuario", async ({ page }) => {
   await page.goto("/herramientas/fabricacion");
-  await page.getByRole("tab", { name: "Reglas" }).click();
+  await page.getByRole("tab", { name: "Reglas", exact: true }).click();
   const size = page.getByRole("listitem").filter({ hasText: "R-MUN-33" });
   await expect(size.getByText("Verificada")).toBeVisible();
   await expect(size).toContainText("pág. 144");
@@ -238,16 +241,20 @@ test("FE-09 reparar una varita de bola de fuego: la mitad del coste y del tiempo
 // FE-10..12: venenos y objetos malditos (Etapa 4). Ids de gm_test: araña Mediana 1984, Espada -2 maldita 2007,
 // brazales de armadura +5 867.
 
-test("FE-10 veneno de araña Mediana: CD de Fortaleza 14, riesgo de exponerse y 6 semanas (R-VEN)", async ({ page }) => {
-  await page.goto("/herramientas/fabricacion");
-  await page.getByLabel(/^Veneno/).check();
-  await next(page);
-  await expect(page.getByRole("heading", { name: "Veneno", level: 2 })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Buscar un veneno" }).fill("araña Mediana");
+test("FE-10 veneno de araña Mediana desde «Objeto mundano»: CD de Fortaleza 14, riesgo de exponerse y 6 semanas (R-VEN)", async ({ page }) => {
+  await openWizard(page);
+  await page.getByRole("searchbox", { name: "Buscar en la biblioteca" }).fill("araña Mediana");
   await page.getByRole("radio", { name: /^Veneno de araña Mediana/ }).first().click();
   const preview = page.getByRole("complementary", { name: "Vista previa" });
   await expect(preview).toContainText("150 po");
   await expect(preview).toContainText("50 po");
+  await next(page);
+  // Modo veneno: dosis y «uso de venenos»; sin gran calidad, material ni reparar.
+  await expect(page.getByLabel(/^Dosis/)).toBeVisible();
+  await expect(page.getByLabel(/uso de venenos/)).toBeVisible();
+  await expect(page.getByLabel(/gran calidad/i)).toHaveCount(0);
+  await expect(page.getByLabel(/Hacerlo de un material especial/)).toHaveCount(0);
+  await expect(page.getByLabel(/Reparar en vez de fabricar/)).toHaveCount(0);
   await next(page);
   await page.getByLabel(/Bonificador de Artesanía \(alquimia\)/).fill("10");
   await next(page);
@@ -303,12 +310,11 @@ test("FE-12 Codex: el veneno con su bloque, el maldito con sus orígenes y los b
 });
 
 test("FE-13 espada larga de adamantita: una sola pieza con la CD del arma, efectos del material (EX-1, D-08)", async ({ page }) => {
-  await page.goto("/herramientas/fabricacion");
-  await page.getByLabel(/Material especial/).check();
-  await next(page);
+  await openWizard(page);
   await page.getByRole("searchbox", { name: "Buscar en la biblioteca" }).fill("Espada larga");
   await page.getByRole("radio", { name: /^Espada larga · Marcial/ }).first().click();
   await next(page);
+  await page.getByLabel(/Hacerlo de un material especial/).check();
   // Sin material no avanza.
   await next(page);
   await expect(page.getByText("Elegí un material.")).toBeVisible();
@@ -367,4 +373,106 @@ test("FE-22 diez frascos de ácido: el d20 lo tira el servidor y el resultado di
   await expect(page.getByText(/El libro no explica cómo fabricar varios objetos a la vez/)).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test("FE-25 opciones según el objeto: el ácido no ofrece gran calidad ni reparar; las herramientas de artesano, sí, y el mithril se cobra por libra", async ({ page }) => {
+  await openWizard(page);
+  await page.getByLabel("Lo cargo a mano").check();
+  await page.getByLabel(/Tipo de objeto/).selectOption("acid");
+  await page.getByLabel(/Precio \(po\)/).fill("10");
+  await next(page);
+  await expect(page.getByRole("heading", { name: "Opciones", level: 2 })).toBeVisible();
+  await expect(page.getByLabel(/gran calidad/i)).toHaveCount(0);
+  await expect(page.getByLabel(/Hacerlo de un material especial/)).toHaveCount(0);
+  await expect(page.getByLabel(/Reparar en vez de fabricar/)).toHaveCount(0);
+
+  await openWizard(page);
+  await page.getByRole("searchbox", { name: "Buscar en la biblioteca" }).fill("Herramientas de artesano");
+  await page.getByRole("radio", { name: /^Herramientas de artesano · / }).first().click();
+  await page.getByLabel(/Complejidad/).selectOption("typical");
+  await next(page);
+  await expect(page.getByText(/cuesta 50 po más/)).toBeVisible();
+  await page.getByLabel(/De gran calidad/).check();
+  const preview = page.getByRole("complementary", { name: "Vista previa" });
+  await expect(preview).toContainText("55 po");
+  await expect(page.getByLabel(/Reparar en vez de fabricar/)).toBeVisible();
+  await page.getByLabel(/De gran calidad/).uncheck();
+  await page.getByLabel(/Hacerlo de un material especial/).check();
+  await page.getByLabel(/^Material/).selectOption("MITHRAL");
+  const weight = page.getByLabel(/Cuánto material lleva/);
+  await expect(weight).toHaveValue("5");
+  await weight.fill("2");
+  await page.getByLabel(/El objeto es principalmente de metal/).check();
+  await expect(preview).toContainText("1.005 po");
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test("FE-26 anillo con Ver lo invisible continuo de la biblioteca: el ⓘ explica el campo y el nivel sale del conjuro", async ({ page }) => {
+  await openMagic(page);
+  await page.getByLabel(/Tipo de objeto/).selectOption("RING");
+  // El ⓘ del tipo de objeto se abre sin hover y se cierra con Escape.
+  const info = page.locator("label", { hasText: /^Tipo de objeto/ }).locator("..").getByRole("button", { name: "Más información" });
+  await info.click();
+  await expect(page.getByText(/Elegí qué clase de objeto vas a crear/)).toBeVisible();
+  const axeOpen = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axeOpen.violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/Elegí qué clase de objeto vas a crear/)).toBeHidden();
+  await expect(info).toBeFocused();
+  await page.getByLabel(/Nivel de lanzador del objeto/).fill("3");
+  await page.getByLabel(/^Efecto 1/).selectOption("continuous");
+  await expect(page.getByLabel("Buscar en la biblioteca")).toBeChecked();
+  await expect(page.getByLabel(/Nivel de conjuro/)).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Buscar el conjuro" }).fill("Ver lo invisible");
+  await page.getByRole("radio", { name: /^Ver lo invisible/ }).first().click();
+  await page.getByLabel(/Duración del conjuro/).selectOption("TEN_MINUTES_PER_LEVEL");
+  await expect(page.getByRole("complementary", { name: "Vista previa" })).toContainText("18.000 po");
+  await next(page);
+  await next(page);
+  await page.getByRole("button", { name: "Calcular", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Resultado", level: 2 })).toBeVisible();
+  await expect(page.getByText(/Conjuro continuo: Ver lo invisible\): nivel 2 × NL 3 × 2\.000 po = 12\.000 po/)).toBeVisible();
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test("FE-27 lista para explorar con paginación: Alquimia muestra el ácido sin escribir, los escudos se filtran por tipo y elegir un veneno sigue al paso de opciones", async ({ page }) => {
+  await openWizard(page);
+  const groups = page.getByRole("list", { name: "Grupos de objetos" });
+  await expect(groups.getByRole("button", { name: /^Todo/ })).toHaveAttribute("aria-pressed", "true");
+  const results = page.getByRole("radiogroup", { name: "Resultados de la búsqueda" }).getByRole("radio");
+  await expect(results.first()).toBeVisible();
+  // Paginación en lugar de «Ver más»: la lista se reemplaza por la página siguiente.
+  const pages = page.getByRole("navigation", { name: "Paginación" });
+  await expect(pages).toContainText(/Página 1 de \d+/);
+  const firstName = await results.first().textContent();
+  await pages.getByRole("button", { name: "Página siguiente" }).click();
+  await expect(pages).toContainText(/Página 2 de \d+/);
+  await expect(results.first()).not.toHaveText(firstName ?? "");
+  await expect(results).toHaveCount(20);
+
+  await groups.getByRole("button", { name: /^Alquimia/ }).click();
+  // Cambiar de grupo vuelve a la primera página; Alquimia entra en una sola.
+  await expect(pages).toHaveCount(0);
+  await expect(groups.getByRole("button", { name: /^Alquimia/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: /^Ácido · / })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /^Espada/ })).toHaveCount(0);
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await groups.getByRole("button", { name: /^Armaduras y escudos/ }).click();
+  await page.getByLabel("Tipo", { exact: true }).selectOption("shields");
+  await expect(page.getByRole("radio", { name: / · Escudo/ }).first()).toBeVisible();
+  await expect(page.getByRole("radio", { name: / · Armadura/ })).toHaveCount(0);
+
+  await groups.getByRole("button", { name: /^Venenos/ }).click();
+  await expect(page.getByLabel("Tipo", { exact: true })).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Buscar en la biblioteca" }).fill("araña Mediana");
+  await page.getByRole("radio", { name: /araña Mediana/ }).first().click();
+  await expect(page.getByText(/^Elegido:/)).toContainText("araña Mediana");
+  await next(page);
+  await expect(page.getByRole("heading", { name: "Opciones", level: 2 })).toBeVisible();
+  const axeEnd = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axeEnd.violations).toEqual([]);
 });

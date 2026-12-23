@@ -84,7 +84,19 @@ describe("archivo JSON", () => {
     expect(readDraft({ wizard: "material", form: {} })).toBeNull();
     expect(readDraft({ wizard: "material", form: {}, mat: {} })).not.toBeNull();
     expect(readDraft({ wizard: "poison", form: {} })).not.toBeNull();
+    expect(readDraft({ wizard: "otro", form: {} })).toBeNull();
     expect(readDraft(null)).toBeNull();
+  });
+
+  it("SV-09: los borradores de los asistentes viejos de material y de veneno se abren en el mundano", () => {
+    const mat = { code: "MITHRAL", composition: true };
+    const material = readDraft({ wizard: "material", form: { source: "manual", dcRow: "martialWeapon", price: "15" }, mat });
+    expect(material).toMatchObject({ wizard: "mundane", form: { source: "manual", dcRow: "martialWeapon", price: "15", withMaterial: true }, mat });
+    const item = { head: { id: 1984 } };
+    const poison = readDraft({ wizard: "poison", form: { item, quantity: "3", skillBonus: "12", poisonUse: true, alchemyLab: true, ignorado: 1 } });
+    expect(poison).toMatchObject({ wizard: "mundane", form: { source: "library", item, quantity: "3", skillBonus: "12", poisonUse: true, alchemyLab: true } });
+    expect(poison!.form).not.toHaveProperty("ignorado");
+    expect(readDraft({ wizard: "mundane", form: {}, mat: 3 })).toBeNull();
   });
 
   it("SV-08: el nombre del archivo no lleva acentos ni caracteres raros", () => {

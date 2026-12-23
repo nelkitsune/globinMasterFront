@@ -1,4 +1,5 @@
 import type { EditionCode } from "@/types/content";
+import type { CodexItem } from "@/types/codex";
 
 /** Número exacto (num/den) con su texto ya formateado por el servidor. */
 export interface CraftNum {
@@ -12,7 +13,7 @@ export type CraftMoney = CraftNum;
 
 export type CraftPeriod = "WEEK" | "DAY";
 export type CraftTools = "NORMAL" | "IMPROVISED" | "MASTERWORK";
-export type CraftMasterwork = "NONE" | "WEAPON" | "DOUBLE_WEAPON" | "AMMO" | "ARMOR" | "SHIELD";
+export type CraftMasterwork = "NONE" | "WEAPON" | "DOUBLE_WEAPON" | "AMMO" | "ARMOR" | "SHIELD" | "TOOL";
 export type CraftOutcome = "SUCCESS" | "NO_PROGRESS" | "RUIN" | "UNKNOWN";
 
 /** Pedido de cálculo de Artesanía (`CraftingDtos.MundaneRequest`). */
@@ -48,6 +49,8 @@ export interface MundaneCraftRequest {
    * (alquimia); sin la regla cargada, el resultado deja de ser oficial.
    */
   progressInGold?: boolean;
+  /** A mano, con `masterwork: "TOOL"`: cuánto cuesta de más la versión de gran calidad (R-MUN-34), en pc. */
+  masterworkPriceCp?: number;
 }
 
 // ------------------------------------------------------------------ materiales especiales (Etapa 5)
@@ -70,7 +73,10 @@ export interface MaterialRequest {
   kind?: MaterialKind;
   handling?: MaterialHandling;
   armorCategory?: MaterialArmorCategory;
-  /** Peso en libras ("4", "2,5"). */
+  /**
+   * Peso en libras ("4", "2,5"). Con un objeto de la biblioteca, cuánto pesa la parte hecha de ese material (no más
+   * que el objeto); sin valor, el objeto entero.
+   */
   weightLb?: string;
 }
 
@@ -94,6 +100,8 @@ export interface MaterialOption {
   targets: string[];
   /** El primer bonificador de mejora cuesta más (hierro frío). */
   firstEnhancement: boolean;
+  /** Tipos de objeto a los que se les cobra por libra (mithril y madera oscura en «cualquier objeto»). */
+  perPoundTargets: string[];
 }
 
 /** Fabricar un veneno (R-VEN): lo devuelve el cálculo mundano cuando el objeto es un veneno. */
@@ -114,6 +122,18 @@ export interface CraftRowInfo {
   dc: number | null;
   /** Fila que se elige a mano (objetos comunes por complejidad). */
   manual: boolean;
+  /** Tipos de gran calidad que admite la fila (R-MUN-18): ninguno en alquimia ni trampas. */
+  masterwork: CraftMasterwork[];
+  /** Lo que se fabrica con ella se puede reparar (no la alquimia, que se gasta al usarse). */
+  repairable: boolean;
+}
+
+/** Herramienta con versión de gran calidad en la biblioteca (R-MUN-34): el componente cuesta la diferencia. */
+export interface CraftMasterworkTool {
+  itemId: number;
+  name: string;
+  price: CraftMoney;
+  component: CraftMoney;
 }
 
 export interface CraftEstimate {
@@ -187,6 +207,8 @@ export interface MundaneCraftResult {
    * siguiente. Es la lectura de la herramienta (el libro no trata los lotes) y lo dice una nota.
    */
   batch: CraftBatch | null;
+  /** Solo con una herramienta que tiene versión de gran calidad en la biblioteca. */
+  masterworkTool: CraftMasterworkTool | null;
 }
 
 export interface CraftBatch {
@@ -199,6 +221,32 @@ export interface CraftBatch {
 export interface CraftOption {
   key: string;
   label: string;
+}
+
+/** Grupos de la lista de objetos mundanos para explorar (GET /api/crafting/mundane/items). */
+export type CatalogGroupCode = "WEAPONS" | "AMMO" | "ARMOR" | "ALCHEMY" | "POISON" | "TOOLS" | "OTHER";
+
+export interface CatalogSub {
+  code: string;
+  name: string;
+  count: number;
+}
+
+export interface CatalogGroup {
+  code: CatalogGroupCode;
+  name: string;
+  count: number;
+  subs: CatalogSub[];
+}
+
+/** Una página de la lista: `total` con el grupo pedido, `all` sin grupo; los conteos, con la búsqueda. */
+export interface MundaneCatalog {
+  items: CodexItem[];
+  total: number;
+  page: number;
+  size: number;
+  all: number;
+  groups: CatalogGroup[];
 }
 
 export interface MundaneCraftOptions {
@@ -266,7 +314,13 @@ export interface MagicStaffSpellRequest {
 
 export interface MagicEffectRequest {
   row: string;
-  value: number;
+  /** Sin valor solo con {@link spellId}: el nivel sale del conjuro. */
+  value?: number;
+  /** Efecto de conjuro: el conjuro de la biblioteca (el nivel sale de la clase elegida o de la de menor NL). */
+  spellId?: number;
+  spellClass?: string;
+  /** Efecto de conjuro a mano: el nombre, para la explicación. */
+  spellName?: string;
   casterLevel?: number;
   chargesPerDay?: number;
   duration?: string;

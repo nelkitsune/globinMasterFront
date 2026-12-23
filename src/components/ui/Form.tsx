@@ -1,5 +1,6 @@
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { InfoTip } from "./InfoTip";
 
 const controlBase =
   "w-full rounded-[var(--radius-control)] border bg-vellum px-3 text-ink placeholder:text-ink-faint " +
@@ -11,8 +12,10 @@ const controlState = (invalid?: boolean) =>
 
 type FieldProps = {
   label: string;
-  /** Texto de ayuda debajo del control. */
+  /** Texto corto debajo del control (límites: mínimo, máximo, formato). */
   hint?: ReactNode;
+  /** Explicación de qué va en el campo, en un botón «ⓘ» junto a la etiqueta. */
+  info?: ReactNode;
   error?: string | null;
   required?: boolean;
   /** Oculta la etiqueta visualmente (sigue disponible para lectores de pantalla). */
@@ -22,7 +25,7 @@ type FieldProps = {
 };
 
 /** Etiqueta + control + ayuda/error con los atributos de accesibilidad conectados. */
-export function Field({ label, hint, error, required, hideLabel, className, children }: FieldProps) {
+export function Field({ label, hint, info, error, required, hideLabel, className, children }: FieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -30,10 +33,21 @@ export function Field({ label, hint, error, required, hideLabel, className, chil
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className={cn("text-sm font-semibold text-ink", hideLabel && "sr-only")}>
-        {label}
-        {required ? <span className="ml-0.5 text-blood" aria-hidden="true">*</span> : null}
-      </label>
+      {info && !hideLabel ? (
+        // El ⓘ va fuera del <label>: tocarlo no tiene que enfocar el campo.
+        <div className="flex items-center gap-1">
+          <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold text-ink">
+            {label}
+            {required ? <span className="ml-0.5 text-blood" aria-hidden="true">*</span> : null}
+          </label>
+          <InfoTip labelId={`${id}-label`}>{info}</InfoTip>
+        </div>
+      ) : (
+        <label htmlFor={id} className={cn("text-sm font-semibold text-ink", hideLabel && "sr-only")}>
+          {label}
+          {required ? <span className="ml-0.5 text-blood" aria-hidden="true">*</span> : null}
+        </label>
+      )}
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (
         <p id={errorId} className="text-sm text-blood">

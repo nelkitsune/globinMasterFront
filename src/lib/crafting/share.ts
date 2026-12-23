@@ -1,6 +1,7 @@
 import type { MagicCraftRequest, MundaneCraftRequest } from "@/types/crafting";
 import type { ProjectKind } from "@/types/craftingCampaign";
 import type { WizardDraft, WizardKind } from "@/types/craftingStandalone";
+import { EMPTY_FORM, type CraftForm } from "@/lib/crafting/form";
 
 /**
  * Compartir y exportar un cálculo de fabricación (Etapa 7).
@@ -34,7 +35,12 @@ export interface ExportedDesign {
 }
 
 const KINDS: ProjectKind[] = ["MUNDANE", "MAGIC"];
-const WIZARDS: WizardKind[] = ["mundane", "material", "magic", "repair", "poison"];
+const WIZARDS: WizardKind[] = ["mundane", "magic", "repair"];
+/** Asistentes que ya no existen: sus borradores se abren en el mundano. */
+const LEGACY_WIZARDS = ["material", "poison"];
+/** Campos del asistente viejo de venenos que pasan tal cual al mundano. */
+const POISON_FIELDS: (keyof CraftForm)[] = ["item", "quantity", "skillBonus", "tools", "alchemyLab", "poisonUse", "period",
+  "raiseDc", "rollMode", "d20", "progressInGold"];
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -87,10 +93,26 @@ export function decodeShare(hash: string): SharePayload | null {
   };
 }
 
-/** El borrador del asistente, si tiene la forma esperada (uno viejo o roto se ignora). */
+/**
+ * El borrador del asistente, si tiene la forma esperada (uno roto se ignora). Los de los asistentes viejos se
+ * convierten al mundano: «Material especial» queda con la casilla del material marcada y «Veneno», con el veneno
+ * elegido de la biblioteca.
+ */
 export function readDraft(value: unknown): WizardDraft | null {
-  if (!isObject(value) || !WIZARDS.includes(value.wizard as WizardKind) || !isObject(value.form)) return null;
-  if (value.wizard === "material" && !isObject(value.mat)) return null;
+  if (!isObject(value) || !isObject(value.form)) return null;
+  const wizard = value.wizard as string;
+  if (wizard === "material") {
+    if (!isObject(value.mat)) return null;
+    return { wizard: "mundane", form: { ...EMPTY_FORM, ...(value.form as Partial<CraftForm>), withMaterial: true }, mat: value.mat as never };
+  }
+  if (wizard === "poison") {
+    const old = value.form as Record<string, unknown>;
+    const form: CraftForm = { ...EMPTY_FORM, source: "library" };
+    for (const k of POISON_FIELDS) if (k in old) (form as unknown as Record<string, unknown>)[k] = old[k];
+    return { wizard: "mundane", form };
+  }
+  if (!WIZARDS.includes(wizard as WizardKind) || LEGACY_WIZARDS.includes(wizard)) return null;
+  if (value.mat !== undefined && !isObject(value.mat)) return null;
   return value as unknown as WizardDraft;
 }
 

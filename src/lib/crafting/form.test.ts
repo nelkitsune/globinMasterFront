@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { CodexItem } from "@/types/codex";
-import { EMPTY_FORM, buildRequest, formatFraction, isMultiplier, needsComplexity, parseGp, parseIntIn, validateStep, type CraftForm } from "./form";
+import type { CraftRowInfo } from "@/types/crafting";
+import {
+  EMPTY_FORM,
+  allowsMasterwork,
+  allowsRepair,
+  buildRequest,
+  formatFraction,
+  isMultiplier,
+  isPoison,
+  masterworkKindsFor,
+  needsComplexity,
+  parseGp,
+  parseIntIn,
+  validateStep,
+  type CraftForm,
+} from "./form";
 
 function item(category: string, id = 7): CodexItem {
   return {
@@ -124,4 +139,47 @@ describe("fabricación: formulario de mundanos", () => {
     expect(buildRequest({ ...f, progressInGold: true })).toMatchObject({ progressInGold: true, quantity: 10 });
   });
 
+  /** FV-17..20: qué opciones admite cada objeto (gran calidad, reparar y veneno). */
+  const rows: CraftRowInfo[] = [
+    { key: "martialWeapon", name: "", skill: "craft.weapons", skillName: "", dc: 15, manual: false, masterwork: ["WEAPON", "DOUBLE_WEAPON", "AMMO"], repairable: true },
+    { key: "typical", name: "", skill: "craft.other", skillName: "", dc: 10, manual: true, masterwork: ["TOOL"], repairable: true },
+    { key: "acid", name: "", skill: "craft.alchemy", skillName: "", dc: 15, manual: false, masterwork: [], repairable: false },
+  ];
+  const poison = { ...item("CONSUMABLE", 1984), subtype: { code: "poison", name: "Veneno" } };
+  const tool = { ...item("GEAR", 1028), subtype: { code: "tool", name: "Herramienta" } };
+
+  it("FV-17: gran calidad en armas, armaduras y escudos; en herramientas solo con versión de gran calidad; nunca en venenos", () => {
+    expect(allowsMasterwork(form({ item: item("WEAPON") }))).toBe(true);
+    expect(allowsMasterwork(form({ item: tool }))).toBe(false);
+    expect(allowsMasterwork(form({ item: tool }), { tool: { itemId: 1029, name: "", price: { num: 5500, den: 1, text: "" }, component: { num: 5000, den: 1, text: "" } } })).toBe(true);
+    expect(allowsMasterwork(form({ item: poison }))).toBe(false);
+    const manual = (dcRow: string) => form({ source: "manual", dcRow });
+    expect(masterworkKindsFor(manual("martialWeapon"), rows, ["WEAPON", "TOOL"])).toEqual(["WEAPON"]);
+    expect(masterworkKindsFor(manual("typical"), rows, ["WEAPON", "TOOL"])).toEqual(["TOOL"]);
+    expect(allowsMasterwork(manual("acid"), { rows, available: ["WEAPON", "TOOL"] })).toBe(false);
+  });
+
+  it("FV-18: no se repara lo que se gasta al usarse (consumibles, alquimia, venenos)", () => {
+    expect(allowsRepair(form({ item: item("WEAPON") }))).toBe(true);
+    expect(allowsRepair(form({ item: item("CONSUMABLE") }))).toBe(false);
+    expect(allowsRepair(form({ item: poison }))).toBe(false);
+    expect(allowsRepair(form({ source: "manual", dcRow: "acid" }), rows)).toBe(false);
+    expect(allowsRepair(form({ source: "manual", dcRow: "typical" }), rows)).toBe(true);
+  });
+
+  it("FV-19: un veneno no pide la complejidad y su pedido solo lleva dosis y «uso de venenos»", () => {
+    expect(isPoison(poison)).toBe(true);
+    expect(needsComplexity(poison)).toBe(false);
+    const f = form({ item: poison, dcRow: "typical", masterwork: true, repair: true, size: "LARGE", quantity: "3", poisonUse: true, skillBonus: "12" });
+    expect(buildRequest(f)).toEqual({ edition: "PF1E", itemId: 1984, quantity: 3, poisonUse: true, skillBonus: 12 });
+    expect(validateStep("options", { ...f, quantity: "0" })).toEqual({ quantity: "quantityInvalid" });
+  });
+
+  it("FV-20: a mano, la herramienta de gran calidad manda cuánto cuesta de más", () => {
+    const f = form({ source: "manual", dcRow: "typical", price: "5", masterworkKind: "TOOL", masterworkPrice: "50", skillBonus: "4" });
+    expect(buildRequest(f)).toMatchObject({ masterwork: "TOOL", masterworkPriceCp: 5000 });
+    expect(validateStep("options", { ...f, masterworkPrice: "0" })).toEqual({ masterworkPrice: "masterworkPriceInvalid" });
+    expect(buildRequest({ ...f, masterworkPrice: "" })).toBeNull();
+    expect(buildRequest(form({ item: tool, dcRow: "typical", masterwork: true, skillBonus: "4" }))).toMatchObject({ masterwork: "WEAPON" });
+  });
 });

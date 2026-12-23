@@ -14,7 +14,6 @@ import { CurseWizard } from "./CurseWizard";
 import { CustomCrafting } from "./custom/CustomCrafting";
 import { MagicWizard } from "./MagicWizard";
 import { MundaneWizard } from "./MundaneWizard";
-import { PoisonWizard } from "./PoisonWizard";
 import { DesignList } from "./standalone/DesignList";
 import { DesignView } from "./standalone/DesignView";
 import { ProfileList } from "./standalone/ProfileList";
@@ -26,10 +25,8 @@ type Tab = "calc" | "designs" | "profiles" | "custom" | "rules";
 /** La categoría del asistente que abre cada borrador. */
 const CATEGORY_OF: Record<WizardKind, CraftCategory> = {
   mundane: "mundane",
-  material: "material",
   magic: "magic",
   repair: "repair",
-  poison: "poison",
 };
 
 /**
@@ -124,13 +121,11 @@ export function CraftingTool({ campaignId }: { campaignId: number | null; embedd
         {category === "magic" || category === "repair" ? (
           // La clave reinicia el asistente al pasar de crear a reparar o al abrir otro diseño.
           <MagicWizard key={key} repair={category === "repair"} onCategory={chooseCategory} {...wizardProps} />
-        ) : category === "poison" ? (
-          <PoisonWizard key={key} onCategory={chooseCategory} {...wizardProps} />
         ) : category === "cursed" ? (
           <CurseWizard key={key} onCategory={chooseCategory} />
         ) : (
           // «Material especial» usa el asistente mundano con el material obligatorio.
-          <MundaneWizard key={key} material={category === "material"} onCategory={chooseCategory} {...wizardProps} />
+          <MundaneWizard key={key} onCategory={chooseCategory} {...wizardProps} />
         )}
       </TabPanel>
       {!campaignId ? (

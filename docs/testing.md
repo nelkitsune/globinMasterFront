@@ -112,7 +112,7 @@ Proyectos de Playwright:
 | FV-14 | Fabricación: el multiplicador de tamaño de un arma (D-10) acepta enteros, decimales y fracciones (como el servidor), se valida en el paso de opciones y solo viaja fuera de Mediano | U |
 | FV-16 | Fabricación (mejoras, Etapa A): la cantidad viaja siempre y `progressInGold` solo si se marca | U |
 | MV-01..06 | Fabricación, `lib/crafting/magicForm`: validación por paso de cada forma de precio (conjuro de la biblioteca o a mano, bastón, arma/armadura con aptitudes, diseñador con efectos y espacio, objeto publicado), fabricante y tirada; el pedido lleva solo lo que corresponde (el anillo no manda `slotted`, la vista previa no manda el fabricante); multiplicador propio de 0 a 100 | U |
-| VN-01..03 | Fabricación, `lib/crafting/poisonForm`: validación por paso (veneno, bonificador, d20) y pedido con el objeto, el fabricante y «uso de venenos»; sin bonificador solo la vista previa (+0) | U |
+| VN-01..04 | *(Retirados en la revisión de UX de la fabricación, Etapa 1: `poisonForm` ya no existe. Los venenos se fabrican desde el asistente mundano; sus casos pasaron a FV-19 y OB-03)* | — |
 | VN-04 | Fabricación (mejoras, Etapa A): varias dosis y el progreso en po viajan al pedido; con 1 dosis y sin marcar, no; 0 dosis no pasa la validación | U |
 | MV-11 | Fabricación, `lib/crafting/magicForm`: metamagia con Intensificar (pide el nivel), munición a mano (precio de una unidad), arma doble de la biblioteca (deducida por la propiedad, con el segundo extremo) y reparación (sin fabricante, prisa ni mejora) | U |
 
@@ -139,6 +139,7 @@ Proyectos de Playwright:
 | WS-09..10 | Etapa 5: si la sesión anterior no se cerró y entra otro usuario (o nadie), se borran las ventanas de campaña, el combate y las tiradas locales del anterior; el mismo usuario las conserva. En `localStorage` queda solo el id del último usuario (`gm:sesion:usuario`), nunca el token | U |
 | TL-01..05 | Revisión de UX, Etapa 1: «Abrir» lleva a la página de la herramienta y «Abrir en…» es un desplegable con «Ventana flotante» y «Otra ventana» (con su ayuda); se cierra al elegir y con Escape (el foco vuelve al botón); sin «Abrir» dentro de la herramienta; ventana bloqueada da el aviso con enlace; el panel se corre para no salirse de la pantalla | C |
 | CH-01..04 | Revisión de UX, Etapa 2: cabecera de la campaña: sin portada no hay banner y el emblema va junto al título (con portada, la imagen); el director ve código, «Copiar», «Código nuevo», «Editar» y «Archivar» (archivada: sin código ni «Editar», con «Reactivar»); el jugador ve «Dejar la campaña»; la región «Herramientas de la campaña» está dentro de la cabecera, con iniciativa solo para el director | C |
+| TI-01..03 | Fabricación (UX, Etapa 2), `InfoTip`: el ⓘ de un campo se llama «Más información» y se describe con la etiqueta (buscar el campo por su etiqueta no encuentra el botón); abre y cierra con clic, Escape (devuelve el foco) y clic afuera; el límite del campo sigue como `hint` | C |
 | CC-01..02 | Revisión de UX, Etapa 3: tarjeta de campaña: sin portada no hay bloque de portada y va el emblema (con portada, la imagen); un solo enlace (el nombre) a la campaña, participantes como texto y la fecha de apertura | C |
 | FT-01 | Revisión de UX, Etapa 3: el pie tiene tres grupos con nombre (Campañas, Herramientas, Biblioteca) con los enlaces de `ROUTES`, y el aviso de Paizo | C |
 | KG-01 | Revisión de UX, Etapa 4: `kindGroupsOf`: PF1 tiene cuatro grupos con todos los tipos; D&D 5e, tres de un tipo | C |
@@ -167,18 +168,24 @@ Proyectos de Playwright:
 | CB-09..10 | `SpellStatBlock`: salvación y alcance vacíos muestran "Sin datos", nunca "Ninguna"; sin objetivo la fila no aparece; las listas de acceso se agrupan por tipo ("Dominio: Fuego 3, Sol 2 · Linaje: Efreeti 3") | C |
 | FV-10..13 | Fabricación: `Stepper` (paso actual, solo se vuelve a los visitados); asistente a mano con validación y el pedido completo al servidor; vista previa con lo que calculó el servidor; resultado con las partes no calculadas, reglas no oficiales y la regla de cada paso | C |
 | FV-15 | Fabricación: un arma de un tamaño que el libro no da muestra el aviso, valida el multiplicador y ofrece el sugerido (×4), que llega en el pedido; Grande no lo pide | C |
+| FV-17..20 | Fabricación (UX, Etapa 1), `lib/crafting/form`: gran calidad solo en armas, armaduras, escudos y herramientas con versión de gran calidad (a mano, según la fila); no se repara lo que se gasta; un veneno no pide la complejidad y su pedido lleva solo dosis y «uso de venenos»; la herramienta de gran calidad a mano manda el precio extra | U |
+| OB-01..04 | Fabricación (UX, Etapa 1), asistente mundano según el objeto: el ácido no ofrece gran calidad, material ni reparar; a mano, un objeto común ofrece solo la herramienta y pide el precio extra; un veneno de la biblioteca pide dosis y «uso de venenos» y muestra su CD; unas herramientas con versión de gran calidad la ofrecen con la diferencia y el mithril pide cuánto material lleva (con el peso del objeto, sin pasarlo) | C |
+| EX-01..05 | Fabricación (UX, Etapa 3), `ItemPicker` con `browse`: sin escribir pide la primera página y muestra los grupos con objetos («Todo» elegido, un grupo vacío no se ofrece); el grupo y el subgrupo («Tipo») van en el pedido y cambiar de grupo borra el subgrupo; la paginación pide la página siguiente y la anterior y reemplaza la lista; con una sola página no se muestra; el nombre filtra y elegir un objeto lo devuelve | C |
 | LT-01..04 | Fabricación (mejoras, Etapa A): la casilla del progreso en po aparece solo en Artesanía (alquimia) y llega en el pedido con la cantidad; el resultado dice cuántas unidades se terminan por período y lo que sobra; «Tirar d20» pide `1d20` al servidor, pasa el dado y lo anuncia; con un 429 no cambia la tirada | C |
 | MV-07..10 | Fabricación, objetos mágicos: varita a mano con fabricante y prisa (pedido completo); diseñador con dos efectos, espacio obligatorio, duración solo en el conjuro continuo y efectos parecidos; el paso de categoría cambia de asistente; resultado con requisitos y su estado, bloqueo, probabilidades de la prueba y regla de cada paso | C |
 | MW-01..02 | Fabricación, objeto maldito: valida las tiradas de d% y el NL, manda tipo, NL y tiradas; el funcionamiento intermitente pide la variedad y repite el pedido con las mismas tiradas | C |
-| MF-01..03 | Fabricación, material especial: el material es obligatorio en la categoría, pide la confirmación de qué está hecho y, a mano, el tipo y el peso, y va en el pedido; la piel de dragón no pide confirmación; el resultado muestra los efectos con su regla | C |
+| MF-01..03 | Fabricación, material especial (desde la UX, Etapa 1, una casilla del objeto mundano): con la casilla marcada el material es obligatorio, pide la confirmación de qué está hecho y, a mano, el tipo y el peso, y va en el pedido; la piel de dragón no pide confirmación; el resultado muestra los efectos con su regla | C |
 | MF-04..06 | Fabricación, `lib/crafting/materialForm`: validación (material, confirmación, tipo, peso), pedido con un objeto de la biblioteca (cabezas solo en un arma doble) y a mano (tipo, manejo o categoría y peso; tipo fijo en un objeto mágico) | U |
-| MW-03..04 | Resultado de la maldición (objeto de la Tabla 15-28 y tabla enlazados, requisitos, CD, malditos posibles) y el paso del veneno exige elegir uno | C |
+| MF-07..09 | Fabricación (UX, Etapa 1), `lib/crafting/materialForm`: qué objetos llevan material (armas, armaduras, escudos y equipo; no comida, consumibles ni alquimia); cuándo un material se cobra por libra, en el mismo orden que el servidor; con un objeto de la biblioteca el peso viaja solo por libra y no puede pasar el del objeto | U |
+| MW-03 | Resultado de la maldición (objeto de la Tabla 15-28 y tabla enlazados, requisitos, CD, malditos posibles). *(MW-04, el paso del asistente de venenos, se retiró con ese asistente en la UX, Etapa 1)* | C |
 | MV-12..13 | Fabricación: el asistente de reparación salta «Fabricante» y la prisa, valida el nivel intensificado y manda `repair` con la metamagia; el resultado de la reparación muestra componentes y tiempo, sin CD ni requisitos | C |
 | MV-14..16 | Fabricación (mejoras, Etapa B): un conjuro del bastón de la biblioteca viaja por id y clase sin pedir el nivel; las casillas del libro dan `missingRequirements` y los «otros requisitos» sin marcar, `missingPrereqs`; un diseño viejo abre su cantidad como filas; el asistente muestra los requisitos del libro como casillas | C |
 | MV-17..18 | Fabricación (mejoras, Etapa C): cuerpo a cuerpo o a distancia sale del manejo del arma de la biblioteca, de la munición o el arma doble, o del «Tipo de arma» a mano (solo entonces viaja `weaponUse`); el asistente filtra las aptitudes, avisa cuando no se sabe el tipo y descarta las elegidas que dejan de corresponder | C |
+| MV-19..20 | Fabricación (UX, Etapa 2): un efecto de conjuro arranca con «Buscar en la biblioteca»; con el conjuro elegido viaja `spellId` (y la clase) sin nivel, a mano viajan el nivel y el nombre, y un efecto de un diseño viejo (sin `source`) se abre a mano. El ⓘ del efecto se abre y explica la Tabla 15-29 | U/C |
 | FP-01..06 | Fabricación en campaña, `lib/crafting/campaign`: con el perfil, el pedido pierde el bonificador y los datos del fabricante (conserva la tirada y la metamagia); avance hacia abajo y horas de un objeto mágico; estados terminados y su tono; mapas «clave = número» de ida y vuelta | U |
 | CP-01..04 | Fabricación en campaña: el bloque «CONSTRUCCIÓN» sin perfil (solo texto) y comparado (estado de cada requisito y resumen); la lista con avance y horas abre el detalle; el inventario muestra «Quitar» solo al director | C |
 | SV-01..08 | Fabricación sin campaña, `lib/crafting/share`: el enlace (`#d=…`) va y vuelve con acentos; rechaza fragmentos rotos, de otra versión, edición o tipo, y bytes que no son UTF-8; un pedido demasiado largo no da enlace; el JSON exportado se importa igual; rechaza otro formato, otro tipo y archivos de más de 128 KB; un borrador con otra forma se descarta sin rechazar el diseño; nombre de archivo sin acentos | U |
+| SV-09 | Fabricación (UX, Etapa 1): los borradores de los asistentes viejos de material y de veneno se abren en el mundano (material con la casilla marcada; veneno con sus campos, sin los que sobran) | U |
 | DZ-01..07 | Fabricación sin campaña, componentes: sin sesión no se ofrece guardar y el enlace copiado queda a la vista; al elegir un perfil el servidor recalcula y el diseño se guarda con pedido, borrador y perfil; sin nombre no guarda, editando manda la versión o crea otro; la lista abre un diseño e importar un JSON abre el guardado; lista vacía; un diseño que ya no se calcula muestra el motivo y con borrador se edita; sin sesión las pestañas invitan a ingresar y con campaña no aparecen | C |
 | RZ-01..08 | Fabricador personalizado (D-44), `components/crafting/custom`: sin proveedor los asistentes llaman a los endpoints públicos y con `RulesetApiProvider` a los del conjunto; las reglas quitadas se ven siempre, también al calcular, y los id de las pestañas no chocan con los de la herramienta; un conjunto recibido no ofrece cambiar, quitar, agregar ni compartir; cambiar un valor manda `REPLACE` con los parámetros y quitar manda `DISABLE` con la versión; el editor muestra el valor oficial y el equivalente en po, y un JSON inválido no vuelve al formulario; compartir manda los jugadores elegidos; la lista separa propios y recibidos y crear abre el nuevo; una regla agregada se borra, no se «quita» | C |
 
@@ -277,6 +284,9 @@ Proyectos de Playwright:
 | FE-22 | Fabricación (mejoras, Etapa A): diez frascos de ácido a mano; la casilla de la dote de alquimia aparece; «Tirar d20» llena el campo con un dado del 1 al 20 y lo anuncia; el resultado dice cuántos se terminan por semana, con la nota de interpretación. Con axe | E |
 | FE-23 | Fabricación (mejoras, Etapa B): brazales de armadura +1 del libro; los requisitos aparecen como 3 casillas; con todo marcado menos *armadura de mago*, la CD es la de la vista previa + 5. Con axe en el paso del fabricante | E |
 | FE-24 | Fabricación (mejoras, Etapa C): el arco largo ofrece Distante y no Defensora; la espada larga, al revés (tablas 15-9 y 15-10). Con axe | E |
+| FE-25 | Fabricación (UX, Etapa 1): el ácido a mano no ofrece gran calidad, material ni reparar; las herramientas de artesano ofrecen la gran calidad por 50 po más (55 po) y reparar, y el mithril pide cuánto lleva (5 lb, el peso del objeto; con 2 lb, 1.005 po). FE-10 y FE-13 entran ahora por «Objeto mundano». Con axe | E |
+| FE-26 | Fabricación (UX, Etapa 2): un anillo con *Ver lo invisible* continuo elegido de la biblioteca (nivel 2, NL 3, 10 min/nivel: 18.000 po); el ⓘ del tipo de objeto se abre sin hover y se cierra con Escape. Con axe, también con el panel abierto | E |
+| FE-27 | Fabricación (UX, Etapa 3): la lista del paso «Objeto» aparece sin escribir y se pagina (la página 2 trae otros 20); Alquimia muestra el ácido en una sola página, sin paginación, y no las espadas; en Armaduras y escudos el tipo «Escudos» deja solo escudos; en Venenos se filtra por nombre, se elige la araña Mediana y se pasa a «Opciones». Con axe | E |
 
 ## 3. Resultados
 
@@ -377,6 +387,13 @@ Proyectos de Playwright:
 | 2026-12-22 (Revisión de UX, Etapa 4) | `npx playwright test` de `codex`, `contenido`, `mobile-a11y` y `navegacion` | ✅ **45 de 45** + 1 omitido |
 | 2026-12-22 (Revisión de UX, Etapa 5) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **383 tests en 68 archivos, 0 fallos** (DA-01, TB-01..02); lint, tsc y build sin errores |
 | 2026-12-22 (Revisión de UX, Etapa 5) | `npx playwright test` de `flujo-campana`, `personajes`, `fabricacion-personalizada`, `integracion`, `mobile-a11y` y `codex` | ✅ **43 de 43** + 1 omitido; Lighthouse: accesibilidad 100 en inicio, clases, portada de Pathfinder y fabricación (móvil y escritorio) |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 1) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **390 tests en 67 archivos, 0 fallos** (OB-01..04, FV-17..20, MF-07..09 y SV-09 nuevos; `poisonForm.test.ts` y MW-04 retirados); lint, tsc y build sin errores |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 1) | `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **25 de 25**: 24 en la primera corrida y FE-03 al repetirlo, después de corregir su selector (roto desde la UX, Etapa 5, por la pestaña «Mis reglas»). FE-25 nuevo, con axe |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 2) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **395 tests en 68 archivos, 0 fallos** (TI-01..03, MV-19..20 nuevos; MV-08 elige «Escribirlo a mano»); lint, tsc y build sin errores |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 2) | `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **26 de 26** (FE-26 nuevo, con axe). La primera corrida de las de campaña, diseños y reglas propias no arrancó por el error pasajero de Google Fonts; repetida, pasó |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 3) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **399 tests en 69 archivos, 0 fallos** (EX-01..04 nuevos; `MundaneWizard.test.tsx` usa la lista nueva); lint, tsc y build sin errores |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 3) | `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **27 de 27** (FE-27 nuevo, con axe) |
+| 2026-12-23 (Fabricación más intuitiva, Etapa 3, paginación) | `npm run lint` / `typecheck` / `npm test` / `build` y `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **400 tests en 69 archivos** (EX-03 reescrito, EX-05 nuevo); lint, tsc y build sin errores; E2E **27 de 27** |
 
 | Archivo | Casos |
 |---|---|
@@ -410,6 +427,7 @@ Proyectos de Playwright:
 | `components/workspace/FloatingWindow.test.tsx` | WS-05..07 |
 | `components/workspace/ToolLaunchButtons.test.tsx` | TL-01..05 |
 | `components/campaigns/CampaignHeader.test.tsx` | CH-01..04 |
+| `components/ui/InfoTip.test.tsx` | TI-01..03 |
 | `components/campaigns/CampaignCard.test.tsx` | CC-01..02 |
 | `components/layout/Footer.test.tsx` | FT-01 |
 | `components/codex/KindTabs.test.tsx` | KG-01, KT-01..03 |
@@ -442,18 +460,18 @@ Proyectos de Playwright:
 | `e2e/seguridad.spec.ts` | SH-07, SH-08 |
 | `e2e/teclado.spec.ts` | A11Y-01..04 |
 | `e2e/legal.spec.ts` | LG-03, LG-04 |
-| `lib/crafting/form.test.ts` | FV-01..09, FV-14, FV-16 |
-| `components/crafting/MundaneWizard.test.tsx` | FV-10..13, FV-15, LT-01..02 |
-| `lib/crafting/magicForm.test.ts` | MV-01..06, MV-11, MV-14..15, MV-17 |
-| `components/crafting/MagicWizard.test.tsx` | MV-07..10, MV-12..13, MV-16, MV-18 |
-| `lib/crafting/poisonForm.test.ts` | VN-01..04 |
+| `lib/crafting/form.test.ts` | FV-01..09, FV-14, FV-16..20 |
+| `components/crafting/MundaneWizard.test.tsx` | FV-10..13, FV-15, LT-01..02, MF-01..03, OB-01..04 |
+| `components/crafting/ItemPicker.test.tsx` | EX-01..05 |
+| `lib/crafting/magicForm.test.ts` | MV-01..06, MV-11, MV-14..15, MV-17, MV-19 |
+| `components/crafting/MagicWizard.test.tsx` | MV-07..10, MV-12..13, MV-16, MV-18, MV-20 |
 | `components/crafting/RollD20Button.test.tsx` | LT-03..04 |
-| `components/crafting/CurseWizard.test.tsx` | MW-01..04 |
-| `e2e/fabricacion.spec.ts` | FE-01..14, FE-22..23 |
+| `components/crafting/CurseWizard.test.tsx` | MW-01..03 |
+| `e2e/fabricacion.spec.ts` | FE-01..14, FE-22..27 |
 | `lib/crafting/campaign.test.ts` | FP-01..06 |
 | `components/crafting/campaign/CampaignCrafting.test.tsx` | CP-01..04 |
 | `e2e/fabricacion-campana.spec.ts` | FE-15..16 |
-| `lib/crafting/share.test.ts` | SV-01..08 |
+| `lib/crafting/share.test.ts` | SV-01..09 |
 | `components/crafting/standalone/standalone.test.tsx` | DZ-01..07 |
 | `e2e/fabricacion-diseños.spec.ts` | FE-17..19 |
 | `components/crafting/custom/custom.test.tsx` | RZ-01..08 |

@@ -13,6 +13,7 @@ import {
   EMPTY_STAFF_SPELL,
   HEIGHTEN,
   buildMagicRequest,
+  effectFromLibrary,
   isAmmunition,
   isDoubleWeapon,
   legacyOtherPrereqs,
@@ -108,9 +109,11 @@ export function MagicWizard({ onCategory, repair = false, onUse, useLabel, initi
 
   // Vista previa mientras se completa el asistente.
   const materials = options.data?.materials;
+  const effectRows = options.data?.effectRows;
+  const spellRows = useMemo(() => (effectRows ?? []).filter((r) => r.mode === "SPELL").map((r) => r.key), [effectRows]);
   const previewReq = useMemo(
-    () => JSON.stringify(buildMagicRequest(form, typeInfo, { preview: true, materials })),
-    [form, typeInfo, materials],
+    () => JSON.stringify(buildMagicRequest(form, typeInfo, { preview: true, materials, spellRows })),
+    [form, typeInfo, materials, spellRows],
   );
   useEffect(() => {
     const req = JSON.parse(previewReq);
@@ -139,12 +142,12 @@ export function MagicWizard({ onCategory, repair = false, onUse, useLabel, initi
   };
 
   const next = async () => {
-    const e = validateMagicStep(stepKey, form, typeInfo, materials);
+    const e = validateMagicStep(stepKey, form, typeInfo, materials, spellRows);
     setErrors(e);
     if (Object.values(e).some(Boolean)) return;
     if (steps[step + 1] === "result") {
       const req = buildMagicRequest(form, typeInfo, {
-        materials, prerequisites: preview?.prerequisites?.map((p) => p.key),
+        materials, spellRows, prerequisites: preview?.prerequisites?.map((p) => p.key),
       });
       if (!req) return;
       setCalculating(true);
@@ -201,7 +204,7 @@ export function MagicWizard({ onCategory, repair = false, onUse, useLabel, initi
         {stepKey === "item" ? (
           <div className="flex flex-col gap-5">
             {repair ? <Alert tone="info">{tm("repairIntro")}</Alert> : null}
-            <Field label={tm("type")} hint={typeInfo ? tm("typeHint", { feat: typeInfo.featLabel, cl: typeInfo.featCl, pricing: typeInfo.pricingLabel }) : undefined}
+            <Field label={tm("type")} info={t("info.magicType")} hint={typeInfo ? tm("typeHint", { feat: typeInfo.featLabel, cl: typeInfo.featCl, pricing: typeInfo.pricingLabel }) : undefined}
               error={err("type")} required className="max-w-md">
               {(p) => (
                 <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={form.type}
@@ -225,7 +228,7 @@ export function MagicWizard({ onCategory, repair = false, onUse, useLabel, initi
               <div className="flex flex-col gap-3">
                 <Checkbox label={tm("upgrade")} description={tm("upgradeHint")} checked={form.upgrade} onChange={(e) => set("upgrade", e.target.checked)} />
                 {form.upgrade ? (
-                  <Field label={tm("upgradeFrom")} hint={tm("upgradeFromHint")} error={err("upgradeFromGp")} required className="max-w-xs">
+                  <Field label={tm("upgradeFrom")} info={tm("upgradeFromHint")} error={err("upgradeFromGp")} required className="max-w-xs">
                     {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={form.upgradeFromGp} onChange={(e) => set("upgradeFromGp", e.target.value)} />}
                   </Field>
                 ) : null}
@@ -242,7 +245,7 @@ export function MagicWizard({ onCategory, repair = false, onUse, useLabel, initi
                 <Field label={tm("crafterCl")} error={err("crafterCl")} required>
                   {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.crafterCl} onChange={(e) => set("crafterCl", e.target.value)} />}
                 </Field>
-                <Field label={tm("skillBonus", { skills: typeInfo?.skills.map((s) => s.label).join(", ") ?? "" })} hint={tm("skillBonusHint")} error={err("skillBonus")} required>
+                <Field label={tm("skillBonus", { skills: typeInfo?.skills.map((s) => s.label).join(", ") ?? "" })} info={tm("skillBonusHint")} error={err("skillBonus")} required>
                   {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.skillBonus} onChange={(e) => set("skillBonus", e.target.value)} />}
                 </Field>
                 <Checkbox label={tm("hasFeat", { feat: typeInfo?.featLabel ?? "" })} checked={form.hasFeat} onChange={(e) => set("hasFeat", e.target.checked)} />
@@ -341,9 +344,10 @@ type SetFn = <K extends keyof MagicCraftForm>(key: K, value: MagicCraftForm[K]) 
 type ErrFn = (k: string) => string | null;
 
 function CasterLevelField({ form, set, err, hint, required }: { form: MagicCraftForm; set: SetFn; err: ErrFn; hint: string; required?: boolean }) {
+  const t = useTranslations("crafting");
   const tm = useTranslations("crafting.magic");
   return (
-    <Field label={tm("casterLevel")} hint={hint} error={err("casterLevel")} required={required}>
+    <Field label={tm("casterLevel")} info={t("info.casterLevel")} hint={hint} error={err("casterLevel")} required={required}>
       {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.casterLevel} onChange={(e) => set("casterLevel", e.target.value)} />}
     </Field>
   );
@@ -368,11 +372,11 @@ function SpellFields({ form, set, err, opts, locale }: { form: MagicCraftForm; s
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         {form.spellSource === "manual" ? (
-          <Field label={tm("spellLevel")} hint={type?.maxSpellLevel !== null && type?.maxSpellLevel !== undefined ? tm("spellLevelMax", { n: type.maxSpellLevel }) : undefined} error={err("spellLevel")} required>
+          <Field label={tm("spellLevel")} info={t("info.spellLevel")} hint={type?.maxSpellLevel !== null && type?.maxSpellLevel !== undefined ? tm("spellLevelMax", { n: type.maxSpellLevel }) : undefined} error={err("spellLevel")} required>
             {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={form.spellLevel} onChange={(e) => set("spellLevel", e.target.value)} />}
           </Field>
         ) : null}
-        <Field label={tm("spellClass")} hint={tm("spellClassHint")}>
+        <Field label={tm("spellClass")} info={tm("spellClassHint")}>
           {(p) => (
             <Select id={p.id} aria-describedby={p.describedBy} value={form.spellClass} onChange={(e) => set("spellClass", e.target.value)}>
               <option value="">{form.spellSource === "library" ? tm("spellClassLowest") : t("choose")}</option>
@@ -381,7 +385,7 @@ function SpellFields({ form, set, err, opts, locale }: { form: MagicCraftForm; s
           )}
         </Field>
         <CasterLevelField form={form} set={set} err={err} hint={tm("casterLevelSpellHint")} />
-        <Field label={tm("componentGp")} hint={tm("componentGpHint")} error={err("componentGp")}>
+        <Field label={tm("componentGp")} info={tm("componentGpHint")} error={err("componentGp")}>
           {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={form.componentGp} onChange={(e) => set("componentGp", e.target.value)} />}
         </Field>
         {form.spellSource === "manual" && type?.notPersonal ? (
@@ -591,7 +595,7 @@ function EnhancementFields({ form, set, err, opts, locale, errors }: {
       {form.baseSource === "library" ? (
         <ItemPicker value={form.baseItem} locale={locale} categories={[form.type]} label={tm("baseSearch")} onChange={(item) => set("baseItem", item)} />
       ) : (
-        <Field label={ammo ? tm("ammoUnitGp") : tm("baseItemGp")} hint={ammo ? tm("ammoUnitGpHint") : tm("baseItemGpHint")} error={err("baseItem")} required className="max-w-xs">
+        <Field label={ammo ? tm("ammoUnitGp") : tm("baseItemGp")} info={ammo ? tm("ammoUnitGpHint") : tm("baseItemGpHint")} error={err("baseItem")} required className="max-w-xs">
           {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={form.baseItemGp} onChange={(e) => set("baseItemGp", e.target.value)} />}
         </Field>
       )}
@@ -607,7 +611,7 @@ function EnhancementFields({ form, set, err, opts, locale, errors }: {
               onChange={(e) => { set("doubleWeapon", e.target.checked); if (e.target.checked) set("ammunition", false); }} />
           ) : null}
           {!form.ammunition && !form.doubleWeapon ? (
-            <Field label={tm("weaponRange")} hint={tm("weaponRangeHint")} className="max-w-xs">
+            <Field label={tm("weaponRange")} info={tm("weaponRangeHint")} className="max-w-xs">
               {(p) => (
                 <Select id={p.id} aria-describedby={p.describedBy} value={form.weaponRange}
                   onChange={(e) => set("weaponRange", e.target.value as MagicCraftForm["weaponRange"])}>
@@ -655,7 +659,7 @@ function EndFields({ legend, enhancement, abilityIds, onEnhancement, onAbilities
   const toggle = (id: number, on: boolean) => onAbilities(on ? [...abilityIds, id] : abilityIds.filter((x) => x !== id));
   const body = (
     <>
-      <Field label={tm("enhancement")} hint={tm("enhancementHint", { max: opts.maxEnhancement, effective: opts.maxEffective })} error={error} className="max-w-xs">
+      <Field label={tm("enhancement")} info={tm("enhancementInfo")} hint={tm("enhancementHint", { max: opts.maxEnhancement, effective: opts.maxEffective })} error={error} className="max-w-xs">
         {(p) => (
           <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={enhancement} onChange={(e) => onEnhancement(e.target.value)}>
             {Array.from({ length: opts.maxEnhancement + 1 }, (_, n) => <option key={n} value={String(n)}>+{n}</option>)}
@@ -739,11 +743,15 @@ function EffectsFields({ form, set, setEffect, err, opts, locale, slotted }: {
             {form.effects.map((x, i) => {
               const row = opts.effectRows.find((r) => r.key === x.row);
               const spell = row?.mode === "SPELL";
+              const lib = spell && effectFromLibrary(x);
               const valueLabel = !row ? tm("value") : tm(`valueLabel.${row.mode}`);
+              const classes = lib && x.spell ? x.spell.levels.filter((l) => l.kind === "CLASS"
+                && opts.spellClasses.some((c) => c.key === l.code)) : [];
+              const level = lib && x.spell ? staffLevelText(x.spell, x.spellClass ?? "", opts, tm) : null;
               return (
                 <div key={i} className="flex flex-col gap-3 rounded-[var(--radius-control)] border border-line p-3">
                   <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-                    <Field label={tm("effectRow", { n: i + 1 })} error={err(`effects.${i}.row`)} required>
+                    <Field label={tm("effectRow", { n: i + 1 })} info={t("info.effectRow")} error={err(`effects.${i}.row`)} required>
                       {(p) => (
                         <Select id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={x.row} onChange={(e) => setEffect(i, { row: e.target.value, chargesPerDay: "", duration: "", casterLevel: "" })}>
                           <option value="">{t("choose")}</option>
@@ -751,10 +759,44 @@ function EffectsFields({ form, set, setEffect, err, opts, locale, slotted }: {
                         </Select>
                       )}
                     </Field>
-                    <Field label={valueLabel} hint={row?.min ? tm("valueMin", { n: row.min }) : undefined} error={err(`effects.${i}.value`)} required>
-                      {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={x.value} onChange={(e) => setEffect(i, { value: e.target.value })} />}
-                    </Field>
+                    {!lib ? (
+                      <Field label={valueLabel} info={row ? t(`info.effectValue.${row.mode}`) : undefined} hint={row?.min ? tm("valueMin", { n: row.min }) : undefined} error={err(`effects.${i}.value`)} required>
+                        {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={x.value} onChange={(e) => setEffect(i, { value: e.target.value })} />}
+                      </Field>
+                    ) : null}
                   </div>
+                  {spell ? (
+                    <div className="flex flex-col gap-3">
+                      <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
+                        <legend className="mb-2 text-sm text-ink-soft">{tm("effectSpellSource", { n: i + 1 })}</legend>
+                        <Radio name={`efecto-${i}-origen`} value="library" checked={lib} onChange={() => setEffect(i, { source: "library" })} label={tm("staffSpellLibrary")} />
+                        <Radio name={`efecto-${i}-origen`} value="manual" checked={!lib} onChange={() => setEffect(i, { source: "manual", spell: null, spellClass: "" })} label={tm("staffSpellManual")} />
+                      </fieldset>
+                      {lib ? (
+                        <>
+                          <SpellPicker value={x.spell ?? null} locale={locale} onChange={(sp) => setEffect(i, { spell: sp, spellClass: "" })} />
+                          {err(`effects.${i}.spell`) ? <p className="text-sm text-blood">{err(`effects.${i}.spell`)}</p> : null}
+                          {x.spell ? (
+                            <div className="grid items-end gap-3 sm:grid-cols-2">
+                              <Field label={tm("effectSpellClass", { n: i + 1 })} info={tm("spellClassHint")}>
+                                {(p) => (
+                                  <Select id={p.id} value={x.spellClass ?? ""} onChange={(e) => setEffect(i, { spellClass: e.target.value })}>
+                                    <option value="">{tm("spellClassLowest")}</option>
+                                    {classes.map((c) => <option key={c.code} value={c.code}>{opts.spellClasses.find((o) => o.key === c.code)?.label ?? c.name}</option>)}
+                                  </Select>
+                                )}
+                              </Field>
+                              {level ? <p className="mb-2 text-sm text-ink-soft">{level}</p> : null}
+                            </div>
+                          ) : null}
+                        </>
+                      ) : (
+                        <Field label={tm("effectSpellName", { n: i + 1 })} className="max-w-md">
+                          {(p) => <Input id={p.id} value={x.spellName ?? ""} onChange={(e) => setEffect(i, { spellName: e.target.value })} />}
+                        </Field>
+                      )}
+                    </div>
+                  ) : null}
                   {spell ? (
                     <div className="grid gap-3 sm:grid-cols-3">
                       <Field label={tm("effectCl")} hint={tm("effectClHint")} error={err(`effects.${i}.casterLevel`)}>
@@ -781,7 +823,7 @@ function EffectsFields({ form, set, setEffect, err, opts, locale, slotted }: {
                     </div>
                   ) : null}
                   <div className="flex flex-wrap items-end gap-3">
-                    <Field className="min-w-48 flex-1" label={tm("customFactor")} hint={tm("customFactorHint")} error={err(`effects.${i}.customFactor`)}>
+                    <Field className="min-w-48 flex-1" label={tm("customFactor")} info={tm("customFactorHint")} error={err(`effects.${i}.customFactor`)}>
                       {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="decimal" value={x.customFactor} onChange={(e) => setEffect(i, { customFactor: e.target.value })} />}
                     </Field>
                     <Button variant="secondary" size="sm" className="mb-6" disabled={form.effects.length === 1}

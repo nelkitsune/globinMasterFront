@@ -14,7 +14,6 @@ import type { CampaignCalculation, CrafterProfile, ProjectDetail, ProjectKind } 
 import type { CraftCategory } from "../CategoryStep";
 import { MagicWizard } from "../MagicWizard";
 import { MundaneWizard } from "../MundaneWizard";
-import { PoisonWizard } from "../PoisonWizard";
 import { CraftReview } from "./CraftReview";
 
 type Draft = { kind: ProjectKind; req: MundaneCraftRequest | MagicCraftRequest; name: string };
@@ -113,7 +112,7 @@ export function NewProject({ campaignId, profiles, onCreated, dm = false }: {
       </Field>
       {profile && !profile.exists ? <Alert tone="info">{t("noProfile")}</Alert> : null}
       {rulesets.length ? (
-        <Field label={t("ruleset")} hint={t("rulesetHint")}>
+        <Field label={t("ruleset")} info={t("rulesetHint")}>
           {(f) => (
             <Select
               id={f.id}
@@ -158,15 +157,13 @@ export function NewProject({ campaignId, profiles, onCreated, dm = false }: {
         <div key={rulesetId ?? "oficial"}>
           {category === "magic" || category === "repair" ? (
             <MagicWizard key={category} repair={category === "repair"} onCategory={setCategory} onUse={use("MAGIC")} useLabel={useLabel} />
-          ) : category === "poison" ? (
-            <PoisonWizard onCategory={setCategory} onUse={use("MUNDANE")} useLabel={useLabel} />
           ) : category === "cursed" ? (
             <div className="flex flex-col gap-3">
               <Alert tone="info">{t("cursedNotProject")}</Alert>
               <div><Button variant="secondary" onClick={() => setCategory("mundane")}>{tc("back")}</Button></div>
             </div>
           ) : (
-            <MundaneWizard key={category} material={category === "material"} onCategory={setCategory} onUse={use("MUNDANE")} useLabel={useLabel} />
+            <MundaneWizard key={category} onCategory={setCategory} onUse={use("MUNDANE")} useLabel={useLabel} />
           )}
         </div>
         </RulesetApiProvider>
