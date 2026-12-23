@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./Icon";
 import { Spinner } from "./Feedback";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerText" | "subtle";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
@@ -17,6 +17,8 @@ const variants: Record<ButtonVariant, string> = {
   ghost: "text-ink-soft hover:bg-moss-50 hover:text-ink",
   subtle: "bg-moss-50 text-moss-800 hover:bg-moss-100",
   danger: "bg-blood text-vellum hover:bg-blood-deep",
+  /** Quitar o borrar dentro de una lista: rojo sin fondo, para no competir con la acción principal. */
+  dangerText: "text-blood hover:bg-blood-soft",
 };
 
 const sizes: Record<ButtonSize, string> = {

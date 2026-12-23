@@ -5,7 +5,7 @@ import { useId } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PageHeader, Select } from "@/components/ui";
-import { EDITIONS, editionBySlug, kindsOf, type CodexKind, type GameSystem } from "@/lib/codex/editions";
+import { EDITIONS, editionBySlug, kindGroupsOf, type CodexKind, type GameSystem } from "@/lib/codex/editions";
 import { KEEP_ON_EDITION_CHANGE, KEEP_ON_KIND_CHANGE, keepOnly, parseState, serializeState } from "@/lib/codex/filters";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/cn";
@@ -47,29 +47,59 @@ export function EditionSelector({ slug, kind }: { slug: string; kind: CodexKind 
   );
 }
 
-/** Pestañas de los tipos de la edición como enlaces (conservan el texto y los libros: misma edición). */
+/**
+ * Tipos de la edición agrupados por tema (Personaje, Magia, Equipo, Reglas). En escritorio, pestañas
+ * como enlaces; en el celular, un selector con los mismos grupos (las pestañas se cortaban). Cambiar de
+ * tipo conserva el texto y los libros: es la misma edición.
+ */
 export function KindTabs({ slug, kind }: { slug: string; kind: CodexKind }) {
   const t = useTranslations("codex");
+  const router = useRouter();
   const search = useSearchParams();
+  const selectId = useId();
+  const groups = kindGroupsOf(editionBySlug(slug)!.code);
+  const href = (k: CodexKind) => listHref(slug, k, new URLSearchParams(search.toString()), KEEP_ON_KIND_CHANGE);
   return (
-    <nav aria-label={t("kindsLabel")} className="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]">
-      {kindsOf(editionBySlug(slug)!.code).map((k) => {
-        const active = k === kind;
-        return (
-          <Link
-            key={k}
-            href={listHref(slug, k, new URLSearchParams(search.toString()), KEEP_ON_KIND_CHANGE)}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "whitespace-nowrap border-b-2 px-4 py-2.5 font-semibold transition-colors",
-              active ? "border-moss-600 text-moss-800" : "border-transparent text-ink-soft hover:text-ink"
-            )}
-          >
-            {t(`kinds.${k}`)}
-          </Link>
-        );
-      })}
-    </nav>
+    <>
+      <div className="flex flex-col gap-1.5 lg:hidden">
+        <label htmlFor={selectId} className="text-sm font-semibold text-ink-soft">{t("kindsLabel")}</label>
+        <Select id={selectId} value={kind} onChange={(e) => router.push(href(e.target.value as CodexKind))}>
+          {groups.map(({ group, kinds }) => (
+            <optgroup key={group} label={t(`kindGroups.${group}`)}>
+              {kinds.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
+            </optgroup>
+          ))}
+        </Select>
+      </div>
+      <nav aria-label={t("kindsLabel")} className="hidden flex-wrap items-end gap-y-2 shadow-[inset_0_-1px_0_var(--color-line)] lg:flex">
+        {groups.map(({ group, kinds }, i) => (
+          <div key={group} className={cn("flex flex-col", i > 0 && "ml-2 border-l border-line pl-2")}>
+            <span id={`${selectId}-${group}`} className="px-3 text-[0.7rem] font-semibold uppercase tracking-wide text-ink-faint">
+              {t(`kindGroups.${group}`)}
+            </span>
+            <ul aria-labelledby={`${selectId}-${group}`} className="flex">
+              {kinds.map((k) => {
+                const active = k === kind;
+                return (
+                  <li key={k}>
+                    <Link
+                      href={href(k)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "block whitespace-nowrap border-b-2 px-3 py-2 font-semibold transition-colors",
+                        active ? "border-moss-600 text-moss-800" : "border-transparent text-ink-soft hover:text-ink"
+                      )}
+                    >
+                      {t(`kinds.${k}`)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </>
   );
 }
 

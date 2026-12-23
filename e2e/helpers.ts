@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export const PASSWORD = "Prueba1234!";
 
@@ -25,4 +25,10 @@ export async function login(page: Page, user: E2EUser, password = PASSWORD) {
   await page.getByLabel("Email").fill(user.email);
   await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.locator("form").getByRole("button", { name: "Iniciar sesión" }).click();
+}
+
+/** Abre una herramienta en una ventana desde el desplegable «Abrir en…» de su grupo (revisión de UX, Etapa 1). */
+export async function openIn(group: Locator, option: "Ventana flotante" | "Otra ventana") {
+  await group.getByRole("button", { name: "Abrir en…" }).click();
+  await group.getByRole("button", { name: new RegExp(`^${option}`) }).click();
 }

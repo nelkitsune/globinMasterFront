@@ -93,6 +93,7 @@ export const ROUTES = {
     /** Introducción del capítulo de dotes del libro básico, con la Tabla 5-1 enlazada a cada dote. */
     featsIntro: `${PF}/dotes/introduccion`,
     rules: `${PF}/reglas`,
+    classes: `${PF}/clases`,
     rule: (id: Id) => `${PF}/reglas/${id}`,
     items: `${PF}/objetos`,
     item: (id: Id) => `${PF}/objetos/${id}`,

@@ -788,8 +788,6 @@
     "leaveDescription": "You will stop seeing it. To come back, the GM has to share the code with you again.",
     "left": "You left {name}.",
     "copyFailed": "Could not copy. Select the code and copy it manually.",
-    "participants": "Participants",
-    "participantsAria": "Participants of {name}",
     "toolsTitle": "Campaign tools",
     "toolsNote": "The combat is saved in the campaign. Rolls are shared with the whole table; only you see the secret ones.",
     "toolsNotePlayer": "Roll with your character: the whole table sees the rolls."
@@ -827,10 +825,12 @@
     "editionLocked": "The edition was chosen when the campaign was created and can't be changed."
   },
   "members": {
+    "removeShort": "Remove",
+    "transferShort": "Hand over",
     "you": "(you)",
     "gameMaster": "Game master",
     "joinedOn": "Joined on {date}",
-    "transferTo": "Hand the campaign over to {name}",
+    "transferTo": "Hand over the campaign to {name}",
     "removeFromCampaign": "Remove {name} from the campaign",
     "removeTitle": "Remove {name}?",
     "removeDescription": "They stop seeing the campaign. They can join again with the invite code.",
@@ -842,6 +842,7 @@
     "transferred": "{name} now runs the campaign."
   },
   "characters": {
+    "removeShort": "Remove",
     "removed": "{name} is no longer part of the campaign.",
     "removeError": "The character could not be removed.",
     "npc": "Non-player character",
@@ -1113,16 +1114,13 @@
   "dashboard": {
     "greeting": "Hi, {name}",
     "description": "Your campaigns and tools for the next session.",
-    "recentTitle": "Pick up where you left off",
-    "recentEmpty": "When you open a campaign, it will show up here so you can get back quickly.",
+    "campaignsTitle": "Your campaigns",
     "openedAt": "Opened on {date}",
-    "activeTitle": "Active campaigns",
     "viewAll": "See all",
     "activeEmptyTitle": "You have no active campaigns",
     "activeEmptyDescription": "Create one to run it or join your group's with the invite code.",
     "toolsTitle": "Table tools",
-    "libraryLine": "Reference library:",
-    "archived": "Archived"
+    "libraryLine": "Reference library:"
   },
   "toolsPage": {
     "title": "Tools",
@@ -1227,9 +1225,12 @@
     "move": "Move {title}. Arrow keys move it; Shift and the arrow keys resize it.",
     "resize": "Resize {title}",
     "minimizedBar": "Minimized windows",
-    "openHere": "On the page",
+    "open": "Open",
+    "openIn": "Open in…",
     "openFloating": "Floating window",
     "openWindow": "New window",
+    "openFloatingHint": "On top of the page you're using.",
+    "openWindowHint": "To keep it on another monitor.",
     "launchLabel": "Open {title}",
     "popupBlocked": "The browser blocked the new window. Allow pop-ups for this site or use the link.",
     "popupLink": "Open {title} in a new tab",
@@ -1719,6 +1720,12 @@
       "skills": "Skills"
     },
     "kindsLabel": "Content type",
+    "kindGroups": {
+      "character": "Character",
+      "magic": "Magic",
+      "equipment": "Equipment",
+      "rules": "Rules"
+    },
     "descriptions": {
       "spells": "Official spells, filtered by class, level, school, descriptor and book.",
       "feats": "Official feats, filtered by type, prerequisites and book.",
@@ -2248,7 +2255,7 @@
       "designs": "Designs",
       "profiles": "Profiles",
       "rules": "Rules",
-      "custom": "Custom"
+      "custom": "My rules"
     },
     "stepsLabel": "Crafting steps",
     "steps": {

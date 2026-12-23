@@ -93,9 +93,9 @@ export function CharactersPanel({ campaignId, isOwner, active: campaignActive, u
           {list.map((l) => {
             const d = details[l.characterId];
             return (
-              <li key={l.id} className="flex items-center gap-4 px-4 py-3">
+              <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                 <CharacterAvatar name={l.characterName} imageUrl={l.imageUrl} />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[10rem] flex-1">
                   <p className="flex flex-wrap items-center gap-2">
                     <Link href={ROUTES.campaignCharacter(campaignId, l.characterId)} className="truncate font-display text-lg font-bold text-ink underline-offset-2 hover:text-moss-800 hover:underline">
                       {l.characterName}
@@ -115,9 +115,11 @@ export function CharactersPanel({ campaignId, isOwner, active: campaignActive, u
                   </dl>
                 ) : null}
                 {isOwner ? (
-                  <div className="flex shrink-0 gap-0.5">
+                  <div className="ml-auto flex shrink-0 gap-0.5">
                     {d ? <IconButton icon="edit" size="sm" label={t("edit", { name: l.characterName })} onClick={() => { setEditing(d); setFormOpen(true); }} /> : null}
-                    <IconButton icon="trash" size="sm" variant="danger" label={t("removeFromCampaign", { name: l.characterName })} onClick={() => setRemoving({ id: l.characterId, name: l.characterName })} />
+                    <Button size="sm" variant="dangerText" icon="minus" aria-label={t("removeFromCampaign", { name: l.characterName })} onClick={() => setRemoving({ id: l.characterId, name: l.characterName })}>
+                      {t("removeShort")}
+                    </Button>
                   </div>
                 ) : null}
               </li>

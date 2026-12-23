@@ -57,3 +57,18 @@ export function isTypeKind(kind: CodexKind): kind is CodexTypeKind {
 export function kindsOf(edition: EditionCode): readonly CodexKind[] {
   return edition === "PF1E" ? CODEX_KINDS : BASE_KINDS;
 }
+
+/** Grupos de tipos de la biblioteca, en el orden en que se muestran (textos en codex.kindGroups.<grupo>). */
+export type KindGroup = "character" | "magic" | "equipment" | "rules";
+export const KIND_GROUPS: readonly { group: KindGroup; kinds: readonly CodexKind[] }[] = [
+  { group: "character", kinds: ["classes", "races", "skills", "feats", "abilities"] },
+  { group: "magic", kinds: ["spells"] },
+  { group: "equipment", kinds: ["items"] },
+  { group: "rules", kinds: ["rules", "templates", "tables"] },
+];
+
+/** Grupos con los tipos que tiene la edición; un grupo sin tipos no aparece. */
+export function kindGroupsOf(edition: EditionCode): { group: KindGroup; kinds: CodexKind[] }[] {
+  const has = kindsOf(edition);
+  return KIND_GROUPS.map(({ group, kinds }) => ({ group, kinds: kinds.filter((k) => has.includes(k)) })).filter((g) => g.kinds.length > 0);
+}

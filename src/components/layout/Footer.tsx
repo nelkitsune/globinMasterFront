@@ -5,15 +5,11 @@ import { ROUTES } from "@/lib/routes";
 import { PrivacyChoicesButton } from "@/components/ads/PrivacyChoicesButton";
 import { BrandMark } from "./BrandMark";
 
-/** Accesos del pie, en el mismo orden que la barra principal. Los textos salen de nav.<clave>. */
-const FOOTER_LINKS = [
-  [ROUTES.campaigns, "myCampaigns"],
-  [ROUTES.tools.initiative, "initiativeTool"],
-  [ROUTES.tools.index, "tools"],
-  [ROUTES.library.index, "library"],
-  [ROUTES.pf.rules, "rules"],
-  [ROUTES.pf.feats, "feats"],
-  [ROUTES.pf.spells, "spells"],
+/** Accesos del pie, agrupados como la barra principal. Los textos salen de nav.<clave>. */
+const FOOTER_GROUPS = [
+  ["campaigns", [[ROUTES.campaigns, "myCampaigns"]]],
+  ["tools", [[ROUTES.tools.initiative, "initiativeTool"], [ROUTES.tools.dice, "diceTool"], [ROUTES.tools.crafting, "craftingTool"]]],
+  ["library", [[ROUTES.pf.spells, "spells"], [ROUTES.pf.feats, "feats"], [ROUTES.pf.classes, "classes"], [ROUTES.pf.rules, "rules"], [ROUTES.library.homebrew, "homebrew"]]],
 ] as const;
 
 /** Enlaces legales del pie. Los nombres salen de legal.docs.<slug>.name. */
@@ -25,7 +21,7 @@ export default async function Footer() {
   const legal = await getTranslations("legal");
   return (
     <footer className="mt-16 border-t border-line bg-paper">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div className="flex items-center gap-2.5 text-moss-700">
           <BrandMark size={24} />
           <div>
@@ -33,12 +29,17 @@ export default async function Footer() {
             <p className="text-sm text-ink-faint">{t("tagline")}</p>
           </div>
         </div>
-        <nav aria-label={t("navLabel")}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink-soft">
-            {FOOTER_LINKS.map(([href, key]) => (
-              <li key={href}><Link className="hover:text-moss-700" href={href}>{nav(key)}</Link></li>
-            ))}
-          </ul>
+        <nav aria-label={t("navLabel")} className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-10">
+          {FOOTER_GROUPS.map(([group, links]) => (
+            <div key={group}>
+              <p id={`pie-${group}`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">{nav(group)}</p>
+              <ul aria-labelledby={`pie-${group}`} className="flex flex-col gap-1.5 text-sm font-semibold text-ink-soft">
+                {links.map(([href, key]) => (
+                  <li key={href}><Link className="hover:text-moss-700" href={href}>{nav(key)}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
       <div className="border-t border-line">

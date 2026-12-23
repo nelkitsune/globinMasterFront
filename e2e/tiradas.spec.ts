@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { newUser, register } from "./helpers";
+import { newUser, openIn, register } from "./helpers";
 
 /** Etapa 4 de la reforma: gestor de tiradas, tiradas grupales y tiradas secretas. */
 
@@ -62,7 +62,7 @@ test("RF4-01 sin sesión: se tira en la página, en una ventana flotante y en ot
   // Ventana independiente: lo que tira llega a la principal.
   const [popup] = await Promise.all([
     context.waitForEvent("page"),
-    page.getByRole("group", { name: "Abrir Gestor de tiradas" }).getByRole("button", { name: "Otra ventana" }).click(),
+    openIn(page.getByRole("group", { name: "Abrir Gestor de tiradas" }), "Otra ventana"),
   ]);
   await expect(popup).toHaveURL(/\/ventana\/tiradas$/);
   await roll(popup, "1d100", "Botín");
@@ -70,7 +70,7 @@ test("RF4-01 sin sesión: se tira en la página, en una ventana flotante y en ot
   await expect(page.getByRole("article", { name: "Botín" })).toBeVisible();
 
   // Ventana flotante: ve el mismo historial y lo que tira aparece en la página y en la otra ventana.
-  await page.getByRole("group", { name: "Abrir Gestor de tiradas" }).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(page.getByRole("group", { name: "Abrir Gestor de tiradas" }), "Ventana flotante");
   const floating = page.getByRole("dialog", { name: "Gestor de tiradas" });
   await expect(floating.getByRole("article", { name: "Trepar" })).toBeVisible();
   await expect(floating.getByRole("article", { name: "Botín" })).toBeVisible();

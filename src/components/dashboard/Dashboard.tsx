@@ -2,47 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { getMyCampaignsFiltered, getRecentCampaigns, type Campaign } from "@/api/campaignsApi";
 import { useAsync } from "@/hooks/useAsync";
-import { INTL_TAG, type AppLocale } from "@/i18n/config";
 import { ROUTES } from "@/lib/routes";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Badge, Button, EmptyState, ErrorState, Icon, Skeleton, toast } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Icon, Skeleton, toast } from "@/components/ui";
 import { ToolCards } from "@/components/workspace/ToolCards";
 import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import { CampaignFormModal } from "@/components/campaigns/CampaignFormModal";
 import { JoinCampaignModal } from "@/components/campaigns/JoinCampaignModal";
 
 const ACTIVE_LIMIT = 6;
-const RECENT_LIMIT = 4;
+const RECENT_LIMIT = 6;
 
-function RecentCampaigns({ items, dateFormat }: { items: Campaign[]; dateFormat: Intl.DateTimeFormat }) {
-  const t = useTranslations("dashboard");
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((c) => (
-        <li key={c.id}>
-          <Link
-            href={ROUTES.campaign(c.id)}
-            className="flex h-full flex-col gap-1 rounded-[var(--radius-card)] border border-line bg-paper p-4 transition-colors hover:border-moss-400 hover:bg-vellum"
-          >
-            <span className="flex items-start justify-between gap-2">
-              <span className="font-display text-lg font-bold leading-tight">{c.name}</span>
-              {!c.active ? <Badge>{t("archived")}</Badge> : null}
-            </span>
-            {c.game_system ? <span className="text-sm italic text-ink-faint">{c.game_system}</span> : null}
-            {c.lastOpenedAt ? (
-              <span className="mt-auto pt-1 text-xs text-ink-faint">
-                {t("openedAt", { date: dateFormat.format(new Date(c.lastOpenedAt)) })}
-              </span>
-            ) : null}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+/**
+ * Las activas en el orden en que se usan: primero las abiertas hace menos (con su fecha), después
+ * el resto. Las recientes archivadas no van: Inicio es para la próxima sesión.
+ */
+export function orderCampaigns(active: Campaign[], recent: Campaign[]): Campaign[] {
+  const opened = new Map(recent.map((c, i) => [c.id, { i, at: c.lastOpenedAt }]));
+  return active
+    .map((c) => ({ ...c, lastOpenedAt: opened.get(c.id)?.at ?? c.lastOpenedAt ?? null }))
+    .sort((a, b) => (opened.get(a.id)?.i ?? Infinity) - (opened.get(b.id)?.i ?? Infinity));
 }
 
 function SectionTitle({ id, children, action }: { id: string; children: ReactNode; action?: ReactNode }) {
@@ -55,7 +38,7 @@ function SectionTitle({ id, children, action }: { id: string; children: ReactNod
 }
 
 /**
- * Inicio con sesión: campañas primero (las últimas abiertas y las activas), después las
+ * Inicio con sesión: campañas primero (las activas, las abiertas hace menos adelante), después las
  * herramientas de mesa y, al final y discreta, la biblioteca.
  * `fallback` es la portada: se muestra si resulta que la sesión ya no es válida.
  */
@@ -63,7 +46,6 @@ export function Dashboard({ fallback }: { fallback: ReactNode }) {
   const t = useTranslations("dashboard");
   const tc = useTranslations("campaigns");
   const tn = useTranslations("nav");
-  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const hydrated = useAuthStore((s) => s.hydrated);
@@ -74,11 +56,11 @@ export function Dashboard({ fallback }: { fallback: ReactNode }) {
   const enabled = hydrated && isAuthenticated;
   const recent = useAsync(() => getRecentCampaigns(RECENT_LIMIT), [], { enabled });
   const active = useAsync(() => getMyCampaignsFiltered("active"), [], { enabled });
-  const dateFormat = useMemo(() => new Intl.DateTimeFormat(INTL_TAG[locale], { day: "numeric", month: "short" }), [locale]);
 
   if (hydrated && !isAuthenticated) return <>{fallback}</>;
 
-  const activeList = active.data ?? [];
+  // Si fallan las recientes, igual se muestran las activas (sin orden por uso).
+  const campaigns = orderCampaigns(active.data ?? [], recent.data ?? []);
 
   return (
     <div className="flex flex-col gap-12">
@@ -95,26 +77,9 @@ export function Dashboard({ fallback }: { fallback: ReactNode }) {
         </div>
       </header>
 
-      <section aria-labelledby="dash-recientes">
-        <SectionTitle id="dash-recientes">{t("recentTitle")}</SectionTitle>
-        {!enabled || recent.loading ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-24" />)}
-          </div>
-        ) : recent.error ? (
-          <ErrorState message={recent.error} onRetry={recent.reload} />
-        ) : (recent.data ?? []).length === 0 ? (
-          <p className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-vellum/60 px-4 py-5 text-ink-soft">
-            {t("recentEmpty")}
-          </p>
-        ) : (
-          <RecentCampaigns items={recent.data ?? []} dateFormat={dateFormat} />
-        )}
-      </section>
-
-      <section aria-labelledby="dash-activas">
+      <section aria-labelledby="dash-campanas">
         <SectionTitle
-          id="dash-activas"
+          id="dash-campanas"
           action={
             <Link href={ROUTES.campaigns} className="inline-flex items-center gap-1 font-semibold text-moss-700 hover:underline">
               {t("viewAll")}
@@ -122,15 +87,15 @@ export function Dashboard({ fallback }: { fallback: ReactNode }) {
             </Link>
           }
         >
-          {t("activeTitle")}
+          {t("campaignsTitle")}
         </SectionTitle>
-        {!enabled || active.loading ? (
+        {!enabled || active.loading || recent.loading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-64" />)}
+            {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-36" />)}
           </div>
         ) : active.error ? (
           <ErrorState message={active.error} onRetry={active.reload} />
-        ) : activeList.length === 0 ? (
+        ) : campaigns.length === 0 ? (
           <EmptyState
             icon="flag"
             headingLevel={3}
@@ -145,7 +110,7 @@ export function Dashboard({ fallback }: { fallback: ReactNode }) {
           />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {activeList.slice(0, ACTIVE_LIMIT).map((c) => (
+            {campaigns.slice(0, ACTIVE_LIMIT).map((c) => (
               <li key={c.id}>
                 <CampaignCard c={c} isOwner={c.ownerId === user?.id} headingLevel={3} />
               </li>

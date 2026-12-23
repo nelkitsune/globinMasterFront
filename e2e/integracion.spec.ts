@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { newUser, register } from "./helpers";
+import { newUser, openIn, register } from "./helpers";
 
 /** Etapa 5 de la reforma: integración de punta a punta, rutas, cambio de usuario y compatibilidad. */
 
@@ -70,8 +70,7 @@ test("RF5-01 una partida completa: personajes, notas, combate, tiradas en ventan
   await dm.page.goto(`/campanas/${id}`);
   const [popup] = await Promise.all([
     dm.context.waitForEvent("page"),
-    dm.page.getByRole("region", { name: "Herramientas de la campaña" }).getByRole("group", { name: /Abrir Gestor de iniciativa/ })
-      .getByRole("button", { name: "Otra ventana" }).click(),
+    openIn(dm.page.getByRole("region", { name: "Herramientas de la campaña" }).getByRole("group", { name: /Abrir Gestor de iniciativa/ }), "Otra ventana"),
   ]);
   await expect(popup).toHaveURL(new RegExp(`/ventana/iniciativa\\?campana=${id}$`));
   await popup.getByRole("button", { name: "Agregar al combate" }).first().click();
@@ -82,7 +81,7 @@ test("RF5-01 una partida completa: personajes, notas, combate, tiradas en ventan
   await expect(popup.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
 
   // Tirada desde la ventana flotante de tiradas: queda marcada con la ronda del combate.
-  await diceGroup(dm.page).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(diceGroup(dm.page), "Ventana flotante");
   const floating = dm.page.getByRole("dialog", { name: /Gestor de tiradas/ });
   await floating.getByRole("textbox", { name: /^Fórmula/ }).fill("1d20+4");
   await floating.getByRole("textbox", { name: /Situación/ }).fill("Ataque del guardián");
@@ -157,7 +156,7 @@ test("RF5-03 si la sesión vence y entra otra persona, no ve las ventanas ni las
   const name = `Secreta ${a.user.username.slice(-5)}`;
   const { id } = await campaignWith(a.page, name);
   await a.page.goto(`/campanas/${id}`);
-  await diceGroup(a.page).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(diceGroup(a.page), "Ventana flotante");
   await expect(a.page.getByRole("dialog", { name: /Gestor de tiradas/ })).toContainText(name);
   expect(await a.page.evaluate(() => localStorage.getItem("gm:ventanas"))).toContain(`"campaignId":${id}`);
 
@@ -204,7 +203,7 @@ test("RF5-04 código nuevo, quitar jugadores, dejar la campaña y reactivarla", 
 
   // p1 abre una ventana flotante de la campaña y después la deja: la ventana se cierra.
   await p1.page.goto(`/campanas/${id}`);
-  await diceGroup(p1.page).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(diceGroup(p1.page), "Ventana flotante");
   await expect(p1.page.getByRole("dialog", { name: /Gestor de tiradas/ })).toBeVisible();
   // Minimizada, para que no tape el botón: sigue abierta en la barra de ventanas.
   await p1.page.getByRole("button", { name: /^Minimizar/ }).click();

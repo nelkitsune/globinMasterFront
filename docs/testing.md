@@ -137,6 +137,14 @@ Proyectos de Playwright:
 | FC-08 | Estados de `useAsync`: carga, error con reintento, recarga al cambiar el idioma y dato inicial del servidor sin repetir la primera carga | C |
 | WS-08 | Etapa 5: dejar una campaña cierra solo sus ventanas flotantes | U |
 | WS-09..10 | Etapa 5: si la sesión anterior no se cerró y entra otro usuario (o nadie), se borran las ventanas de campaña, el combate y las tiradas locales del anterior; el mismo usuario las conserva. En `localStorage` queda solo el id del último usuario (`gm:sesion:usuario`), nunca el token | U |
+| TL-01..05 | Revisión de UX, Etapa 1: «Abrir» lleva a la página de la herramienta y «Abrir en…» es un desplegable con «Ventana flotante» y «Otra ventana» (con su ayuda); se cierra al elegir y con Escape (el foco vuelve al botón); sin «Abrir» dentro de la herramienta; ventana bloqueada da el aviso con enlace; el panel se corre para no salirse de la pantalla | C |
+| CH-01..04 | Revisión de UX, Etapa 2: cabecera de la campaña: sin portada no hay banner y el emblema va junto al título (con portada, la imagen); el director ve código, «Copiar», «Código nuevo», «Editar» y «Archivar» (archivada: sin código ni «Editar», con «Reactivar»); el jugador ve «Dejar la campaña»; la región «Herramientas de la campaña» está dentro de la cabecera, con iniciativa solo para el director | C |
+| CC-01..02 | Revisión de UX, Etapa 3: tarjeta de campaña: sin portada no hay bloque de portada y va el emblema (con portada, la imagen); un solo enlace (el nombre) a la campaña, participantes como texto y la fecha de apertura | C |
+| FT-01 | Revisión de UX, Etapa 3: el pie tiene tres grupos con nombre (Campañas, Herramientas, Biblioteca) con los enlaces de `ROUTES`, y el aviso de Paizo | C |
+| KG-01 | Revisión de UX, Etapa 4: `kindGroupsOf`: PF1 tiene cuatro grupos con todos los tipos; D&D 5e, tres de un tipo | C |
+| KT-01..03 | Revisión de UX, Etapa 4: pestañas del Codex por grupo con nombre (activa con `aria-current`, cambiar de tipo conserva el texto); en D&D 5e sin grupos vacíos; el selector del celular tiene los mismos tipos por grupo y navega | C |
+| DA-01 | Revisión de UX, Etapa 5: en «Jugadores», «Ceder la dirección» y «Quitar» con texto visible, nombre accesible completo y confirmación | C |
+| TB-01..02 | Revisión de UX, Etapa 5: `tabFades` marca el borde con más pestañas; la elegida se desplaza a la vista y la fila no muestra barra | C |
 | SC-01 | Etapa 5: el canal `gm:sesion` entrega `login`, `logout` y `locale` (cambio de idioma en las otras ventanas) e ignora lo demás | U |
 | NV-03 | Etapa 5: el link a Tiradas ya no lleva "Pronto" | C |
 | DT-01..05 | Gestor de tiradas (Etapa 4): `RollCard` (total, dados descartados tachados, modificadores con nombre, distintivos), PNJ oculto anónimo y grupal por objetivo; `RollForm` y `GroupRollForm` arman el cuerpo del pedido (dados rápidos, modificadores, personaje, secreta solo para el director, objetivos con sus modificadores); utilidades e historial local (máximo 50, se vacía) | C |
@@ -359,6 +367,16 @@ Proyectos de Playwright:
 | 2026-12-22 (Fabricación, mejoras Etapa B) | `npx playwright test e2e/fabricacion*.spec.ts` | ⚠️ **No terminó:** Claude Code cortó la corrida por falta de memoria. 2 pasaron, 4 se cayeron por el navegador o el worker («Target crashed», salida 0xC0000142; no son fallas de las pruebas) y 17 no corrieron, entre ellas FE-23. **Falta repetirla** |
 | 2026-12-22 (Fabricación, mejoras Etapa C) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **363 tests en 61 archivos, 0 fallos** (MV-17..18 nuevos); lint, tsc y build sin errores |
 | 2026-12-22 (Fabricación, mejoras Etapa C) | `npx playwright test e2e/fabricacion*.spec.ts` | ✅ **24 de 24** (FE-24 nuevo; FE-23, de la Etapa B, también pasa) |
+| 2026-12-22 (Revisión de UX, Etapa 1) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **368 tests en 62 archivos, 0 fallos** (TL-01..05 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Revisión de UX, Etapa 1) | `npx playwright test e2e/ventanas.spec.ts e2e/tiradas.spec.ts e2e/integracion.spec.ts` | ✅ **13 de 13** (abren las ventanas con `openIn` de `e2e/helpers.ts`) |
+| 2026-12-22 (Revisión de UX, Etapa 2) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **372 tests en 63 archivos, 0 fallos** (CH-01..04 nuevos); lint, tsc y build sin errores |
+| 2026-12-22 (Revisión de UX, Etapa 2) | `npx playwright test` de `flujo-campana`, `integracion`, `ventanas`, `personajes` y `contenido` | ✅ **24 de 24** |
+| 2026-12-22 (Revisión de UX, Etapa 3) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **376 tests en 65 archivos, 0 fallos** (CC-01..02, DS-02 reescrita, DS-04 y FT-01); lint, tsc y build sin errores |
+| 2026-12-22 (Revisión de UX, Etapa 3) | `npx playwright test` de `navegacion`, `contenido`, `legal` y `flujo-campana` | ✅ **19 de 19** (RF1-01 reescrita) |
+| 2026-12-22 (Revisión de UX, Etapa 4) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **380 tests en 66 archivos, 0 fallos** (KG-01, KT-01..03); lint, tsc y build sin errores |
+| 2026-12-22 (Revisión de UX, Etapa 4) | `npx playwright test` de `codex`, `contenido`, `mobile-a11y` y `navegacion` | ✅ **45 de 45** + 1 omitido |
+| 2026-12-22 (Revisión de UX, Etapa 5) | `npm run lint` / `typecheck` / `npm test` / `build` | ✅ **383 tests en 68 archivos, 0 fallos** (DA-01, TB-01..02); lint, tsc y build sin errores |
+| 2026-12-22 (Revisión de UX, Etapa 5) | `npx playwright test` de `flujo-campana`, `personajes`, `fabricacion-personalizada`, `integracion`, `mobile-a11y` y `codex` | ✅ **43 de 43** + 1 omitido; Lighthouse: accesibilidad 100 en inicio, clases, portada de Pathfinder y fabricación (móvil y escritorio) |
 
 | Archivo | Casos |
 |---|---|
@@ -390,6 +408,13 @@ Proyectos de Playwright:
 | `lib/sessionSync.test.ts` | SS-01..03 |
 | `store/useWorkspaceStore.test.ts` | WS-01..04, WS-08 |
 | `components/workspace/FloatingWindow.test.tsx` | WS-05..07 |
+| `components/workspace/ToolLaunchButtons.test.tsx` | TL-01..05 |
+| `components/campaigns/CampaignHeader.test.tsx` | CH-01..04 |
+| `components/campaigns/CampaignCard.test.tsx` | CC-01..02 |
+| `components/layout/Footer.test.tsx` | FT-01 |
+| `components/codex/KindTabs.test.tsx` | KG-01, KT-01..03 |
+| `components/campaigns/MembersPanel.test.tsx` | DA-01 |
+| `components/ui/Tabs.test.tsx` | TB-01..02 |
 | `lib/characters/noteVisibility.test.ts` | NT-01..03 |
 | `components/characters/CharacterSheet.test.tsx` | CS-F1..F4 |
 | `components/dice/Dice.test.tsx` | DT-01..05 |

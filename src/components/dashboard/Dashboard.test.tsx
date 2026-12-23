@@ -19,7 +19,7 @@ const initial = useAuthStore.getState();
 const user = { id: 1, username: "goblin", email: "g@b.co", role: "USER" as const, user_code: null, avatar_url: null, locale: "es" as const };
 const campaign = (over: Partial<Campaign>): Campaign => ({ id: 1, name: "C", active: true, ownerId: 1, membersCount: 1, ...over });
 
-// DS-01..03 (Etapa 1 de la reforma)
+// DS-01..03 (Etapa 1 de la reforma); DS-02 reescrita y DS-04 en la revisión de UX, Etapa 3
 describe("Dashboard", () => {
   beforeEach(() => {
     useAuthStore.setState(initial, true);
@@ -34,23 +34,26 @@ describe("Dashboard", () => {
     expect(getRecentCampaigns).not.toHaveBeenCalled();
   });
 
-  it("DS-02: muestra las recientes y las activas, con campañas primero y herramientas después", async () => {
+  it("DS-02: una sola lista «Tus campañas»: primero las abiertas hace menos, sin archivadas ni repetidas", async () => {
     useAuthStore.setState({ hydrated: true, isAuthenticated: true, user });
-    vi.mocked(getRecentCampaigns).mockResolvedValue([campaign({ id: 2, name: "La Tumba", lastOpenedAt: "2026-12-07T10:00:00Z", active: false })]);
-    vi.mocked(getMyCampaignsFiltered).mockResolvedValue([campaign({ id: 3, name: "Runelords" })]);
+    vi.mocked(getRecentCampaigns).mockResolvedValue([
+      campaign({ id: 4, name: "Torre del Eco", lastOpenedAt: "2026-12-20T10:00:00Z" }),
+      campaign({ id: 2, name: "La Tumba", lastOpenedAt: "2026-12-07T10:00:00Z", active: false }),
+    ]);
+    vi.mocked(getMyCampaignsFiltered).mockResolvedValue([campaign({ id: 3, name: "Bosque Hondo" }), campaign({ id: 4, name: "Torre del Eco" })]);
     renderWithIntl(<Dashboard fallback={null} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Hola, goblin" })).toBeInTheDocument();
-    const recent = screen.getByRole("region", { name: "Seguí donde quedaste" });
-    const link = await within(recent).findByRole("link", { name: /La Tumba/ });
-    expect(link).toHaveAttribute("href", "/campanas/2");
-    expect(within(recent).getByText("Archivada")).toBeInTheDocument();
-    const active = screen.getByRole("region", { name: "Campañas activas" });
-    expect(await within(active).findByRole("link", { name: "Runelords" })).toHaveAttribute("href", "/campanas/3");
-    expect(within(active).getByRole("link", { name: "Participantes de Runelords" })).toHaveAttribute("href", "/campanas/3?tab=jugadores");
+    const list = screen.getByRole("region", { name: "Tus campañas" });
+    const first = await within(list).findByRole("link", { name: "Torre del Eco" });
+    expect(first).toHaveAttribute("href", "/campanas/4");
+    const names = within(list).getAllByRole("link").map((a) => a.textContent).filter((n) => n !== "Ver todas");
+    expect(names).toEqual(["Torre del Eco", "Bosque Hondo"]);
+    expect(within(list).queryByText("La Tumba")).not.toBeInTheDocument();
+    expect(within(list).getByText(/Abierta el/)).toBeInTheDocument();
 
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Seguí donde quedaste", "Campañas activas", "Herramientas de la mesa"]);
+    expect(headings).toEqual(["Tus campañas", "Herramientas de la mesa"]);
     expect(getMyCampaignsFiltered).toHaveBeenCalledWith("active");
   });
 
@@ -60,6 +63,16 @@ describe("Dashboard", () => {
     vi.mocked(getMyCampaignsFiltered).mockResolvedValue([]);
     renderWithIntl(<Dashboard fallback={null} />);
     expect(await screen.findByText("No tenés campañas activas")).toBeInTheDocument();
-    expect(screen.getByText(/Cuando abras una campaña/)).toBeInTheDocument();
+  });
+
+  it("DS-04: con más de seis activas muestra seis y «Ver todas»", async () => {
+    useAuthStore.setState({ hydrated: true, isAuthenticated: true, user });
+    vi.mocked(getRecentCampaigns).mockResolvedValue([]);
+    vi.mocked(getMyCampaignsFiltered).mockResolvedValue(Array.from({ length: 8 }, (_, i) => campaign({ id: i + 1, name: `Mesa ${i + 1}` })));
+    renderWithIntl(<Dashboard fallback={null} />);
+    const list = screen.getByRole("region", { name: "Tus campañas" });
+    expect(await within(list).findByRole("link", { name: "Mesa 6" })).toBeInTheDocument();
+    expect(within(list).queryByRole("link", { name: "Mesa 7" })).not.toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: /Ver todas/ })).toHaveAttribute("href", "/campanas");
   });
 });

@@ -54,7 +54,7 @@ async function sword(page: Page, scope = page.locator("body")) {
 test("FE-20 el director cambia y quita reglas en un conjunto propio; la herramienta oficial no cambia", async ({ browser }) => {
   const { page } = await newSession(browser, "dmR");
   await page.goto("/herramientas/fabricacion");
-  await page.getByRole("tab", { name: "Personalizado" }).click();
+  await page.getByRole("tab", { name: "Mis reglas" }).click();
   await page.getByLabel("Nombre del conjunto nuevo").fill("Forja veloz");
   await page.getByRole("button", { name: "Crear" }).click();
 
@@ -113,7 +113,7 @@ test("FE-21 la jugadora usa en la campaña el conjunto que le mandó el director
 
   // En el fabricador personalizado lo ve como recibido y de solo lectura.
   await pj.page.goto("/herramientas/fabricacion");
-  await pj.page.getByRole("tab", { name: "Personalizado" }).click();
+  await pj.page.getByRole("tab", { name: "Mis reglas" }).click();
   await pj.page.getByRole("region", { name: "Me los mandaron" }).getByRole("button", { name: /Abrir/ }).click();
   await expect(pj.page.getByText(/Podés calcular con él, pero no cambiarlo/)).toBeVisible();
   await pj.page.locator("#tab-rs-rules").click();

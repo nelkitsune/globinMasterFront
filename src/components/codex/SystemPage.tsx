@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader, TileGrid, type IconName } from "@/components/ui";
-import { editionsOf, kindsOf, type CodexKind, type GameSystem } from "@/lib/codex/editions";
+import { editionsOf, kindGroupsOf, type CodexKind, type GameSystem } from "@/lib/codex/editions";
 import { ROUTES } from "@/lib/routes";
 
 /** Ícono de cada tipo en la portada. */
@@ -17,7 +17,7 @@ const KIND_ICON: Record<CodexKind, IconName> = {
   skills: "key",
 };
 
-/** Portada de un sistema en la biblioteca: cada edición con un acceso por cada tipo que tiene. */
+/** Portada de un sistema en la biblioteca: cada edición con un acceso por cada tipo que tiene, en el orden de los grupos. */
 export async function SystemPage({ system }: { system: GameSystem }) {
   const t = await getTranslations("libraryPage");
   const tx = await getTranslations("codex");
@@ -33,9 +33,9 @@ export async function SystemPage({ system }: { system: GameSystem }) {
           <h2 id={`ed-${e.slug}`} className="mb-4 text-2xl font-bold">{tx(`editions.${e.code}`)}</h2>
           <TileGrid
             headingLevel={3}
-            items={(["rules", "feats", "spells", ...kindsOf(e.code).filter((k) => !["rules", "feats", "spells"].includes(k))] as CodexKind[]).map(
-              (k) => ({ href: ROUTES.codex.list(e.slug, k), icon: KIND_ICON[k], title: t(`${k}.title`), text: t(`${k}.text`) })
-            )}
+            items={kindGroupsOf(e.code)
+              .flatMap((g) => g.kinds)
+              .map((k) => ({ href: ROUTES.codex.list(e.slug, k), icon: KIND_ICON[k], title: t(`${k}.title`), text: t(`${k}.text`) }))}
           />
         </section>
       ))}

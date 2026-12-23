@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { INTL_TAG, type AppLocale } from "@/i18n/config";
 import { removeMemberFromCampaign, transferCampaignOwnership, type MemberResponse } from "@/api/campaignsApi";
 import { getErrorMessage } from "@/lib/errors";
-import { Badge, ConfirmDialog, IconButton, toast } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, toast } from "@/components/ui";
 
 
 type Props = {
@@ -44,11 +44,11 @@ export function MembersPanel({ campaignId, members, isOwner, currentUserId, onCh
     <>
       <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
         {sorted.map((m) => (
-          <li key={m.userId} className="flex items-center gap-3 px-4 py-3">
+          <li key={m.userId} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss-100 font-bold text-moss-800">
               {m.username.charAt(0).toUpperCase()}
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[10rem] flex-1">
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 <span className="truncate">{m.username}</span>
                 {m.userId === currentUserId ? <span className="text-sm font-normal text-ink-faint">{t("you")}</span> : null}
@@ -57,9 +57,13 @@ export function MembersPanel({ campaignId, members, isOwner, currentUserId, onCh
               {m.joinedAt ? <p className="text-sm text-ink-faint">{t("joinedOn", { date: dateFormat.format(new Date(m.joinedAt)) })}</p> : null}
             </div>
             {isOwner && m.role !== "OWNER" ? (
-              <div className="flex shrink-0 gap-0.5">
-                <IconButton icon="crown" size="sm" label={t("transferTo", { name: m.username })} onClick={() => setTransferring(m)} />
-                <IconButton icon="trash" size="sm" variant="danger" label={t("removeFromCampaign", { name: m.username })} onClick={() => setRemoving(m)} />
+              <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-1">
+                <Button size="sm" variant="ghost" icon="crown" aria-label={t("transferTo", { name: m.username })} onClick={() => setTransferring(m)}>
+                  {t("transferShort")}
+                </Button>
+                <Button size="sm" variant="dangerText" icon="minus" aria-label={t("removeFromCampaign", { name: m.username })} onClick={() => setRemoving(m)}>
+                  {t("removeShort")}
+                </Button>
               </div>
             ) : null}
           </li>

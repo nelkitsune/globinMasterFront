@@ -3,13 +3,13 @@ import { newUser, register } from "./helpers";
 
 /** Etapa 1 de la reforma: navegación por secciones, dashboard y rutas nuevas. */
 
-test("RF1-01 el dashboard muestra las campañas activas y las últimas abiertas", async ({ page }) => {
+test("RF1-01 Inicio muestra «Tus campañas» una sola vez, con la última abierta y su fecha", async ({ page }) => {
   const user = newUser("dash");
   await register(page, user);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: `Hola, ${user.username}` })).toBeVisible();
-  const recent = page.getByRole("region", { name: "Seguí donde quedaste" });
-  await expect(recent.getByText(/Cuando abras una campaña/)).toBeVisible();
+  const list = page.getByRole("region", { name: "Tus campañas" });
+  await expect(list.getByText("No tenés campañas activas")).toBeVisible();
 
   const name = `Mesa ${user.username.slice(-5)}`;
   await page.getByRole("button", { name: "Nueva campaña" }).first().click();
@@ -21,14 +21,11 @@ test("RF1-01 el dashboard muestra las campañas activas y las últimas abiertas"
 
   await page.getByRole("navigation", { name: "Principal" }).first().getByRole("link", { name: "Inicio" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(recent.getByRole("link", { name: new RegExp(name) })).toBeVisible();
-  const active = page.getByRole("region", { name: "Campañas activas" });
-  await expect(active.getByRole("link", { name, exact: true })).toBeVisible();
-
-  // Acceso directo a los participantes de la campaña.
-  await active.getByRole("link", { name: `Participantes de ${name}` }).click();
-  await expect(page).toHaveURL(`${campaignUrl}?tab=jugadores`);
-  await expect(page.getByRole("tab", { name: /Jugadores/ })).toHaveAttribute("aria-selected", "true");
+  const card = list.getByRole("link", { name, exact: true });
+  await expect(card).toHaveCount(1);
+  await expect(list.getByText(/Abierta el/)).toBeVisible();
+  await card.click();
+  await expect(page).toHaveURL(campaignUrl);
 });
 
 test("RF1-02 Mis campañas separa activas y archivadas con sus totales", async ({ page }) => {

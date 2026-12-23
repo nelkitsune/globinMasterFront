@@ -35,7 +35,7 @@ const CATEGORY_OF: Record<WizardKind, CraftCategory> = {
 /**
  * Herramienta de fabricación. Sin campaña calcula, y con sesión guarda diseños y perfiles propios (Etapa 7); todo
  * resultado se puede compartir con un enlace, imprimir o exportar. Con `campaignId` remite a la pestaña «Fabricación»
- * de la campaña, que guarda la fabricación (perfil, monedero, aprobación e inventario). «Personalizado» es el
+ * de la campaña, que guarda la fabricación (perfil, monedero, aprobación e inventario). «Mis reglas» es el
  * fabricador con reglas propias del director (D-44), aparte de la herramienta oficial.
  */
 export function CraftingTool({ campaignId }: { campaignId: number | null; embedded?: boolean }) {

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { newUser, register } from "./helpers";
+import { newUser, openIn, register } from "./helpers";
 
 /** Etapa 2 de la reforma: ventanas flotantes, ventanas independientes y combate por campaña. */
 
@@ -31,8 +31,8 @@ const axe = async (page: Page) => {
 test("RF2-01 varias ventanas flotantes: se mueven, se redimensionan, se minimizan y siguen al navegar", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/herramientas");
-  await page.getByRole("group", { name: "Abrir Gestor de tiradas" }).getByRole("button", { name: "Ventana flotante" }).click();
-  await page.getByRole("group", { name: "Abrir Gestor de iniciativa" }).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(page.getByRole("group", { name: "Abrir Gestor de tiradas" }), "Ventana flotante");
+  await openIn(page.getByRole("group", { name: "Abrir Gestor de iniciativa" }), "Ventana flotante");
   await expect(page.getByRole("dialog")).toHaveCount(2);
 
   const ini = page.getByRole("dialog", { name: "Gestor de iniciativa" });
@@ -84,7 +84,7 @@ test("RF2-02 la ventana independiente comparte el combate y sigue sola si se cie
   await addCombatant(page, page, "Orco");
   const [popup] = await Promise.all([
     context.waitForEvent("page"),
-    page.getByRole("group", { name: "Abrir Gestor de iniciativa" }).getByRole("button", { name: "Otra ventana" }).click(),
+    openIn(page.getByRole("group", { name: "Abrir Gestor de iniciativa" }), "Otra ventana"),
   ]);
   await expect(popup).toHaveURL(/\/ventana\/iniciativa$/);
   await expect(popup.getByRole("heading", { level: 1, name: "Gestor de iniciativa" })).toBeVisible();
@@ -109,7 +109,7 @@ test("RF2-03 el combate de la campaña se guarda, se sigue desde otro dispositiv
   const id = await createCampaign(page, name);
 
   const tools = page.getByRole("region", { name: "Herramientas de la campaña" }).getByRole("group", { name: /Abrir Gestor de iniciativa/ });
-  await tools.getByRole("link", { name: "En la página" }).click();
+  await tools.getByRole("link", { name: /^Abrir/ }).click();
   await expect(page).toHaveURL(new RegExp(`/herramientas/iniciativa\\?campana=${id}$`));
   await expect(page.getByText(`Combate de ${name}`)).toBeVisible();
   await addCombatant(page, page, "Ogro", "30");
@@ -177,7 +177,7 @@ test("RF2-05 cerrar sesión en una ventana la cierra en las otras; ventanas sin 
   const id = await createCampaign(page, "Mesa multiventana");
 
   // axe: una ventana flotante abierta sobre la página y la ventana independiente.
-  await page.getByRole("region", { name: "Herramientas de la campaña" }).getByRole("group", { name: /Abrir Gestor de iniciativa/ }).getByRole("button", { name: "Ventana flotante" }).click();
+  await openIn(page.getByRole("region", { name: "Herramientas de la campaña" }).getByRole("group", { name: /Abrir Gestor de iniciativa/ }), "Ventana flotante");
   await expect(page.getByRole("dialog", { name: /Gestor de iniciativa · Mesa multiventana/ })).toBeVisible();
   await expect(page.getByRole("dialog").getByText("Combate de Mesa multiventana")).toBeVisible();
   expect(await axe(page), "axe con ventana flotante").toEqual([]);
